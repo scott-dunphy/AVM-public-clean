@@ -1,0 +1,178 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source). Every figure below
+# is checked against the cited PDF pages by tests/parity/test_fixture_catalog.py.
+# Same building as kent_gsa_2011, re-appraised by the same firm as of November 9, 2012.
+# The report embeds only two ARGUS pages (cash flow p.78, present value p.79); there is no
+# ARGUS rent roll or resale page, so the rent roll comes from the Lease Synopsis (p.53).
+id: kent_gsa_2012
+name: 4211 Cedar Springs Drive (GSA Office), Dallas TX, 39,329 SF
+source_url: https://www.sec.gov/Archives/edgar/data/316028/000109690613000169/exh16e.pdf
+accession: 0001096906-13-000169
+source:
+  authority: SEC
+  file: sec_0001096906-13-000169_exh16e.pdf
+  sha256: d90d5a3ebddef48a1018c384e404ff59a6e20ba725e581f54d5cc3540a451729
+  pages: [6, 7, 53, 54, 61, 62, 63, 64, 67, 73, 74, 75, 78, 79, 80]
+  locator: >-
+    PDF p.53-54 (report p.48-49) Lease Synopsis; p.61 Concluded Market Lease Terms; p.62-63 vacancy
+    and CPI expense adjustment; p.64 Operating History & Projections; p.67 management fee; p.73 DCF
+    general assumptions; p.74-75 market lease terms, Speculative Renewal Assumptions, LC and TI;
+    p.78 ARGUS Schedule Of Prospective Cash Flow (Years 1-11); p.79 ARGUS Prospective Present
+    Value (9.00% column); p.80 income approach reconciliation
+  form: SC 13E3/A
+  exhibit: Exhibit 16(e)
+  appraiser: Integra Realty Resources - DFW, LLP
+  software: ARGUS Ver. 15.0.1.26
+property_type: office
+valuation_date: 2012-11-09
+analysis_start: 2012-12-01
+fiscal_year_end_month: 11
+tier: B
+nra_sf: 39329
+published:
+  value: 4358875
+  value_basis: Total Property Present Value at 9.00% (unrounded ARGUS matrix cell, p.79)
+  concluded_value: 4400000
+  discount_rate: 0.09
+  discount_rate_decimals: 2
+  exit_cap: 0.0825
+  exit_cap_decimals: 2
+  selling_cost: 0.015
+  hold_years: 10
+  timing: end
+  terminal_basis: forward
+  annual:
+    # "Base Rental Revenue" row, before Absorption & Turnover Vacancy (see cross_check)
+    base_rent: [746464, 746464, 746464, 746464, 746464, 856285, 874462, 894127, 913791, 933456, 953120]
+    recoveries: [47924, 51467, 55117, 58876, 62748, 5256, 22032, 35278, 47864, 60810, 74127]
+    # "CPI Index Reimbursement" row (CPI & Other Adjustment Revenue is in cross_check)
+    other_income: [20000, 26000, 32000, 39000, 46000, 0, 0, 0, 0, 0, 0]
+    potential_gross_revenue: [834916, 867469, 900819, 935989, 972004, 438315, 896494, 929405, 961655, 994266, 1027247]
+    # "General Vacancy" row only
+    vacancy: [33397, 34699, 36033, 37440, 38880, 0, 35860, 37176, 38466, 39771, 41090]
+    egi: [801519, 832770, 864786, 898549, 933124, 438315, 860634, 892229, 923189, 954495, 986157]
+    opex: [339976, 350390, 361114, 372182, 383574, 379399, 403057, 415321, 427907, 440851, 454168]
+    noi: [461543, 482380, 503672, 526367, 549550, 58916, 457577, 476908, 495282, 513644, 531989]
+    ti: [0, 0, 0, 0, 0, 1367793, 0, 0, 0, 0, 0]
+    lc: [0, 0, 0, 0, 0, 644462, 0, 0, 0, 0, 0]
+    # Replacement Reserves, deducted below NOI under Leasing & Capital Costs
+    reserves: [5899, 6076, 6259, 6446, 6640, 6839, 7044, 7255, 7473, 7697, 7928]
+    capital: [5899, 6076, 6259, 6446, 6640, 2019094, 7044, 7255, 7473, 7697, 7928]
+    cash_flow: [455644, 476304, 497413, 519921, 542910, -1960178, 450533, 469653, 487809, 505947]
+  cross_check:
+    reversion_net: 6351627         # printed "Property Resale @ 8.25% Cap"; 531,989 / 8.25% x (1 - 1.5%) = 6,351,626.2
+    pv_reversion_at_9_00: 2682996
+    pv_cash_flows_at_9_00: 1675879
+    absorption_turnover_vacancy: [0, 0, 0, 0, 0, 433134, 0, 0, 0, 0, 0]
+    scheduled_base_rental_revenue: [746464, 746464, 746464, 746464, 746464, 423151, 874462, 894127, 913791, 933456, 953120]
+    cpi_and_other_adjustment_revenue: [20528, 43538, 67238, 91649, 116792, 9908, 0, 0, 0, 0, 0]
+  value_matrix:
+    - {discount_rate: 0.085, exit_cap: 0.0825, value: 4514862}
+    - {discount_rate: 0.0875, exit_cap: 0.0825, value: 4435933}
+    - {discount_rate: 0.09, exit_cap: 0.0825, value: 4358875}
+    - {discount_rate: 0.0925, exit_cap: 0.0825, value: 4283639}
+    - {discount_rate: 0.095, exit_cap: 0.0825, value: 4210178}
+rent_roll:
+  - suite_id: GSA            # no suite number is printed in this report
+    tenant_name: United States, General Services Administration
+    area_sf: 39329
+    rent_psf: 18.98
+    rent_basis: psf_year
+    lease_start: 2008-01-16
+    lease_exp: 2018-01-16    # base term end; DCF assumes the tenant terminates and vacates (renewal_prob 0)
+    unit_type: office
+    market_rent: 19.00
+    recovery_type: base_year
+    renewal_prob: 0.0
+opex_year1:
+  real_estate_taxes: 118105
+  insurance: 7866
+  utilities: 81804
+  repairs_maintenance: 39329   # Repairs & Maint
+  janitorial: 58207            # Cleaning
+  other_opex: 5506             # Grounds
+  general_admin: 5113          # G&A
+  management_fee: 24046        # ARGUS Year 1; the narrative table (p.64) prints 23,454
+market:
+  office:
+    market_rent: 19.00
+    rent_basis: psf_year
+    market_rent_growth: 0.03     # printed for Year 2, Year 3 and Year 4 & after; Year 1 not printed
+    renewal_prob: 0.70
+    downtime_months: 6           # "Mos. Vacant Btwn. Leases"
+    weighted_downtime_months: 2  # "Wtd. Avg. Downtime"
+    term_years: 5                # 60 months
+    free_rent_new_months: 0
+    ti_new_psf: 30.00
+    ti_weighted_psf: 17.40
+    lc_new_pct: 0.0675
+    lc_renewal_pct: 0.03
+    lc_weighted_pct: 0.0413
+    escalation_psf_per_year: 0.50
+    recovery_type: gross
+    notes: >-
+      Market lease terms table (p.74; also p.61): Office 39,329 SF, $19.00/SF/yr, $0.50/year escalation,
+      Gross, 60-month term, 0 months free, TI $30.00/SF new (no renewal TI column is printed).
+      Speculative renewal table: 70% renewal, TI-weighted $17.40, LC 6.75% new / 3.00% renewal / 4.13%
+      weighted, 6 months vacant between leases, 2 months weighted downtime. Escalation is a fixed
+      $0.50/SF per year, not a percent. Although the lease type is printed "Gross", the ARGUS cash
+      flow collects reimbursements on every expense line for the re-let space from Year 7, i.e. a
+      gross lease with an expense stop.
+assumptions:
+  market_rent_growth: {year_2: 0.03, year_3: 0.03, year_4_on: 0.03}
+  expense_growth: 0.03
+  general_vacancy: 0.04
+  credit_loss: 0.0
+  management_fee_pct_egi: 0.03
+  reserves_psf: 0.15
+  reserves_position: below NOI (Leasing & Capital Costs)
+  reversion_general_vacancy: 0.04
+  reversion_collection_loss: 0.0
+  cpi_index_growth: 0.03
+  lease_opex_base_stop: 187206
+  lease_tax_base_stop: 70189
+  vacant_sf: 0
+evidence:
+  - {field: published.value, printed: "Total Property Present Value $4,514,862 $4,435,933 $4,358,875 $4,283,639 $4,210,178", page: 79}
+  - {field: published.discount_rate, printed: "Discount Rate 9.00%", page: 73}
+  - {field: published.exit_cap, printed: "Reversion Capitalization Rate 8.25%", page: 73}
+  - {field: published.selling_cost, printed: "Selling Expenses 1.5%", page: 73}
+  - {field: published.hold_years, printed: "Holding Period (Yrs) 10", page: 73}
+  - {field: published.concluded_value, printed: "Discounted Cash Flow $4,400,000", page: 80}
+  - {field: published.cross_check.reversion_net, printed: "Property Resale @ 8.25% Cap 6,351,627", page: 79}
+  - {field: published.timing, printed: "Discounted Annually (Endpoint on Cash Flow & Resale) over a 10-Year Period", page: 79}
+  - {field: analysis_start, printed: "Analysis Start Date 12/01/12", page: 73}
+  - {field: analysis_start, printed: "In Inflated Dollars for the Fiscal Year Beginning 12/1/2012", page: 78}
+  - {field: valuation_date, printed: "Market Value As Is Leased Fee November 9, 2012 $4,400,000", page: 6}
+  - {field: nra_sf, printed: "Rentable Area 39,329 SF", page: 6}
+  - {field: "rent_roll[0].rent_psf", printed: "Base Term 01/16/08 - 01/16/18 1 - 120 $18.98 $746,464", page: 53}
+  - {field: "rent_roll[0].lease_start", printed: "Commencement: 01/16/08", page: 53}
+  - {field: "rent_roll[0].lease_exp", printed: "Expiration: 01/16/18", page: 53}
+  - {field: "rent_roll[0].lease_exp", printed: "Therefore, our projection assumes the tenant will exercise the early termination option.", page: 74}
+  - {field: "rent_roll[0].area_sf", printed: "Leased SF 39,329", page: 53}
+  - {field: assumptions.lease_opex_base_stop, printed: "Taxes) of $187,206 annually and a RE Tax base expense of $70,189.", page: 53}
+  - {field: market.office.market_rent, printed: "Office 39,329 $19.00 $0.50/year Gross 60 0 $30.00", page: 74}
+  - {field: market.office.renewal_prob, printed: "Office 70% $17.40 6.75% 3.00% 4.13% 6 2", page: 74}
+  - {field: market.office.lc_new_pct, printed: "commissions are estimated at 6.75% of the total base rent of the lease", page: 74}
+  - {field: market.office.market_rent_growth, printed: "Year 4 & after 3.0%", page: 73}
+  - {field: assumptions.expense_growth, printed: "General Expenses 3.0%", page: 73}
+  - {field: assumptions.general_vacancy, printed: "Argus General Vacancy 4.0%", page: 73}
+  - {field: assumptions.management_fee_pct_egi, printed: "management fee of 3.0% of effective gross income", page: 67}
+  - {field: assumptions.reserves_psf, printed: "Reserves (SF) $0.15", page: 73}
+errata:
+  - p.73 says the DCF uses "Argus Version 14", but the embedded ARGUS reports (p.78-79) print "ARGUS Ver. 15.0.1.26".
+  - Lease Synopsis (p.53) prints Commencement 01/16/08 and Expiration 01/16/18, while its own comment dates the termination right "after 10 years (01/18/2018)" and the 2011 appraisal of the same lease printed 01/18/08 to 01/17/23. The fixture uses the 2012 synopsis dates.
+  - p.62 says a 0% vacancy rate is applied to the remaining 6 years of the GSA lease and 10% thereafter (4% overall), but the ARGUS cash flow (p.78) deducts 4.0% General Vacancy in every year except Year 6 (where Absorption & Turnover Vacancy applies).
+  - p.61 says "the initial base operating cost was $112,874", while the Lease Synopsis (p.53) and p.63 use an operating expense base of $187,206.
+  - p.73 market lease terms table has no renewal TI column, so the printed TI-weighted $17.40 cannot be decomposed from printed figures.
+unconfirmed:
+  - market.office.ti_renewal_psf - no renewal TI allowance is printed in this report (p.61, p.74, p.75 print only $30.00/SF for new tenants); left null.
+  - market.office.free_rent_renewal_months - only one free-rent column (0 months) is printed; not split by new/renewal.
+  - Market rent growth for Year 1 is not printed (table starts at Year 2).
+  - Suite number of the GSA space is not printed in this report; suite_id "GSA" is a label, not a printed figure.
+notes:
+  - ARGUS property type is "Office/Industrial"; the report treats the building as a single-tenant GSA office, so property_type is office.
+  - Terminal path (Tier B rule) - Year 11 NOI 531,989 / 8.25% x (1 - 1.5%) = 6,351,626.2 reproduces the printed resale 6,351,627 within $1, so the fixture uses forward NOI + exit_cap + selling_cost; the printed resale is in published.cross_check. No separate ARGUS resale page is included in the report.
+  - In-place lease - $18.98/SF ($746,464/yr) base term 01/16/08-01/16/18; option term 01/17/18-01/17/23 at $15.85/SF ($623,365/yr). The tenant may terminate after 10 years; this appraisal assumes it does ("the DCF analysis assumes the tenant vacates the subject, which is subsequently re-leased", p.53-54), so renewal_prob is 0 for the in-place lease.
+  - In-place recoveries - real estate taxes over a $70,189 base year (ARGUS Real Estate Tax reimbursement 47,924 in Year 1). The operating-expense CPI adjustment (base $187,206 escalated by the Cost of Living Index, projected at 3%/yr) appears as "CPI Index Reimbursement" (20,000-46,000, rounded to thousands per p.63), which the fixture puts in annual.other_income.
+  - ARGUS also prints a "CPI & Other Adjustment Revenue" line (20,528 ... 9,908 in Years 1-6), included in Total Potential Gross Revenue; the schema has no series for it, so it is in published.cross_check. Absorption & Turnover Vacancy (433,134 in Year 6) is also in cross_check; annual.vacancy carries General Vacancy only.
+  - Year 6 re-leasing costs - TI 1,367,793 and LC 644,462; Year 6 cash flow is negative (-1,960,178).

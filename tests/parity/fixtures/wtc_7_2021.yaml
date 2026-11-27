@@ -1,0 +1,111 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source).
+# Some pages print tables with a slightly skewed text matrix; the catalog reads them with
+# pdfplumber's text-flow order as well as the positional order. Figures were read from the
+# pdftotext -layout view and checked against the rendered page.
+id: wtc_7_2021
+name: 7 World Trade Center, 250 Greenwich Street, New York NY, sandwich leasehold, 1,735,729 SF
+source_url: https://mayafiles.tase.co.il/rpdf/1359001-1360000/P1359106-01.pdf
+accession: null
+source:
+  authority: TASE
+  file: tase_P1359106-01.pdf
+  sha256: 996cda7852f3ee427246e6a66eab3e58c2ef2e1823fb923008c349615a99437c
+  pages: [6, 7, 108, 111, 112, 113, 114]
+  locator: >-
+    PDF p.108 (report p.99) DCF assumption conclusions; p.111-112 (report p.102-103) Discounted
+    Cash Flow pages 1-2 "AS IS", Years 1-9 ending Dec-2021..Dec-2029; p.113 (report p.104) Present
+    Value Calculation Matrix (5.50% column); p.114 (report p.105) Property Resale Calculation and
+    DCF value conclusion; p.7 letter (date of value)
+  form: TASE Maya filing P1359106
+  exhibit: attachment -01
+  appraiser: BBG, Inc.
+  software: ARGUS Enterprise 13.0
+property_type: office
+valuation_date: 2020-12-31
+analysis_start: 2021-01-01
+fiscal_year_end_month: 12
+tier: A
+nra_sf: 1735729
+published:
+  value: 1230942246
+  value_basis: Total Unleveraged Present Value at 5.50% (Present Value Calculation Matrix; "Reconciled Value")
+  concluded_value: 1230000000
+  discount_rate: 0.055
+  discount_rate_decimals: 2
+  exit_cap: 0.0475
+  exit_cap_decimals: 2
+  selling_cost: 0.05
+  reversion_net: 1531008785
+  hold_years: 8
+  timing: end
+  terminal_basis: forward
+  annual:
+    potential_gross_revenue: [112973376, 113475232, 108338948, 121852561, 128073629, 129679537, 125107809, 94462133, 147268164]
+    base_rent: [98925659, 99254813, 95766766, 107880574, 113229337, 113679419, 109767680, 85532029, 135972252]  # Scheduled Base Rent
+    recoveries: [9049113, 9241966, 8096299, 9390601, 10213979, 10936943, 10175690, 3662376, 5922830]          # Total Expense Recoveries (before Free Recovery)
+    other_income: [4998605, 4979099, 4487607, 4610527, 4630314, 5063175, 5164439, 5267728, 5373082]           # Total Other Revenue
+    vacancy: [0, 0, 0, 1090311, 1291542, 1319366, 301074, 1582463, 1701530]
+    credit_loss: [56002, 49915, 51547, 78222, 92253, 94240, 92746, 113033, 121538]
+    egi: [112917374, 113425317, 108287401, 120684028, 126689835, 128265930, 124713989, 92766637, 145445096]
+    opex: [57584765, 55090940, 60482828, 63948882, 65124996, 66278698, 61839218, 62342881, 65861105]       # includes Ground Rent
+    noi: [55332609, 58334377, 47804573, 56735146, 61564839, 61987232, 62874772, 30423756, 79583991]
+    ti: [1068000, 8830579, 16365648, 0, 0, 0, 5452655, 55680958, 0]
+    lc: [351549, 1704847, 6516022, 53182, 0, 7017, 3617508, 27133715, 48769]
+    reserves: [432879, 432899, 433210, 433238, 433550, 433490, 433490, 447193, 449933]                     # Capital Reserve
+    capital: [6259429, 22316744, 26708410, 2759699, 1403550, 440507, 9503653, 83261866, 498702]             # Total Leasing & Capital Costs
+    cash_flow: [49073181, 36017632, 21096163, 53975447, 60161289, 61546725, 53371119, -52838110]
+  cross_check:
+    noi_to_capitalize: 76359063        # Year 9 NOI 79,583,991 less occupancy gross-up 3,224,928
+    occupancy_gross_up: 3224928
+    gross_resale: 1607559224
+    resale_costs: 76550439
+    pv_reversion_at_5_50: 997603595
+    pv_cash_flows_at_5_50: 233338651
+    total_cash_flow: 282403446
+  value_matrix:
+    - {discount_rate: 0.05, exit_cap: 0.0475, value: 1273513822}
+    - {discount_rate: 0.0525, exit_cap: 0.0475, value: 1252009534}
+    - {discount_rate: 0.055, exit_cap: 0.0475, value: 1230942246}
+    - {discount_rate: 0.0575, exit_cap: 0.0475, value: 1210301930}
+    - {discount_rate: 0.06, exit_cap: 0.0475, value: 1190078811}
+opex_year1:
+  real_estate_taxes: 6916990   # PILOT
+  insurance: 2337548
+  utilities: 6865641
+  payroll: 3289882
+  janitorial: 6744786          # Cleaning
+  repairs_maintenance: 3895913
+  general_admin: 2164396
+  management_fee: 2822934
+  other_opex: 22546673         # Security + Ground Rent + Operating Expenses - Non-Recov
+opex_year1_components:
+  other_opex: [1212062, 20901732, 432879]
+assumptions:
+  market_rent_growth: "Y2: 1.5%, Y3+: 3.0%"
+  expense_growth: 0.02
+  stabilized_occupancy: 0.97
+  reversion: "Cap Year 9 NOI; Lag Vacancy, grossed up to stabilized occupancy (gross-up 96.50%)"
+evidence:
+  - {field: published.value, printed: "Reconciled Value $1,230,942,246 $709.18", page: 114, note: "pdftotext view; pdfplumber letter-spaces this page"}
+  - {field: published.reversion_net, printed: "Net Sale Price 1,531,008,785", page: 114, note: "pdftotext view"}
+  - {field: published.concluded_value, printed: "Rounded to nearest $5,000,000 $1,230,000,000 $708.64", page: 114, note: "pdftotext view"}
+  - {field: published.discount_rate, printed: "Discount Rate - As Is 5.50%", page: 108}
+  - {field: published.exit_cap, printed: "Terminal Capitalization Rate 4.75%", page: 108}
+  - {field: published.selling_cost, printed: "Selling and Marketing Cost (% of reversion) 5.00%", page: 108}
+  - {field: published.hold_years, printed: "Holding Period 8 years", page: 108}
+  - {field: published.cross_check.gross_resale, printed: "Gross Sale Price 1,607,559,224", page: 114, note: "pdftotext view"}
+  - {field: published.cross_check.resale_costs, printed: "Sellling Costs (76,550,439)", page: 114, note: "pdftotext view"}
+  - {field: published.cross_check.noi_to_capitalize, printed: "NOI To Capitalize 76,359,063.00", page: 114, note: "pdftotext view"}
+  - {field: valuation_date, printed: "Fair Value - As Is Sandwich Leasehold December 31, 2020 $1,230,000,000", page: 7, note: "pdftotext view"}
+  - {field: analysis_start, printed: "For the Years Ending Dec-2021 Dec-2022 Dec-2023", page: 111, note: "pdftotext view"}
+  - {field: nra_sf, printed: "the 52-story facility has over 1,735,729 square feet of net rentable area", page: 6}
+errata:
+  - "p.114 prints 'Sellling Costs' (typo)."
+  - "p.114 selling costs 76,550,439 are 4.76% of the gross sale price 1,607,559,224 (= gross x 0.05/1.05, i.e. net = gross / 1.05), not the 5.00% of reversion stated on p.108."
+  - "Addendum ARGUS printouts (PDF p.538-563, run 12/22/2020) differ slightly from the report body (e.g. Year 1 CFBDS 49,097,981 vs 49,073,181; resale 1,531,214,530 vs 1,531,008,785). The fixture follows the report body (p.111-114)."
+unconfirmed: []
+notes:
+  - "Id says 2021 (first projection year / filing); the date of value is December 31, 2020."
+  - "Ground Rent (20,901,732 in Year 1) is inside Total Operating Expenses."
+  - "Present value matrix discounts annually, end of year (49,073,181 / 1.055 = 46,514,863 as printed)."
+  - "Figures printed in whole dollars."

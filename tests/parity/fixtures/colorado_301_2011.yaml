@@ -1,0 +1,222 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source). Every figure below
+# is checked against the source text by tests/parity/test_fixture_catalog.py.
+id: colorado_301_2011
+name: 301 E. Colorado Boulevard (301 Colorado), Pasadena CA, 117,336 SF office
+source_url: https://www.sec.gov/Archives/edgar/data/105729/000119312511099914/dex99c11.htm
+accession: 0001193125-11-099914
+source:
+  authority: SEC
+  file: sec_0001193125-11-099914_dex99c11.htm
+  sha256: 134c83d54e53c19934ae79f6a9bee37d16ddbc88978fbdf26221717b82355619
+  locator: >-
+    Income Capitalization Approach, report pp.109-155: Rent Roll (pp.110-113), Market Rent
+    Conclusions (p.136), Expense Conclusions (p.146), DCF assumptions (pp.147-148), Discounted
+    Cash Flow Analysis Years 1-11 with NPV and value matrix (p.149), DCF conclusion (p.155)
+  form: SC 13E3/A
+  exhibit: Exhibit (c)(11)
+  appraiser: Cushman & Wakefield (Valuation & Advisory)
+  software: Argus and Excel
+property_type: office
+valuation_date: 2010-12-10
+analysis_start: 2011-01-01
+fiscal_year_end_month: 12
+tier: B
+nra_sf: 117336
+published:
+  value: 25424056
+  value_basis: NET PRESENT VALUE (NPV) at the 9.0% discount rate (mid-range cell of the value matrix)
+  concluded_value: 25400000
+  discount_rate: 0.09
+  discount_rate_decimals: 1
+  exit_cap: 0.08
+  exit_cap_decimals: 1
+  selling_cost: 0.02
+  hold_years: 10
+  timing: end
+  terminal_basis: forward
+  annual:
+    base_rent: [3521018, 3524131, 3549624, 3589591, 3764112, 3883315, 4039463, 4194478, 4344729, 4471199, 4595187]   # "Base Rental Revenue" (before absorption/turnover vacancy and abatements)
+    recoveries: [137480, 164299, 187165, 252370, 258936, 297414, 248375, 270382, 269182, 316011, 380323]
+    potential_gross_revenue: [4091203, 3662373, 4013987, 4325722, 4277017, 4674213, 4478636, 4960277, 5048610, 5081630, 5569298]
+    vacancy: [179196, 0, 52723, 173535, 0, 168385, 0, 151995, 81730, 0, 223354]   # "Vacancy / Credit Loss" (combined)
+    egi: [3912007, 3662373, 3961264, 4152187, 4277017, 4505828, 4478636, 4808282, 4966880, 5081630, 5345944]
+    opex: [1918722, 1945349, 2022082, 2093346, 2126279, 2214075, 2239487, 2340354, 2404818, 2451547, 2593613]
+    noi: [1993285, 1717024, 1939182, 2058841, 2150738, 2291753, 2239149, 2467928, 2562062, 2630083, 2752331]
+    ti: [76329, 248691, 65961, 223849, 268161, 60998, 341926, 107682, 263718, 310872, 14108]
+    lc: [64651, 197883, 53503, 123678, 241762, 54993, 308266, 97081, 151354, 280267, 12719]
+    reserves: [58668, 60428, 62241, 64108, 66031, 68012, 70053, 72154, 74319, 76548, 78845]
+    capital: [199648, 507002, 181705, 411635, 575954, 184003, 720245, 276917, 489391, 667687, 105672]   # printed Total Deductions (TI + LC + reserves)
+    # Year 10 = printed NET CASH FLOW 35,678,451 less printed REVERSIONARY VALUE 33,716,055 (see derived/notes).
+    cash_flow: [1793637, 1210022, 1757477, 1647206, 1574784, 2107750, 1518904, 2191011, 2072671, 1962396]
+  cross_check:
+    net_cash_flow_year10_printed: 35678451   # printed Year 10 NET CASH FLOW, reversion included
+    reversion_net: 33716055        # "REVERSIONARY VALUE" = Year 11 NOI 2,752,331 / 8.0% x (1 - 2.0%)
+    total_deductions: [199648, 507002, 181705, 411635, 575954, 184003, 720245, 276917, 489391, 667687, 105672]
+    absorption_turnover_vacancy: [26699, 259593, 155765, 45001, 291903, 68764, 388318, 101072, 179685, 338395, 58011]
+    base_rent_abatements: [25596, 266014, 81573, 1210, 0, 0, 0, 0, 0, 0, 0]
+    parking_income: [450000, 463500, 477405, 491727, 506479, 521673, 537324, 553443, 570047, 587148, 604762]
+    storage_income: [35000, 36050, 37131, 38245, 39393, 40575, 41792, 43046, 44337, 45667, 47037]
+  value_matrix:
+    - {discount_rate: 0.085, exit_cap: 0.08, value: 26358296}
+    - {discount_rate: 0.09, exit_cap: 0.08, value: 25424056}
+    - {discount_rate: 0.095, exit_cap: 0.08, value: 24531951}
+rent_roll:
+  # Rent Roll (report pp.110-113). rent_psf = printed annual rent amount (total_year); every row's
+  # printed monthly rent x 12 equals its printed annual rent. M-T-M tenants have no dates.
+  # Office leases are FSG, modeled with a current (year-1) expense base year -> base_year;
+  # Citibank ground-floor bank branch pays NNN -> net.
+  - {suite_id: '100', tenant_name: "Citibank, N.A.", area_sf: 9590, rent_psf: 447096, rent_basis: total_year, lease_start: 2008-10-08, lease_exp: 2013-10-07, unit_type: retail_bank, recovery_type: net}
+  - {suite_id: '200A/205/323', tenant_name: "United Agencies, Inc.", area_sf: 9781, rent_psf: 242640, rent_basis: total_year, lease_start: 2010-03-01, lease_exp: 2015-02-28, unit_type: office, recovery_type: base_year}
+  - {suite_id: '202', tenant_name: VACANT, area_sf: 935, rent_basis: total_year, unit_type: office}
+  - {suite_id: '204', tenant_name: "Fisher & Daroca", area_sf: 1756, rent_psf: 50640, rent_basis: total_year, unit_type: office, recovery_type: base_year}
+  - {suite_id: '209', tenant_name: "Cornerstone Preferred Insurance", area_sf: 1200, rent_psf: 31680, rent_basis: total_year, lease_start: 2010-02-01, lease_exp: 2015-01-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '210', tenant_name: "Shelley & Graff", area_sf: 2450, rent_psf: 82476, rent_basis: total_year, unit_type: office, recovery_type: base_year}
+  - {suite_id: '300BC', tenant_name: "Blue Chip Stamps", area_sf: 2615, rent_psf: 47328, rent_basis: total_year, lease_start: 2008-05-01, lease_exp: 2011-04-30, unit_type: office, recovery_type: base_year}
+  - {suite_id: '304', tenant_name: "Janette F. Cochran", area_sf: 490, rent_psf: 14484, rent_basis: total_year, lease_start: 2008-12-01, lease_exp: 2011-11-30, unit_type: office, recovery_type: base_year}
+  - {suite_id: '305', tenant_name: "West Builders", area_sf: 1954, rent_psf: 37560, rent_basis: total_year, unit_type: office, recovery_type: base_year}
+  - {suite_id: '315', tenant_name: "Ray T. McCullough", area_sf: 1083, rent_psf: 33168, rent_basis: total_year, unit_type: office, recovery_type: base_year}
+  - {suite_id: '320', tenant_name: "Carter & Carlson", area_sf: 1590, rent_psf: 49548, rent_basis: total_year, lease_start: 2009-09-01, lease_exp: 2012-08-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '325', tenant_name: VACANT, area_sf: 3368, rent_basis: total_year, unit_type: office}
+  - {suite_id: '400', tenant_name: "Financial Network Investment Corp.", area_sf: 3736, rent_psf: 117120, rent_basis: total_year, lease_start: 2007-02-01, lease_exp: 2017-01-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '407', tenant_name: "Taylor Summers RRB & Torossian", area_sf: 2943, rent_psf: 91116, rent_basis: total_year, lease_start: 2010-05-01, lease_exp: 2015-04-30, unit_type: office, recovery_type: base_year}
+  - {suite_id: '408', tenant_name: "Fraser Associates", area_sf: 504, rent_psf: 15432, rent_basis: total_year, unit_type: office, recovery_type: base_year}
+  - {suite_id: '426', tenant_name: "5227 Tax System, Inc.", area_sf: 4578, rent_psf: 141204, rent_basis: total_year, lease_start: 2010-03-01, lease_exp: 2015-02-28, unit_type: office, recovery_type: base_year}
+  - {suite_id: '430', tenant_name: "Laura L. Bushley & Associates", area_sf: 1907, rent_psf: 56376, rent_basis: total_year, lease_start: 2008-10-01, lease_exp: 2013-09-30, unit_type: office, recovery_type: base_year}
+  - {suite_id: '500', tenant_name: "Dupon Financial Group, Inc.", area_sf: 1435, rent_psf: 41376, rent_basis: total_year, lease_start: 2007-01-01, lease_exp: 2012-12-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '501', tenant_name: "Himalaya Capital", area_sf: 1741, rent_psf: 54384, rent_basis: total_year, lease_start: 2007-09-01, lease_exp: 2012-08-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '514', tenant_name: "Harmon & Hovanesian", area_sf: 3610, rent_psf: 120312, rent_basis: total_year, unit_type: office, recovery_type: base_year}
+  - {suite_id: '518', tenant_name: "Edward J. DA Rin", area_sf: 934, rent_psf: 31320, rent_basis: total_year, unit_type: office, recovery_type: base_year}
+  - {suite_id: '520', tenant_name: "James Fullerton", area_sf: 635, rent_psf: 13104, rent_basis: total_year, lease_start: 2008-06-01, lease_exp: 2013-05-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '522', tenant_name: "Winter & Lee", area_sf: 512, rent_psf: 17028, rent_basis: total_year, lease_start: 2008-08-01, lease_exp: 2013-07-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '524', tenant_name: "Pasadena Bar Association", area_sf: 500, rent_psf: 10392, rent_basis: total_year, lease_start: 2007-07-01, lease_exp: 2012-06-30, unit_type: office, recovery_type: base_year}
+  - {suite_id: '526', tenant_name: "Tyson & Ipswitch", area_sf: 954, rent_psf: 30984, rent_basis: total_year, unit_type: office, recovery_type: base_year}
+  - {suite_id: '527', tenant_name: "Sam Alibrando, Ph. D.", area_sf: 318, rent_psf: 10908, rent_basis: total_year, unit_type: office, recovery_type: base_year}
+  - {suite_id: '528', tenant_name: "Dr. Andrew Gore", area_sf: 930, rent_psf: 27348, rent_basis: total_year, unit_type: office, recovery_type: base_year}
+  - {suite_id: '530', tenant_name: "Patrick J. Thyne", area_sf: 586, rent_psf: 20376, rent_basis: total_year, lease_start: 2007-07-01, lease_exp: 2012-06-30, unit_type: office, recovery_type: base_year}
+  - {suite_id: '600', tenant_name: "Moore & Associates", area_sf: 1617, rent_psf: 46128, rent_basis: total_year, lease_start: 2008-11-01, lease_exp: 2013-10-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '610', tenant_name: "Fisher & Makupson", area_sf: 1915, rent_psf: 54684, rent_basis: total_year, lease_start: 2010-04-01, lease_exp: 2013-03-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '611', tenant_name: "Broudy & Chavez", area_sf: 750, rent_psf: 23388, rent_basis: total_year, lease_start: 2006-01-01, lease_exp: 2011-12-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '612', tenant_name: "Truitt & Company", area_sf: 497, rent_psf: 15528, rent_basis: total_year, lease_start: 2008-04-01, lease_exp: 2011-03-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '614', tenant_name: "Torres & Brenner", area_sf: 2190, rent_psf: 69648, rent_basis: total_year, lease_start: 2010-06-01, lease_exp: 2013-05-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '616', tenant_name: "Martin Goldman", area_sf: 1251, rent_psf: 40500, rent_basis: total_year, unit_type: office, recovery_type: base_year}
+  - {suite_id: '618', tenant_name: "Baronian Law Firm", area_sf: 770, rent_psf: 23940, rent_basis: total_year, unit_type: office, recovery_type: base_year}
+  - {suite_id: '620', tenant_name: "Luke McCarthy/ Gary Langendoen", area_sf: 820, rent_psf: 17220, rent_basis: total_year, unit_type: office, recovery_type: base_year}
+  - {suite_id: '624', tenant_name: "Mark Ladesich", area_sf: 881, rent_psf: 26964, rent_basis: total_year, unit_type: office, recovery_type: base_year}
+  - {suite_id: '626', tenant_name: "Herzog & Owens", area_sf: 632, rent_psf: 19704, rent_basis: total_year, unit_type: office, recovery_type: base_year}
+  - {suite_id: '628', tenant_name: "Pasadena Psychiatric Medical", area_sf: 1920, rent_psf: 75912, rent_basis: total_year, unit_type: office, recovery_type: base_year}
+  - {suite_id: '700', tenant_name: "Palermo, B, C & P", area_sf: 3756, rent_psf: 112728, rent_basis: total_year, lease_start: 2010-02-01, lease_exp: 2015-01-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '705', tenant_name: "Venturelli, Cary & Co.", area_sf: 1537, rent_psf: 47640, rent_basis: total_year, lease_start: 2007-11-01, lease_exp: 2012-10-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '706', tenant_name: "Lisa Kiriakidis", area_sf: 680, rent_psf: 18720, rent_basis: total_year, lease_start: 2006-02-01, lease_exp: 2011-01-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '707', tenant_name: VACANT, area_sf: 865, rent_basis: total_year, unit_type: office}
+  - {suite_id: '709', tenant_name: "B Daniel Lynch", area_sf: 675, rent_psf: 20676, rent_basis: total_year, lease_start: 2009-11-01, lease_exp: 2012-10-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '711', tenant_name: "Law Office of Craig D. Lucas", area_sf: 1435, rent_psf: 43056, rent_basis: total_year, lease_start: 2010-11-01, lease_exp: 2013-10-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '714', tenant_name: "Jeff Marderosian", area_sf: 666, rent_psf: 17292, rent_basis: total_year, lease_start: 2010-06-01, lease_exp: 2013-05-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '716', tenant_name: "William R. Burkitt", area_sf: 981, rent_psf: 32424, rent_basis: total_year, lease_start: 2007-04-01, lease_exp: 2012-03-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '720', tenant_name: "Flaherty & Crumrine", area_sf: 3072, rent_psf: 100260, rent_basis: total_year, lease_start: 2009-01-01, lease_exp: 2011-12-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '800', tenant_name: "Daniel E. Apodaca, CPA", area_sf: 3252, rent_psf: 99048, rent_basis: total_year, unit_type: office, recovery_type: base_year}
+  - {suite_id: '802', tenant_name: "Gamble Jones Investment Counsel", area_sf: 6725, rent_psf: 210108, rent_basis: total_year, lease_start: 2007-01-01, lease_exp: 2016-12-31, unit_type: office, recovery_type: base_year}
+  - {suite_id: '807', tenant_name: "Charles E. Clark", area_sf: 1517, rent_psf: 48288, rent_basis: total_year, unit_type: office, recovery_type: base_year}
+  - {suite_id: '810', tenant_name: "Jack Liebau", area_sf: 1900, rent_psf: 56160, rent_basis: total_year, unit_type: office, recovery_type: base_year}
+  - {suite_id: '900', tenant_name: "Hahn & Hahn", area_sf: 14397, rent_psf: 352632, rent_basis: total_year, lease_start: 2005-03-01, lease_exp: 2015-02-28, unit_type: office, recovery_type: base_year}
+opex_year1:
+  janitorial: 194735            # Cleaning
+  repairs_maintenance: 352008
+  utilities: 403711
+  general_admin: 88002          # Administration
+  management_fee: 117360
+  real_estate_taxes: 308234     # Property Tax
+  insurance: 70402
+  other_opex: 384270            # General Building + Garage Expenses + NR Expenses (non-recoverable misc.)
+opex_year1_components:
+  other_opex: [146670, 220000, 17600]
+market:
+  office:
+    market_rent: 27.00
+    rent_basis: psf_year
+    market_rent_growth: [0.0, 0.0, 0.05, 0.06, 0.06, 0.06, 0.03, 0.03, 0.03, 0.03, 0.03]
+    renewal_prob: 0.70
+    downtime_months: 9
+    term_years: 5
+    free_rent_new_months: 3
+    ti_new_psf: 10.00
+    ti_renewal_psf: 5.00
+    lc_new_pct: 0.06
+    lc_renewal_pct: 0.03
+    escalation_pct: 0.03
+    recovery_type: base_year
+    notes: "FSG (tenants pay pro rata increases over base year). LC new 6% for years 1-5, 3% for years 6-10; renewal 3% for years 1-5, 1.5% for years 6-10. Free rent 3 months, 'phased out after 3rd year'. TI grows 3.0% annually. Market rent growth FY2011-2012 0%, FY2013 5%, FY2014-2016 6%, FY2017 and thereafter 3%."
+  retail_bank:
+    market_rent: 42.00
+    rent_basis: psf_year
+    market_rent_growth: [0.0, 0.0, 0.05, 0.06, 0.06, 0.06, 0.03, 0.03, 0.03, 0.03, 0.03]
+    renewal_prob: 0.70
+    downtime_months: 9
+    term_years: 5
+    free_rent_new_months: 3
+    ti_new_psf: 25.00
+    ti_renewal_psf: 15.00
+    lc_new_pct: 0.06
+    lc_renewal_pct: 0.03
+    escalation_pct: 0.03
+    recovery_type: net
+    notes: "Retail/Bank Branch (ground floor, suite 100), NNN. Same LC, free rent and growth schedule as office."
+assumptions:
+  general_vacancy: 0.05          # global vacancy and collection deduction, offset by lag vacancy
+  management_fee_pct_egi: 0.03
+  expense_growth: 0.03
+  real_estate_tax_growth: 0.02
+  cpi: 0.03
+  ti_growth: 0.03
+  parking_income_growth: 0.03
+  other_income_growth: 0.03
+  reserves_psf: 0.50
+  parking_income_year1: 450000
+  storage_income_year1: 35000
+  real_estate_tax_rate: 0.01125513
+  vacant_lease_up_months: 12
+  month_to_month: "M-T-M tenants roll to market after the first year of the projection"
+  expense_basis_note: "Cleaning projected at $1.70/SF at full occupancy (~30% fixed); utilities $3.50/SF (~50% fixed); year-1 DCF figures reflect occupancy"
+evidence:
+  - {field: published.value, printed: "NET PRESENT VALUE (NPV) $25,424,056"}
+  - {field: published.concluded_value, printed: "As Is 9.00% 8.00% $25,400,000"}
+  - {field: published.discount_rate, printed: "DISCOUNT RATE 9.0%"}
+  - {field: published.exit_cap, printed: "TERMINAL CAP. RATE 8.0%"}
+  - {field: published.selling_cost, printed: "TRANSACTION COST 2.0%"}
+  - {field: published.hold_years, printed: "We modeled a 10-year holding period for the analysis."}
+  - {field: published.cross_check.reversion_net, printed: "REVERSIONARY VALUE $33,716,055"}
+  - {field: analysis_start, printed: "Analysis Period 1/1/11 - 12/31/20"}
+  - {field: valuation_date, printed: "The effective date of value is December 10, 2010."}
+  - {field: nra_sf, printed: "Net Rentable Office Area (sf) 117,336"}
+  - {field: assumptions.general_vacancy, printed: "Vacancy Rate 5.0% 5.0%"}
+  - {field: assumptions.reserves_psf, printed: "Capital Reserve (psf) $0.50"}
+  - {field: assumptions.parking_income_year1, printed: "We projected monthly parking revenues at $450,000 annually"}
+  - {field: assumptions.storage_income_year1, printed: "modeled storage/other income at a rounded $35,000 annually"}
+  - {field: market.office.market_rent, printed: "Annual Market Rents $27.00 $42.00"}
+  - {field: market.retail_bank.market_rent, printed: "Annual Market Rents $27.00 $42.00"}
+  - {field: market.office.renewal_prob, printed: "Renewal Probability 70% 70%"}
+  - {field: market.office.downtime_months, printed: "Downtime (months) 9 9"}
+  - {field: market.office.ti_new_psf, printed: "New $10.00 $25.00"}
+  - {field: market.retail_bank.ti_new_psf, printed: "New $10.00 $25.00"}
+  - {field: market.office.ti_renewal_psf, printed: "Renewal $5.00 $15.00"}
+  - {field: market.retail_bank.ti_renewal_psf, printed: "Renewal $5.00 $15.00"}
+  - {field: market.office.escalation_pct, printed: "Increases 3.0% 3.0%"}
+  - {field: market.office.lc_new_pct, printed: "New leases 6% for years 1-5, 3% for years 6-10"}
+  - {field: market.office.lc_renewal_pct, printed: "Renewal leases 3% for years 1-5, 1.5% for years 6-10"}
+errata:
+  - "Suite 700 (Palermo, B, C & P): rent roll prints $9,394/month ($112,728/yr) but its comment says 'Lease shows current rent is $114,396 per year ($9,533/ monthly)'. Fixture keeps the rent-roll columns."
+  - "p.145 says 'concluded administrative expenses at $0.60 per-square-foot' under Insurance; the $0.60 is the insurance conclusion (Expense Conclusions table: Insurance Expense $70,402 $0.60)."
+unconfirmed:
+  - "escalation_pct on existing leases: most rows print 'Annual CPI' (assumed CPI 3.0%) or no increase; no single printed % per lease, so left null."
+  - "Existing-lease base-year amounts: management could not provide them; the appraiser modeled a current (year-1) base year."
+  - "free_rent_renewal_months: the market conclusion prints 'Free Rent* 3 months' without a new/renewal split."
+derived:
+  published.annual.cash_flow[9]: "35,678,451 - 33,716,055"
+notes:
+  - "Terminal value: Year 11 NOI 2,752,331 / 8.0% x 0.98 = 33,716,054.75, which matches the printed reversion (33,716,055)."
+  - "Revenue lines not covered by annual series are in cross_check: absorption & turnover vacancy, base rent abatements, parking income, storage income. PGI = base rent - absorption/turnover vacancy - abatements + recoveries + parking + storage."
+  - "Suite 400 (Financial Network): rent steps to $10,087.20/month ($121,046/yr, 3.4%) on 2/1/12; rent abated in months 3, 6, 9, 62, 65 and 68; no property-tax increase in the first five years; option to terminate in year 5 with 6 months notice."
+  - "No-CPI leases per rent-roll comments: 520 James Fullerton (thru 5/13), 524 Pasadena Bar Association (thru 6/12), 720 Flaherty & Crumrine (thru 12/11), 900 Hahn & Hahn (thru lease term); 209 Cornerstone no increase until 3/11."
+  - "Suite '200A/205/323' is printed as '200A 205/ 323' (United Agencies, 9,781 SF; the expiration schedule splits it 200A/205 7,330 SF and 323 2,451 SF). Rent roll totals: vacant 5,168, leased 112,168, total 117,336 SF; weighted average rent $30.38/SF."
+  - "Opex per the DCF Year 1 column; the 'C&W Projections @ 100% Occupancy' table prints Cleaning 199,471 and Utilities 410,676 (variable portions scale with occupancy)."
+  - "Storage area (3,140 SF) is excluded from NRA; storage rent is in Storage Income."
+  - "Year 10 cash_flow is the printed NET CASH FLOW (35,678,451) less the printed REVERSIONARY VALUE (33,716,055): the report adds the net reversion to the Year 10 cash flow before discounting (\"the reversion price was added to the previous year's cash flow prior to discounting\"). Discounting the printed row alone at 9.0% end-of-year gives the published 25,424,056. The printed row is kept in published.cross_check.net_cash_flow_year10_printed."

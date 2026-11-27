@@ -1,0 +1,149 @@
+# Messiness rules for the test-corpus generator (avm.testkit).  DATA, not code:
+# edit this file (or pass your own with --rules) to change what each level does.
+#
+# levels.<level>.<doc_type>:
+#   format:  csv | xlsx | pdf      (rent_roll: csv|xlsx; operations: csv|xlsx; osar: xlsx|pdf; appraisal: pdf)
+#   defects: list of {kind: <defect kind>, params: {...}, probability: 0..1 (default 1)}
+# The defect kinds and their params are listed in docs/CORPUS.md and
+# `python -m avm.testkit.messy kinds`.  Order in the list does not matter: the
+# generator applies kinds in a fixed stage order so locators stay valid.
+#
+# vocab: alias lists the defects draw from.  Add entries freely; only fake,
+# generic wording please (no real company or person names).
+
+levels:
+  clean:
+    rent_roll: {format: csv, defects: []}
+    operations: {format: csv, defects: []}
+    osar: {format: xlsx, defects: []}
+    appraisal: {format: pdf, defects: []}
+
+  light:
+    rent_roll:
+      format: xlsx
+      defects:
+        - {kind: header_alias, params: {count: 2}}
+        - {kind: extra_columns, params: {count: 1}}
+        - {kind: blank_rows, params: {count: 1}}
+        - {kind: numbers_as_text, params: {share: 0.3}}
+        - {kind: vacant_labels}
+        - {kind: mixed_dates, params: {formats: [mdy_text]}}
+    operations:
+      format: xlsx
+      defects:
+        - {kind: ops_label_alias, params: {count: 2}}
+        - {kind: numbers_as_text, params: {share: 0.3}}
+        - {kind: report_preamble}
+    osar:
+      format: xlsx
+      defects:
+        - {kind: numbers_as_text, params: {share: 0.3}}
+    appraisal:
+      format: pdf
+      defects:
+        - {kind: appraisal_stale_value}
+
+  heavy:
+    rent_roll:
+      format: xlsx
+      defects:
+        - {kind: rent_header_basis}
+        - {kind: monthly_as_annual}
+        - {kind: annual_as_monthly}
+        - {kind: area_sqm}
+        - {kind: vacant_labels}
+        - {kind: tenant_variants}
+        - {kind: percent_whole}
+        - {kind: mixed_dates, params: {formats: [mdy_text, excel_serial, mon_yy]}}
+        - {kind: numbers_as_text, params: {share: 0.6}}
+        - {kind: duplicate_suite}
+        - {kind: totals_row}
+        - {kind: blank_rows, params: {count: 2}}
+        - {kind: spacer_rows, params: {count: 1}}
+        - {kind: missing_suite}
+        - {kind: extra_columns, params: {count: 2}}
+        - {kind: header_alias, params: {count: 4}}
+        - {kind: column_reorder}
+        - {kind: merged_header}
+        - {kind: report_preamble}
+    operations:
+      format: xlsx
+      defects:
+        - {kind: ops_label_alias, params: {count: 3}}
+        - {kind: missing_quarter}
+        - {kind: annual_not_tie}
+        - {kind: percent_whole}
+        - {kind: negatives_in_parens}
+        - {kind: numbers_as_text, params: {share: 0.5}}
+        - {kind: blank_rows, params: {count: 1}}
+        - {kind: spacer_rows, params: {count: 1}}
+        - {kind: report_preamble}
+    osar:
+      format: xlsx
+      defects:
+        - {kind: osar_alt_layout}
+        - {kind: osar_pdf}
+        - {kind: percent_whole}
+        - {kind: ops_label_alias, params: {count: 1}}
+        - {kind: negatives_in_parens}
+    appraisal:
+      format: pdf
+      defects:
+        - {kind: appraisal_conflicting_value}
+        - {kind: appraisal_stale_value}
+
+vocab:
+  header_aliases:
+    suite_id: ["Suite", "Unit", "Suite #", "Space"]
+    tenant_name: ["Tenant", "Occupant", "Lessee", "Tenant Name"]
+    area_sf: ["Sq Ft", "RSF", "Leased Area", "Area (SF)"]
+    lease_start: ["Lease From", "Commencement", "Start Date"]
+    lease_exp: ["Lease To", "Expiration", "Exp Date", "Lease End"]
+    unit_type: ["Type", "Space Type", "Floor Plan"]
+    recovery_type: ["Recovery", "Expense Structure"]
+    market_rent: ["Market", "Asking Rent"]
+    unit_count: ["Units", "# Units"]
+    occupied_units: ["Occupied", "Occ Units"]
+    escalation_pct: ["Escalation", "Annual Bump"]
+  rent_headers:
+    total_year: ["Annual Rent", "Annual Base Rent", "Rent (Annual)"]
+    psf_year: ["Rent/SF", "Rent PSF/Yr", "Annual Rent/SF"]
+    total_month: ["Monthly Rent", "Rent/Month", "Monthly Base Rent"]
+  vacant_labels: ["Available", "Model Unit", "Vacant - Available", "Available for Lease"]
+  spacer_texts: ["Floor 2", "--- Building B ---", "Ground Level", "Phase II"]
+  ops_spacer_texts: ["OPERATING EXPENSES", "---", "Expenses:"]
+  extra_columns:
+    - {header: "Notes", values: ["", "option to renew", "see lease abstract", ""]}
+    - {header: "Security Deposit", values: [0, 2500, 5000, 10000]}
+    - {header: "Comments", values: ["", "reviewed", "", "per servicer"]}
+    - {header: "Sales PSF", values: ["", 0, "", ""]}
+  merged_groups:
+    - {columns: [lease_start, lease_exp], label: "Lease Term"}
+    - {columns: [rent_psf, rent_basis], label: "Contract Rent"}
+    - {columns: [area_sf, rent], label: "Space and Rent"}
+  label_aliases:
+    base_rent: ["Rental Income", "Base Rent Revenue", "Gross Rents"]
+    expense_reimbursement: ["CAM Recoveries", "Reimbursements", "Expense Recoveries"]
+    percentage_rent: ["Overage Rent"]
+    parking: ["Parking Revenue"]
+    other_income: ["Misc Income", "Other Revenue"]
+    vacancy_loss: ["Physical Vacancy", "Vacancy"]
+    credit_loss: ["Bad Debt"]
+    concessions: ["Free Rent", "Rent Concessions"]
+    real_estate_taxes: ["R.E. Taxes", "Property Taxes", "RE Tax"]
+    insurance: ["Property Insurance", "Ins."]
+    utilities: ["Utility Expense", "Utilities - Common Area"]
+    repairs_maintenance: ["R&M", "Repairs and Maint."]
+    payroll: ["Salaries & Wages", "Personnel"]
+    management_fee: ["Mgmt Fee", "Management Fees"]
+    general_admin: ["G&A", "Admin Expense"]
+    marketing: ["Advertising", "Promotion"]
+    janitorial: ["Cleaning", "Custodial"]
+    dietary: ["Food Service"]
+    other_opex: ["Misc Expense"]
+    capex: ["Capital Improvements", "CapEx"]
+    reserves: ["Replacement Reserves"]
+    ti: ["Tenant Improvements"]
+    lc: ["Leasing Commissions"]
+  osar_sheet_names: ["Op Stmt Analysis", "OSAR Detail", "Operating Stmt"]
+  preamble_by: "Prepared by Sample Servicing Co (generated)"

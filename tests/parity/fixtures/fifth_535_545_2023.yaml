@@ -1,0 +1,93 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source).
+# Some pages print tables with a slightly skewed text matrix; the catalog reads them with
+# pdfplumber's text-flow order as well as the positional order. Figures were read from the
+# pdftotext -layout view and checked against the rendered page.
+id: fifth_535_545_2023
+name: 535-545 Fifth Avenue, New York NY, leased fee, 508,524 SF
+source_url: https://mayafiles.tase.co.il/rpdf/1509001-1510000/P1509757-01.pdf
+accession: null
+source:
+  authority: TASE
+  file: tase_P1509757-01.pdf
+  sha256: 66e3abe37c3f44281b15da937943653ae64287a8bc4c3386700feb4169b22f16
+  pages: [4, 70, 75, 76, 79]
+  locator: >-
+    PDF p.70 (report p.65) DCF assumption conclusions; p.75 (report p.70) Discounted Cash Flow
+    Summary, Years 1-10 ending Dec-2023..Dec-2032; p.76 (report p.71) Present Value Report (6.50%
+    column) and DCF value conclusion; p.4 letter (date of value); p.79 reconciliation
+  form: TASE Maya filing P1509757
+  exhibit: attachment -01
+  appraiser: BBG, Inc.
+  software: ARGUS Enterprise 14.0
+property_type: office
+valuation_date: 2022-12-31
+analysis_start: 2023-01-01
+fiscal_year_end_month: 12
+tier: A
+nra_sf: 508524
+published:
+  value: 557098474
+  value_basis: Total Unleveraged Present Value at 6.50% (Present Value Report middle column; "Reconciled Value")
+  concluded_value: 555000000
+  discount_rate: 0.065
+  discount_rate_decimals: 2
+  exit_cap: 0.05
+  exit_cap_decimals: 2
+  selling_cost: 0.05
+  reversion_net: 687649529
+  hold_years: 9
+  timing: end
+  terminal_basis: forward
+  annual:
+    potential_gross_revenue: [38440862, 44161898, 46676362, 49601835, 51495921, 51423592, 51189834, 54391019, 58602506, 59323762]
+    base_rent: [36778582, 42300830, 44694414, 47567448, 49221717, 48953907, 48727852, 51773947, 55845376, 56502532]  # Scheduled Base Rent
+    recoveries: [1552279, 1747768, 1865249, 1914187, 2150398, 2342165, 2330636, 2481786, 2617785, 2677706]
+    other_income: [110000, 113300, 116699, 120200, 123806, 127520, 131346, 135286, 139345, 143525]               # Miscellaneous
+    vacancy: [0, 265391, 610325, 1305304, 1564757, 1081280, 927432, 1047097, 1232980, 767440]
+    credit_loss: [414220, 527074, 576922, 613504, 649318, 646112, 639622, 669787, 718451, 730104]
+    egi: [38026642, 43369432, 45489115, 47683027, 49281846, 49696201, 49622780, 52674134, 56651075, 57826219]
+    opex: [16391995, 17009815, 17544667, 18095884, 18643811, 19171202, 19699409, 20337271, 21019291, 21634138]
+    noi: [21634646, 26359618, 27944448, 29587142, 30638035, 30524999, 29923371, 32336862, 35631784, 36192080]
+    ti: [5529660, 4396740, 4017671, 1156673, 301952, 1722728, 3002850, 1739214, 2290067, 2376794]
+    lc: [1932537, 942225, 969083, 245479, 47061, 362164, 629792, 866519, 479821, 1105030]
+    reserves: [124237, 127964, 131803, 135757, 139829, 144024, 148345, 152795, 157379, 162100]
+    capital: [7586434, 5466929, 5118557, 1537908, 488841, 2228916, 3780988, 2758528, 2927267, 3643925]           # Total Leasing & Capital Costs
+    cash_flow: [14048213, 20892688, 22825891, 28049234, 30149193, 28296083, 26142383, 29578334, 32704517]
+  cross_check:
+    pv_reversion_at_6_50: 390140180
+    pv_cash_flows_at_6_50: 166958294
+    total_cash_flow: 232686537
+  value_matrix:
+    - {discount_rate: 0.06, exit_cap: 0.05, value: 578027425}
+    - {discount_rate: 0.065, exit_cap: 0.05, value: 557098474}
+    - {discount_rate: 0.07, exit_cap: 0.05, value: 537079734}
+opex_year1:
+  real_estate_taxes: 8665810
+  insurance: 508524
+  utilities: 2415489
+  general_admin: 2288358
+  repairs_maintenance: 1373015
+  management_fee: 1140799
+assumptions:
+  income_growth: 0.03
+  expense_growth: 0.03
+  stabilized_occupancy: 0.95
+  reversion: "Cap Year 10 NOI"
+evidence:
+  - {field: published.value, printed: "578,027,425 557,098,474 537,079,734", note: "row labelled 'Total Unleveraged Present Value' (skewed table; label and figures separate in the PDF text layer)", page: 76}
+  - {field: published.reversion_net, printed: "687,649,529 407,018,699 390,140,180 374,035,782", note: "row labelled 'Property Resale @ 5.00% Cap Rate' (skewed table; label and figures separate in the PDF text layer)", page: 76}
+  - {field: published.concluded_value, printed: "Discounted Cash Flow $555,000,000", page: 79}
+  - {field: published.discount_rate, printed: "Discount Rate - As Is 6.50%", page: 70}
+  - {field: published.exit_cap, printed: "Terminal Capitalization Rate 5.00%", page: 70}
+  - {field: published.selling_cost, printed: "Selling and Marketing Cost (% of reversion) 5.00%", page: 70}
+  - {field: published.hold_years, printed: "Holding Period 9 years", page: 70}
+  - {field: valuation_date, printed: "Fair Value - As Is Leased Fee December 31, 2022 $555,000,000", page: 4}
+  - {field: analysis_start, printed: "For the Years Ending Dec-2023 Dec-2024 Dec-2025", page: 75}
+errata:
+  - "p.76 value-conclusion table labels the sensitivity cells 'Low-Range of 6.25%' and 'High-Range of 6.75%', but the Present Value Report columns (and the arithmetic, e.g. 14,048,213 / 13,253,031 = 1.0600) are 6.00% and 7.00%; value_matrix uses 6.00%/7.00%."
+unconfirmed: []
+notes:
+  - "Id says 2023 (first projection year / filing); the date of value is December 31, 2022."
+  - "Resale = Year 10 NOI 36,192,080 / 5.00% less 5% = 687,649,520 (printed 687,649,529); fixture uses the printed resale (reversion_net)."
+  - "Present Value Report discounts annually, end of year."
+  - "Figures printed in whole dollars."

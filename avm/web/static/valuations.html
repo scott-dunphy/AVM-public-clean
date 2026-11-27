@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valuations</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="brand">MetLife Investment Management<small>Collateral valuation</small></span>
+  <nav>
+    <a href="/valuate">Value a loan</a>
+    <a href="/valuations" aria-current="page">Valuations</a>
+    <a href="/batches">Batches</a>
+    <a href="/flags">Flags</a>
+    <a href="/monitor">Loan monitor</a>
+    <a href="/assumptions">Assumption library</a>
+  </nav>
+</div></header>
+<main><div class="wrap">
+  <h1>Valuations</h1>
+  <p class="lead">One row per loan from the run's valuations.csv. Read-only.</p>
+  <div class="controls">
+    <label>Batch <select id="batch"></select></label>
+    <label>Run <select id="run"></select></label>
+    <label>Property type <select id="f-type"></select></label>
+    <label>CBSA <select id="f-cbsa"></select></label>
+    <a id="xlsx" class="button hidden" href="#" download title="The loans listed here, in this order, with the run's checks">Download Excel</a>
+  </div>
+  <div id="status"></div>
+  <div id="list"></div>
+</div></main>
+<footer><div class="wrap">{{FOOTER}}</div></footer>
+<script src="/static/app.js"></script>
+<script src="/static/valuations.js"></script>
+</body>
+</html>

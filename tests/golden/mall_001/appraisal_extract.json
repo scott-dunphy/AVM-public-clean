@@ -1,0 +1,270 @@
+{
+  "status": "reviewed",
+  "reviewed_by": "golden_reviewer",
+  "reviewed_at": "2026-10-15",
+  "appraisal_sha256": "45e1b2049ed80f88aaa39030a74080a4755683a07d5705f67bab090e72d89d16",
+  "effective_date": {
+    "value": "2024-09-30",
+    "unit": "date",
+    "prov": {
+      "source_type": "appraisal",
+      "source_file": "origination/appraisal.pdf",
+      "locator": "page 1",
+      "raw_text": "effective date 2024-09-30",
+      "extracted_by": "manual",
+      "ai_extracted": false,
+      "reviewed_by": "golden_reviewer",
+      "reviewed_at": "2026-10-15"
+    }
+  },
+  "appraiser": {
+    "value": "Synthetic Valuation Partners (fictitious)",
+    "unit": "text",
+    "prov": {
+      "source_type": "appraisal",
+      "source_file": "origination/appraisal.pdf",
+      "locator": "page 1",
+      "raw_text": null,
+      "extracted_by": "manual",
+      "ai_extracted": false,
+      "reviewed_by": "golden_reviewer",
+      "reviewed_at": "2026-10-15"
+    }
+  },
+  "value_as_is": {
+    "value": 38000000,
+    "unit": "usd",
+    "prov": {
+      "source_type": "appraisal",
+      "source_file": "origination/appraisal.pdf",
+      "locator": "page 3",
+      "raw_text": "As-is market value $38,000,000",
+      "extracted_by": "manual",
+      "ai_extracted": false,
+      "reviewed_by": "golden_reviewer",
+      "reviewed_at": "2026-10-15"
+    }
+  },
+  "cap_rate": {
+    "value": 0.075,
+    "unit": "rate",
+    "prov": {
+      "source_type": "appraisal",
+      "source_file": "origination/appraisal.pdf",
+      "locator": "page 52",
+      "raw_text": null,
+      "extracted_by": "manual",
+      "ai_extracted": false,
+      "reviewed_by": "golden_reviewer",
+      "reviewed_at": "2026-10-15"
+    }
+  },
+  "noi": {
+    "value": 2850000,
+    "unit": "usd",
+    "prov": {
+      "source_type": "appraisal",
+      "source_file": "origination/appraisal.pdf",
+      "locator": "page 52",
+      "raw_text": null,
+      "extracted_by": "manual",
+      "ai_extracted": false,
+      "reviewed_by": "golden_reviewer",
+      "reviewed_at": "2026-10-15"
+    }
+  },
+  "noi_basis": "in_place",
+  "egi": {
+    "value": 5000000,
+    "unit": "usd",
+    "prov": {
+      "source_type": "appraisal",
+      "source_file": "origination/appraisal.pdf",
+      "locator": "page 50",
+      "raw_text": null,
+      "extracted_by": "manual",
+      "ai_extracted": false,
+      "reviewed_by": "golden_reviewer",
+      "reviewed_at": "2026-10-15"
+    }
+  },
+  "base_rent": {
+    "value": 3750000,
+    "unit": "usd",
+    "prov": {
+      "source_type": "appraisal",
+      "source_file": "origination/appraisal.pdf",
+      "locator": "page 50",
+      "raw_text": null,
+      "extracted_by": "manual",
+      "ai_extracted": false,
+      "reviewed_by": "golden_reviewer",
+      "reviewed_at": "2026-10-15"
+    }
+  },
+  "recoveries": {
+    "value": 1060000,
+    "unit": "usd",
+    "prov": {
+      "source_type": "appraisal",
+      "source_file": "origination/appraisal.pdf",
+      "locator": "page 50",
+      "raw_text": null,
+      "extracted_by": "manual",
+      "ai_extracted": false,
+      "reviewed_by": "golden_reviewer",
+      "reviewed_at": "2026-10-15"
+    }
+  },
+  "other_income": {
+    "value": 190000,
+    "unit": "usd",
+    "prov": {
+      "source_type": "appraisal",
+      "source_file": "origination/appraisal.pdf",
+      "locator": "page 50",
+      "raw_text": null,
+      "extracted_by": "manual",
+      "ai_extracted": false,
+      "reviewed_by": "golden_reviewer",
+      "reviewed_at": "2026-10-15"
+    }
+  },
+  "vacancy_pct": {
+    "value": 0.12,
+    "unit": "rate",
+    "prov": {
+      "source_type": "appraisal",
+      "source_file": "origination/appraisal.pdf",
+      "locator": "page 48",
+      "raw_text": null,
+      "extracted_by": "manual",
+      "ai_extracted": false,
+      "reviewed_by": "golden_reviewer",
+      "reviewed_at": "2026-10-15"
+    }
+  },
+  "total_opex": {
+    "value": 2150000,
+    "unit": "usd",
+    "prov": {
+      "source_type": "appraisal",
+      "source_file": "origination/appraisal.pdf",
+      "locator": "page 51",
+      "raw_text": null,
+      "extracted_by": "manual",
+      "ai_extracted": false,
+      "reviewed_by": "golden_reviewer",
+      "reviewed_at": "2026-10-15"
+    }
+  },
+  "recoverable_opex": {
+    "value": 1700000,
+    "unit": "usd",
+    "prov": {
+      "source_type": "appraisal",
+      "source_file": "origination/appraisal.pdf",
+      "locator": "page 51",
+      "raw_text": null,
+      "extracted_by": "manual",
+      "ai_extracted": false,
+      "reviewed_by": "golden_reviewer",
+      "reviewed_at": "2026-10-15"
+    }
+  },
+  "occupancy": {
+    "value": 0.88,
+    "unit": "share",
+    "prov": {
+      "source_type": "appraisal",
+      "source_file": "origination/appraisal.pdf",
+      "locator": "page 12",
+      "raw_text": null,
+      "extracted_by": "manual",
+      "ai_extracted": false,
+      "reviewed_by": "golden_reviewer",
+      "reviewed_at": "2026-10-15"
+    }
+  },
+  "market_rent": [
+    {
+      "unit_type": "anchor",
+      "rent": {
+        "value": 6.0,
+        "unit": "usd_psf_year",
+        "prov": {
+          "source_type": "appraisal",
+          "source_file": "origination/appraisal.pdf",
+          "locator": "page 40",
+          "raw_text": null,
+          "extracted_by": "manual",
+          "ai_extracted": false,
+          "reviewed_by": "golden_reviewer",
+          "reviewed_at": "2026-10-15"
+        }
+      }
+    },
+    {
+      "unit_type": "inline",
+      "rent": {
+        "value": 37.0,
+        "unit": "usd_psf_year",
+        "prov": {
+          "source_type": "appraisal",
+          "source_file": "origination/appraisal.pdf",
+          "locator": "page 40",
+          "raw_text": null,
+          "extracted_by": "manual",
+          "ai_extracted": false,
+          "reviewed_by": "golden_reviewer",
+          "reviewed_at": "2026-10-15"
+        }
+      }
+    },
+    {
+      "unit_type": "food_court",
+      "rent": {
+        "value": 58.0,
+        "unit": "usd_psf_year",
+        "prov": {
+          "source_type": "appraisal",
+          "source_file": "origination/appraisal.pdf",
+          "locator": "page 40",
+          "raw_text": null,
+          "extracted_by": "manual",
+          "ai_extracted": false,
+          "reviewed_by": "golden_reviewer",
+          "reviewed_at": "2026-10-15"
+        }
+      }
+    }
+  ],
+  "market_rent_growth": {
+    "value": 0.03,
+    "unit": "rate",
+    "prov": {
+      "source_type": "appraisal",
+      "source_file": "origination/appraisal.pdf",
+      "locator": "page 44",
+      "raw_text": null,
+      "extracted_by": "manual",
+      "ai_extracted": false,
+      "reviewed_by": "golden_reviewer",
+      "reviewed_at": "2026-10-15"
+    }
+  },
+  "nra_sf": {
+    "value": 200000,
+    "unit": "sf",
+    "prov": {
+      "source_type": "appraisal",
+      "source_file": "origination/appraisal.pdf",
+      "locator": "page 10",
+      "raw_text": null,
+      "extracted_by": "manual",
+      "ai_extracted": false,
+      "reviewed_by": "golden_reviewer",
+      "reviewed_at": "2026-10-15"
+    }
+  }
+}

@@ -1,0 +1,357 @@
+{
+  "format": "avm.document_read.v1",
+  "kind": "appraisal",
+  "source": {
+    "file_name": "fake_appraisal_summary.pdf",
+    "sha256": "4f112c09f02a2395b7a47eee5e7d44687d0a5d56e668fd7ec20cb1c9a5286667"
+  },
+  "as_of_date": "2026-06-30",
+  "property_type": "office",
+  "prepared_by": "claude",
+  "notes": [
+    "Example only, from the app's test documents."
+  ],
+  "read": {
+    "fields": [
+      {
+        "name": "property_name",
+        "value": "Quillfield Office Park",
+        "unit": "text",
+        "page": 1,
+        "quote": "Property name Quillfield Office Park",
+        "confidence": 0.9
+      },
+      {
+        "name": "address",
+        "value": "10 Fake Road, Faketown, ZZ 99999",
+        "unit": "text",
+        "page": 1,
+        "quote": "Address 10 Fake Road, Faketown, ZZ 99999",
+        "confidence": 0.9
+      },
+      {
+        "name": "property_type_text",
+        "value": "Office (test)",
+        "unit": "text",
+        "page": 1,
+        "quote": "Property type Office (test)",
+        "confidence": 0.9
+      },
+      {
+        "name": "nra_sf",
+        "value": "10000",
+        "unit": "sf",
+        "page": 1,
+        "quote": "Rentable area (SF) 10,000",
+        "confidence": 0.9
+      },
+      {
+        "name": "occupancy",
+        "value": "0.8",
+        "unit": "rate",
+        "page": 1,
+        "quote": "Occupancy 0.80",
+        "confidence": 0.9
+      },
+      {
+        "name": "effective_date",
+        "value": "2026-06-30",
+        "unit": "date",
+        "page": 1,
+        "quote": "Valuation date 2026-06-30",
+        "confidence": 0.9
+      },
+      {
+        "name": "value_as_is",
+        "value": "2000000",
+        "unit": "usd",
+        "page": 1,
+        "quote": "Concluded market value 2,000,000",
+        "confidence": 0.9
+      },
+      {
+        "name": "cap_rate",
+        "value": "0.07",
+        "unit": "rate",
+        "page": 1,
+        "quote": "Going-in cap rate 0.07",
+        "confidence": 0.9
+      },
+      {
+        "name": "egi",
+        "value": "210000",
+        "unit": "usd",
+        "page": 1,
+        "quote": "Effective gross income 210,000",
+        "confidence": 0.9
+      },
+      {
+        "name": "noi",
+        "value": "140000",
+        "unit": "usd",
+        "page": 1,
+        "quote": "Net operating income 140,000",
+        "confidence": 0.9
+      },
+      {
+        "name": "appraiser",
+        "value": "Fake Appraiser",
+        "unit": "text",
+        "page": 1,
+        "quote": "Prepared by Fake Appraiser",
+        "confidence": 0.9
+      }
+    ],
+    "not_found": [
+      "value_as_stabilized",
+      "discount_rate",
+      "exit_cap_rate",
+      "noi_basis",
+      "base_rent",
+      "recoveries",
+      "other_income",
+      "vacancy_pct",
+      "total_opex",
+      "recoverable_opex",
+      "market_rent_growth",
+      "renewal_probability",
+      "downtime_months",
+      "ti_new",
+      "lc_new",
+      "expense_stop_psf",
+      "base_year",
+      "gross_up_occupancy",
+      "gross_up_variable_share",
+      "admin_fee_pct",
+      "admin_fee_in_recoveries",
+      "mgmt_fee_recoverable",
+      "unit_count"
+    ],
+    "tie_out": [
+      {
+        "check": "value_from_noi_over_cap",
+        "period": "",
+        "stated_in_document": true,
+        "stated": 2000000,
+        "recomputed": 2000000,
+        "difference": 0,
+        "ties": true,
+        "note": "NOI / 0.07"
+      }
+    ]
+  },
+  "mla": {
+    "found": true,
+    "note": "Argus Market Leasing Assumption Results (New and Renewal rows used; Result rows not read).",
+    "profiles": [
+      {
+        "profile_id": "P1",
+        "label": "Office",
+        "scope": "space_type",
+        "space_type": "office",
+        "basis": "dcf_input",
+        "floors": "",
+        "size_min_sf": "",
+        "size_max_sf": "",
+        "area_sf": "",
+        "page": 1,
+        "quote": "Office column, New and Renewal rows"
+      },
+      {
+        "profile_id": "P2",
+        "label": "Office 1st floor",
+        "scope": "floor",
+        "space_type": "office",
+        "basis": "dcf_input",
+        "floors": "1",
+        "size_min_sf": "",
+        "size_max_sf": "",
+        "area_sf": "",
+        "page": 1,
+        "quote": "Office 1st Floor column"
+      },
+      {
+        "profile_id": "P3",
+        "label": "Anchor",
+        "scope": "retail_role",
+        "space_type": "retail",
+        "basis": "dcf_input",
+        "floors": "",
+        "size_min_sf": "",
+        "size_max_sf": "",
+        "area_sf": "",
+        "page": 1,
+        "quote": "Anchor column"
+      },
+      {
+        "profile_id": "P4",
+        "label": "",
+        "scope": "property",
+        "space_type": "",
+        "basis": "conclusion",
+        "floors": "",
+        "size_min_sf": "",
+        "size_max_sf": "",
+        "area_sf": "",
+        "page": 1,
+        "quote": "General vacancy 5%"
+      }
+    ],
+    "terms": [
+      {
+        "profile_id": "P1",
+        "name": "market_rent",
+        "value": "28.50",
+        "unit": "usd_psf_year",
+        "from_year": 0,
+        "to_year": 0,
+        "page": 1,
+        "quote": "Market Rent (Office) $28.50/SF/yr"
+      },
+      {
+        "profile_id": "P1",
+        "name": "renewal_probability",
+        "value": "0.70",
+        "unit": "rate",
+        "from_year": 0,
+        "to_year": 0,
+        "page": 1,
+        "quote": "Renewal Probability 70%"
+      },
+      {
+        "profile_id": "P1",
+        "name": "downtime_months",
+        "value": "9",
+        "unit": "months",
+        "from_year": 0,
+        "to_year": 0,
+        "page": 1,
+        "quote": "Downtime 9 months"
+      },
+      {
+        "profile_id": "P1",
+        "name": "term_new_months",
+        "value": "60",
+        "unit": "months",
+        "from_year": 0,
+        "to_year": 0,
+        "page": 1,
+        "quote": "Lease Term 5 years"
+      },
+      {
+        "profile_id": "P1",
+        "name": "ti_new",
+        "value": "45.00",
+        "unit": "usd_psf",
+        "from_year": 0,
+        "to_year": 0,
+        "page": 1,
+        "quote": "TI (New) $45.00/SF"
+      },
+      {
+        "profile_id": "P1",
+        "name": "lc_new",
+        "value": "6.00",
+        "unit": "usd_psf",
+        "from_year": 1,
+        "to_year": 5,
+        "page": 1,
+        "quote": "LC (New) $6.00/SF, years 1 to 5"
+      },
+      {
+        "profile_id": "P1",
+        "name": "lc_new",
+        "value": "3.00",
+        "unit": "usd_psf",
+        "from_year": 6,
+        "to_year": 10,
+        "page": 1,
+        "quote": "LC (New) $3.00/SF, years 6 to 10"
+      },
+      {
+        "profile_id": "P1",
+        "name": "recovery_type",
+        "value": "Base year",
+        "unit": "text",
+        "from_year": 0,
+        "to_year": 0,
+        "page": 1,
+        "quote": "Base Year"
+      },
+      {
+        "profile_id": "P2",
+        "name": "market_rent",
+        "value": "30.00",
+        "unit": "usd_psf_year",
+        "from_year": 0,
+        "to_year": 0,
+        "page": 1,
+        "quote": "1st Floor $30.00/SF/yr"
+      },
+      {
+        "profile_id": "P2",
+        "name": "absorption_months",
+        "value": "12",
+        "unit": "months",
+        "from_year": 0,
+        "to_year": 0,
+        "page": 1,
+        "quote": "Absorption 5,168 SF over 12 months"
+      },
+      {
+        "profile_id": "P3",
+        "name": "market_rent",
+        "value": "11.00",
+        "unit": "usd_psf_year",
+        "from_year": 0,
+        "to_year": 0,
+        "page": 1,
+        "quote": "Anchor $11.00/SF NNN"
+      },
+      {
+        "profile_id": "P3",
+        "name": "recovery_type",
+        "value": "NNN",
+        "unit": "text",
+        "from_year": 0,
+        "to_year": 0,
+        "page": 1,
+        "quote": "NNN"
+      },
+      {
+        "profile_id": "P4",
+        "name": "general_vacancy_pct",
+        "value": "0.05",
+        "unit": "rate",
+        "from_year": 0,
+        "to_year": 0,
+        "page": 1,
+        "quote": "General Vacancy 5%"
+      }
+    ],
+    "assignments": [
+      {
+        "profile_id": "P1",
+        "suite": "200",
+        "tenant": "Suite 200 tenant",
+        "area_sf": "4,000",
+        "floor": "2",
+        "vacant": false,
+        "at_expiry": "renew",
+        "page": 1,
+        "quote": "Suite 200 assumption about subsequent terms: Office"
+      },
+      {
+        "profile_id": "P2",
+        "suite": "101",
+        "tenant": "",
+        "area_sf": "",
+        "floor": "1",
+        "vacant": true,
+        "at_expiry": "market",
+        "page": 1,
+        "quote": "101 vacant, 1st floor"
+      }
+    ]
+  }
+}

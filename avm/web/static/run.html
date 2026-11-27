@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run detail</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="brand">MetLife Investment Management<small>Collateral valuation</small></span>
+  <nav>
+    <a href="/valuate">Value a loan</a>
+    <a href="/valuations">Valuations</a>
+    <a href="/batches" aria-current="page">Batches</a>
+    <a href="/flags">Flags</a>
+    <a href="/monitor">Loan monitor</a>
+    <a href="/assumptions">Assumption library</a>
+  </nav>
+</div></header>
+<main><div class="wrap">
+  <h1 id="title">Run detail</h1>
+  <div class="controls"><label>Run <select id="run"></select></label></div>
+  <div id="status"></div>
+  <div id="meta"></div>
+  <div id="counts" class="cards"></div>
+  <h2>Loans and validation flags</h2>
+  <p class="muted">Select a loan to see its flags. Workbooks and JSON are served read-only from the batch output folder.</p>
+  <div id="files-note"></div>
+  <div id="loans"></div>
+  <section id="loan-flags" class="panel hidden"></section>
+  <h2>Files recorded for this run</h2>
+  <div id="files"></div>
+</div></main>
+<footer><div class="wrap">{{FOOTER}}</div></footer>
+<script src="/static/app.js"></script>
+<script src="/static/run.js"></script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source). Every figure below
+# is checked against the source text by tests/parity/test_fixture_catalog.py.
+id: royal_ridge_2004
+name: Royal Ridge, 11680 Great Oaks Way, Alpharetta GA (2-building office, 161,366 SF)
+source_url: https://www.sec.gov/Archives/edgar/data/1031316/000117152004000315/royalridge.txt
+accession: 0001171520-04-000315
+source:
+  authority: SEC
+  file: sec_0001171520-04-000315_royalridge.txt
+  sha256: 9d3a44a67e85ba898c25de85bf331fe74225ea781f914a5b88e4621bb35a5fe0
+  locator: >-
+    Summary of Salient Facts (pp. iv-v); Income Capitalization Approach p.77 Rent Roll Analysis,
+    pp.91-96 (operating expense conclusion, DCF assumptions, cash flow report beginning June 1,
+    2004, sale/yield matrix, DCF conclusion); Addendum G ARGUS supporting schedules (Schedule of
+    Prospective Cash Flow, Sources & Uses, Prospective Property Resale, Prospective Present Value
+    "Discounted Annually (Endpoint on Cash Flow & Resale)", Input Assumptions incl. rent roll and
+    market leasing)
+  form: S-4
+  exhibit: EX-99.4
+  appraiser: CB Richard Ellis (CBRE Valuation & Advisory Services)
+  software: ARGUS Ver. 11.0.04
+property_type: office
+valuation_date: 2004-07-07
+analysis_start: 2004-06-01
+fiscal_year_end_month: 5
+tier: B
+nra_sf: 161366
+published:
+  value: 23320272
+  value_basis: Total Property Present Value at 9.75% discount, 8.50% resale cap (unrounded ARGUS Prospective Present Value cell)
+  concluded_value: 23325000
+  discount_rate: 0.0975
+  discount_rate_decimals: 2
+  exit_cap: 0.085
+  exit_cap_decimals: 2
+  selling_cost: 0.015
+  hold_years: 10
+  timing: end
+  terminal_basis: forward
+  annual:
+    base_rent: [2215238, 2253007, 2304116, 2356503, 2410200, 2473968, 2547840, 2605665, 2443322, 2260514, 2260514]
+    recoveries: [1101090, 1134339, 1167860, 1202378, 1237924, 1235540, 1312439, 1352042, 1050429, 1380333, 1382105]
+    other_income: [0, 0, 0, 0, 0, 0, 489, 6372, 12402, 33033, 90371]   # CPI & Other Adjustment Revenue
+    potential_gross_revenue: [3281556, 3387346, 3471976, 3558881, 3648124, 3631235, 3841200, 3964079, 2662113, 3673880, 3732990]
+    egi: [3281556, 3387346, 3471976, 3558881, 3648124, 3631235, 3841200, 3964079, 2662113, 3673880, 3732990]
+    opex: [1117227, 1150963, 1184982, 1220014, 1256089, 1289983, 1331712, 1371893, 1370421, 1400774, 1402548]
+    noi: [2164329, 2236383, 2286994, 2338867, 2392035, 2341252, 2509488, 2592186, 1291692, 2273106, 2330442]
+    ti: [326556, 0, 0, 0, 0, 164046, 0, 0, 1415169, 0]
+    lc: [70587, 0, 0, 0, 0, 63010, 0, 0, 543561, 0]
+    capital: [397143, 0, 0, 0, 0, 227056, 0, 0, 1958730, 0]
+    cash_flow: [1767186, 2236383, 2286994, 2338867, 2392035, 2114196, 2509488, 2592186, -667038, 2273106]
+  cross_check:
+    reversion_net_printed: 27005711      # Year 11 NOI 2,330,442 / 8.50% less 1.5%
+    gross_resale_year10: 27416965
+    resale_costs_year10: 411254
+    absorption_turnover_vacancy: [0, 0, 0, 0, 0, 58705, 0, 0, 506424, 0, 0]
+    base_rent_abatements: [34772, 0, 0, 0, 0, 19568, 19568, 0, 337616, 0, 0]
+    scheduled_base_rent: [2180466, 2253007, 2304116, 2356503, 2410200, 2395695, 2528272, 2605665, 1599282, 2260514, 2260514]
+    reserves_in_opex: [16137, 16621, 17119, 17633, 18162, 18707, 19268, 19846, 20441, 20441, 20441]   # ARGUS "Reserves", inside Total Operating Expenses (above NOI)
+    year11_cash_flow: 2330442
+    pv_reversion_at_9_75: 10651489
+    pv_cash_flows_at_9_75: 12668783
+    total_cash_flow: 19843403
+    matrix_cell_9_75_8_50: 23320271      # sale/yield matrix on p.95 (1 dollar below the PV schedule)
+    argus_primary_discount_rate: 0.10
+    argus_initial_purchase_price: 26250000
+    unleveraged_irr_at_purchase_price: 0.0794
+    direct_cap_value: 26075000
+    final_value: 26075000
+  value_matrix:
+    - {discount_rate: 0.0925, exit_cap: 0.085, value: 24082284}
+    - {discount_rate: 0.095, exit_cap: 0.085, value: 23697101}
+    - {discount_rate: 0.0975, exit_cap: 0.085, value: 23320272}
+    - {discount_rate: 0.10, exit_cap: 0.085, value: 22951588}
+    - {discount_rate: 0.1025, exit_cap: 0.085, value: 22590842}
+    - {discount_rate: 0.105, exit_cap: 0.085, value: 22237838}
+    - {discount_rate: 0.1075, exit_cap: 0.085, value: 21892380}
+    - {discount_rate: 0.0925, exit_cap: 0.08, value: 24779104}
+    - {discount_rate: 0.0925, exit_cap: 0.09, value: 23462887}
+    - {discount_rate: 0.0975, exit_cap: 0.08, value: 23985989}
+    - {discount_rate: 0.0975, exit_cap: 0.09, value: 22728522}
+    - {discount_rate: 0.1025, exit_cap: 0.08, value: 23226978}
+    - {discount_rate: 0.1025, exit_cap: 0.09, value: 22025389}
+rent_roll:
+  # From the report's "RENT ROLL ANALYSIS" table (p.77). Dates are printed to the month only.
+  - suite_id: 100A, 200, 300
+    tenant_name: Hagemeyer
+    area_sf: 60737
+    rent_psf: 12.50
+    rent_basis: psf_year
+    lease_start: 2002-07-01
+    lease_exp: 2012-06-30
+    unit_type: office
+    market_rent: 11.50
+    recovery_type: net
+    escalation_pct: 0.025
+  - suite_id: 400, 500, 600
+    tenant_name: Combined Specialty Insurance
+    area_sf: 82487
+    rent_psf: 14.00
+    rent_basis: psf_year
+    lease_start: 2002-12-01
+    lease_exp: 2012-11-30
+    unit_type: office
+    market_rent: 11.50
+    recovery_type: net
+    escalation_pct: 0.025
+  - suite_id: "1"
+    tenant_name: VACANT
+    area_sf: 18142
+    rent_basis: psf_year
+    unit_type: office
+    market_rent: 11.50
+market:
+  office:
+    market_rent: 11.50
+    rent_basis: psf_year
+    market_rent_growth: 0.03
+    renewal_prob: 0.60
+    downtime_months: 8
+    blended_downtime_months: 3
+    term_years: 5
+    free_rent_new_months: 2
+    ti_new_psf: 12.00
+    ti_renewal_psf: 5.00
+    lc_new_pct: 0.07
+    lc_renewal_pct: 0.03
+    recovery_type: net
+    notes: >-
+      Narrative "Market Leasing Assumptions" (p.91): market rent $11.50, reimbursements Net, annual
+      escalation None, TI $12.00/$5.00, term 5 years, renewal 60%, LC 7.0%/3.0%, downtime 8 months
+      (blended 3), concessions Yes. ARGUS "Spec TT" category (Addendum G) agrees on renewal 60,
+      months vacant 8, TI 12.00/5.00, LC 7/3, rent abatements 2 (new), reimbursements Net, but prints
+      Term Lengths 6 and a CPI rent change category "At 2.5%". ARGUS market rent category prints
+      11.5 in all years with inflation 0; the narrative growth table gives 3.00% rent growth
+      (CBRE Estimate). The p.93 text says renewals are on a base year stop.
+opex_year1:
+  real_estate_taxes: 284564
+  insurance: 40341
+  utilities: 145229
+  janitorial: 161366
+  repairs_maintenance: 121025
+  general_admin: 121025       # "General Operating"
+  other_opex: 129093          # "Landscaping & Security"
+  management_fee: 98447
+  reserves: 16137             # ARGUS prints reserves inside Total Operating Expenses (above NOI)
+assumptions:
+  general_vacancy: 0.0
+  credit_loss: 0.0
+  stabilized_occupancy: 0.99
+  mgmt_fee_pct_egr: 0.03
+  reserves_psf: 0.10
+  expense_growth: 0.03
+  tax_growth: 0.03
+  cpi_growth: 0.03
+  gross_up_occupancy: 0.95
+  expense_psf_inputs: {insurance: 0.25, utilities: 0.9, janitorial: 1, repairs_maintenance: 0.75, general_operating: 0.75, landscaping_security: 0.8}
+evidence:
+  - {field: published.value, printed: "Total Property Present Value $24,082,284 $23,697,101 $23,320,272"}
+  - {field: published.discount_rate, printed: "Discount Rate 9.75%"}
+  - {field: published.exit_cap, printed: "Terminal Capitalization Rate 8.50%"}
+  - {field: published.selling_cost, printed: "Cost of Sale at Reversion: 1.50%"}
+  - {field: published.concluded_value, printed: "Discounted Cash Flow Analysis $23,325,000"}
+  - {field: published.timing, printed: "Discounted Annually (Endpoint on Cash Flow & Resale) over a 10-Year Period"}
+  - {field: published.terminal_basis, printed: "capitalizing the Year 11 NOI at a terminal capitalization rate"}
+  - {field: published.hold_years, printed: "Years of Analysis: 10"}
+  - {field: published.cross_check.reversion_net_printed, printed: "Property Resale @ 8.50% Cap 27,005,711"}
+  - {field: published.cross_check.matrix_cell_9_75_8_50, printed: "9.75% $23,985,989 $23,320,271 $22,728,522"}
+  - {field: published.cross_check.final_value, printed: "As Is Leased Fee Estate July 7, 2004 $26,075,000"}
+  - {field: valuation_date, printed: "As Is Leased Fee Estate July 7, 2004 $26,075,000"}
+  - {field: analysis_start, printed: "In Inflated Dollars for the Fiscal Year Beginning 6/1/2004"}
+  - {field: analysis_start, printed: "CASH FLOW REPORT BEGINNING JUNE 1, 2004"}
+  - {field: nra_sf, printed: "Net Rentable Area 161,366 SF"}
+  - {field: "rent_roll[0].area_sf", printed: "Hagemeyer Jul-02 Jun-12 119 60,737 37.6% $12.50 $759,213"}
+  - {field: "rent_roll[1].area_sf", printed: "Combined Specialty Insurance Dec-02 Nov-12 119 82,487 51.1% $14.00 $1,154,818"}
+  - {field: "rent_roll[2].area_sf", printed: "Vacant --- --- 18,142 11.2% $11.50 $208,633"}
+  - {field: market.office.market_rent, printed: "Market Rent PSF - Office Space $11.50"}
+  - {field: market.office.renewal_prob, printed: "Renewal Probability 60%"}
+  - {field: market.office.ti_new_psf, printed: "Tenant Improvements (New Tenants) $12.00"}
+  - {field: market.office.ti_renewal_psf, printed: "Tenant Improvements (Renewals) $5.00"}
+  - {field: market.office.lc_new_pct, printed: "New Leases 7.0%"}
+  - {field: market.office.lc_renewal_pct, printed: "Renewal Leases 3.0%"}
+  - {field: market.office.downtime_months, printed: "Down Time Before New Tenant Leases 8 Months"}
+  - {field: market.office.blended_downtime_months, printed: "Blended Down Time Between Leases 3 Months"}
+  - {field: market.office.market_rent_growth, printed: "CBRE Estimate 3.00% 3.00% 3.00%"}
+  - {field: assumptions.credit_loss, printed: "Credit Loss 0.00%"}
+  - {field: assumptions.stabilized_occupancy, printed: "Stabilized Occupancy 99.0%"}
+  - {field: assumptions.reserves_psf, printed: "We have utilized $0.10 per square foot within our analysis."}
+  - {field: assumptions.expense_growth, printed: "Expense Growth 3.00%"}
+  - {field: assumptions.tax_growth, printed: "Real Estate Tax Growth 3.00%"}
+  - {field: published.cross_check, printed: "Primary Discount Rate: 10", note: "argus_primary_discount_rate 0.10 (ARGUS input prints the percent without a % sign)"}
+errata:
+  - "Rent roll: the report's Rent Roll Analysis prints Hagemeyer Jul-02 to Jun-12 (suites 100A, 200, 300), the ARGUS input rent roll prints 7/02 to 10/12 (suite 200). Combined Specialty agrees (12/02-11/12). Both terms print as 119 months although the dates span 120."
+  - "Narrative market leasing table prints Average Lease Term 5 Years and Annual Escalation None; the ARGUS Spec TT category uses Term Lengths 6 and a 2.5% CPI rent change."
+  - "The Income Approach sale/yield matrix prints 9.75%/8.50% as $23,320,271; the ARGUS present value schedule prints $23,320,272."
+  - "The ARGUS rent roll models the vacant 18,142 SF as \"Spec Tenant 1\" paying $12.50/SF from 1/03 to 1/05, then re-absorbed and re-let from 2/05 at $11.50 with 2 months abatement (Year 1 base rent includes 8 months of that rent), although the report's rent roll shows the suite vacant with no pending lease."
+  - "ARGUS Property Type prints \"Office & Retail\" for an office property."
+unconfirmed:
+  - "Rent-roll escalation_pct 0.025 comes from the ARGUS Detail Base Rent (\"2.5 % Inc, Annual\"); the report's rent roll prints only the starting rate ($12.50 / $14.00), not the current escalated rate."
+notes:
+  - "analysis_start (6/1/2004) precedes the July 7, 2004 date of value: the ARGUS cash flow begins June 1, 2004 and its PV is struck at that date. The schema rejects analysis_start before the valuation month."
+  - "The DCF ($23,325,000) is not the concluded value; the Income Approach and final value ($26,075,000) rest on direct capitalization."
+  - "Resale = Year 11 NOI 2,330,442 / 8.50% less 1.5% = 27,005,711, matching the printed resale; the fixture uses forward NOI + exit cap + selling cost."
+  - "Reserves (0.10/SF) are inside Total Operating Expenses above NOI; they are in opex_year1.reserves and the series under cross_check.reserves_in_opex. annual.capital is TI + LC only."
+  - "ARGUS input also carries an unused market leasing category \"MLA 1\" (market rent 17.50/18.00, renewal 75%, base stop) not assigned to any tenant."
+  - "General vacancy is not applied (credit loss 0%, stabilized occupancy 99%); vacancy arises only from turnover/absorption, kept under cross_check."

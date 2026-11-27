@@ -1,0 +1,171 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source). Tier B, one property of the
+# Duff & Phelps CCPT portfolio appraisal. Figures are checked against the source by test_fixture_catalog.py.
+id: ccpt_apria_healthcare_indianapolis_2013
+name: Apria Healthcare, 7353 Company Dr., Indianapolis, IN (PT1019), 82,750 SF
+source_url: https://www.sec.gov/Archives/edgar/data/1289272/000114420414022223/v374525_ex99ciii.htm
+accession: 0001144204-14-022223
+source:
+  authority: SEC
+  file: sec_0001144204-14-022223_ex99ciii.htm
+  sha256: 0d21eec9525fbf2a4179cfc97b5e431188d684d3addfab4c3eb8694a8db448ac
+  locator: 'Addenda, PT1019 Apria Healthcare - Indianapolis, IN: Lease Summary / Valuation Summary, Discounted Cash
+    Flow Assumptions, Schedule of Prospective Cash Flow, Discounted Cash Flow Analysis'
+  form: SC TO-T/A
+  exhibit: Exhibit (c)(iii)
+  appraiser: Duff & Phelps, LLC
+  software: Argus Valuation - DCF 15.0.1.26
+property_type: industrial
+valuation_date: '2013-12-31'
+analysis_start: '2014-01-01'
+fiscal_year_end_month: 12
+tier: B
+published:
+  value: 5475045
+  value_basis: Total Property Present Value at 9.50% in the Discounted Cash Flow Analysis
+  concluded_value: 5480000
+  discount_rate: 0.095
+  discount_rate_decimals: 2
+  exit_cap: 0.09
+  exit_cap_decimals: 2
+  selling_cost: 0.02
+  hold_years: 10
+  timing: end
+  terminal_basis: forward
+  annual:
+    base_rent: [577043, 558217, 559551, 570742, 582157, 593800, 605676, 617790, 630146, 642749, 655604]
+    vacancy: [0, 184670, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    recoveries: [304914, 200851, 305926, 315104, 324557, 334293, 344323, 354652, 365291, 376250, 387538]
+    potential_gross_revenue: [881957, 574398, 865477, 885846, 906714, 928093, 949999, 972442, 995437, 1018999, 1043142]
+    egi: [881957, 574398, 865477, 885846, 906714, 928093, 949999, 972442, 995437, 1018999, 1043142]
+    opex: [304915, 314063, 323484, 333189, 343184, 353479, 364085, 375006, 386256, 397844, 409780]
+    noi: [577042, 260335, 541993, 552657, 563530, 574614, 585914, 597436, 609181, 621155, 633362]
+    ti: [0, 681860, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    lc: [0, 109193, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    capital: [0, 791053, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    cash_flow: [577042, -530718, 541993, 552657, 563530, 574614, 585914, 597436, 609181, 621155]
+  cross_check:
+    printed_resale_net: 6896608
+    pv_of_cash_flows: 2692166
+    pv_of_resale: 2782879
+    letter_midpoint_value: 5480000
+rent_roll:
+- suite_id: '1'
+  tenant_name: Apria Healthcare
+  area_sf: 82750
+  rent_psf: 6.84
+  rent_basis: psf_year
+  lease_exp: '2015-02-28'
+  unit_type: flex
+  market_rent: 6.5
+  recovery_type: net
+  renewal_prob: 0.7
+nra_sf: 82750
+opex_year1:
+  other_opex: 144813
+  real_estate_taxes: 143552
+  reserves: 16550
+market:
+  flex:
+    market_rent: 6.5
+    rent_basis: psf_year
+    market_rent_growth: 0.03
+    renewal_prob: 0.7
+    downtime_months: 12.0
+    term_years: 10.0
+    free_rent_new_months: 0.0
+    free_rent_renewal_months: 0.0
+    ti_new_psf: 15.0
+    ti_renewal_psf: 5.0
+    lc_new_pct: 0.06
+    lc_renewal_pct: 0.0
+    recovery_type: net
+    reimbursement_method: NN
+    rent_escalations: 2% Annually
+    escalation_pct: 0.02
+    notes: 'Free rent is printed as ''Rent Abatements: 0'' (used for new and renewal). Reimbursement footnote: Tenant
+      pays all Operating & RE Taxes, Landlord pays CapEx.'
+assumptions:
+  general_inflation: 0.03
+  market_rent_growth: 0.03
+  expense_growth: 0.03
+  real_estate_tax_growth: 0.03
+  general_vacancy: 0.0
+  credit_loss: 0.0
+  reserves_psf_year: 0.2
+  reversionary_sales_cost: 0.02
+  reversion_year: 11
+  cash_flow_start_date: '2014-01-01'
+  calendar_or_fiscal: Fiscal
+  management_fee: none printed (single-tenant net lease; expenses passed through)
+  dcf_software: Argus Valuation - DCF 15.0.1.26
+  total_year1_capex_leasing_costs: 0
+  expense_recovery: 'NNN: per Lease Summary'
+evidence:
+- field: published.value
+  printed: Total Property Present Value $5,475,045 Rounded $5,480,000
+- field: published.concluded_value
+  printed: Present Value $5,475,045 Rounded $5,480,000
+- field: published.discount_rate
+  printed: Flow @ 9.50% Year 1 Dec-14 $577,042
+- field: published.exit_cap
+  printed: Property Resale @ 9.00% 6,896,608
+- field: published.selling_cost
+  printed: 'Reversionary Sales Cost: 2.00%'
+- field: published.cross_check.printed_resale_net
+  printed: Property Resale @ 9.00% 6,896,608
+- field: published.hold_years
+  printed: 'Investment Holding Period (Yrs): 10 Reversion Year (Yrs): 11'
+- field: published.cross_check.pv_of_resale
+  printed: Property Resale @ 9.00% 6,896,608 2,782,879
+- field: published.cross_check.letter_midpoint_value
+  printed: 7353 Company Dr. Indianapolis IN $5,190,000 $5,480,000 $5,780,000
+- field: nra_sf
+  printed: 'Net Rentable Area (sf): 82,750'
+- field: valuation_date
+  printed: 'Date of Value- "As Is": December 31, 2013'
+- field: analysis_start
+  printed: 'Cash Flow Start Date: 1/1/2014'
+- field: market.flex.market_rent
+  printed: 'Flex Market Rent $/sf: $6.50'
+- field: market.flex.renewal_prob
+  printed: 'Renewal Probability: 70.0%'
+- field: market.flex.downtime_months
+  printed: 'Downtime (months): 12'
+- field: market.flex.ti_new_psf
+  printed: 'Tenant Improvements-New $/sf: $15.00'
+- field: market.flex.lc_new_pct
+  printed: 'Leasing Commissions-New: 6.0%'
+- field: rent_roll[0].rent_psf
+  printed: 'Current Rent $/sf: $6.84'
+- field: rent_roll[0].lease_exp
+  printed: 'Lease Expiration: February 28, 2015'
+- field: assumptions.general_vacancy
+  printed: 'General Vacancy: 0.00%'
+- field: assumptions.expense_growth
+  printed: 'Expenses: 3.00% Real Estate Taxes: 3.00%'
+- field: assumptions.reserves_psf_year
+  printed: Reserves for Replacement ($/psf/year) $0.20
+errata: []
+unconfirmed: []
+notes:
+- 'Portfolio report: Duff & Phelps restricted appraisal of 39 CCPT net-leased properties as of 2013-12-31; this
+  fixture is one property''s Mid-Point DCF from the Addenda.'
+- 'The schedule header reads ''for the Fiscal Year Begining December 31, 2013'' while the DCF assumptions print
+  ''Cash Flow Start Date: 1/1/2014''; analysis_start follows the latter. Years end in December.'
+- 'Discounting is annual end-of-year: each Year n cash flow and the resale (at the end of the hold) carry the factor
+  (1 + r)^-n in the printed Discounted Cash Flow Analysis.'
+- 'Resale: Year 11 NOI capitalized at the terminal rate less 2% sales cost.'
+- Only figures printed in the hidden text layer of the filing's page images are transcribed (the HTML carries each
+  page as an image plus white 1pt text); blank table cells do not appear in that text.
+- Type of Property printed as 'Office/Warehouse'; property_type set to industrial.
+- 'Lease Summary comment: New lease out for signature that extends lease to 2/28/2020 with rent at $6.42/sf for
+  year 1 and increasing 2% per year. Occupancy: 100% Our analysis incorporates a speculative renewal after the base
+  term expires in February 2015, as it is unknown whether the aforementioned extension will be executed.'
+- 'Rent roll is the single lease from the Lease Summary: tenant Apria Healthcare, S&P rating B+, current rent $6.84/sf,
+  expiration February 28, 2015, expense recovery NNN; occupancy 100%. Lease start is not printed.'
+- 'Lease Summary prints one rent bump: March 1, 2014 to $7.00/sf (not an annual escalation, so escalation_pct is
+  not set).'
+- Capital Reserves are printed inside Total Operating Expenses (above NOI) in this schedule; opex_year1.reserves
+  carries Year 1.
+- 'opex_year1 maps printed lines: CAM -> other_opex, Real Estate Taxes -> real_estate_taxes, Capital Reserves ->
+  reserves (CAM has no canonical code; other_opex).'

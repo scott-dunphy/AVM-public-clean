@@ -1,0 +1,192 @@
+# Source documents for the WP8a parity fixtures. Files are immutable: never edit one;
+# re-download and update sha256/bytes/retrieved if the publisher changes it.
+# Checked by tests/parity/test_fixture_catalog.py.
+schema_version: 1
+sources:
+- file: sec_0001171520-04-000315_addison.txt
+  source_url: https://www.sec.gov/Archives/edgar/data/1031316/000117152004000315/addison.txt
+  authority: SEC
+  accession: 0001171520-04-000315
+  form: S-4 (Franklin Street Properties Corp), filed 2004-09-02
+  exhibit: EX-99.1 addison.txt
+  description: Addison Circle office building appraisal (Bryan E. Humphries & Associates, 2004)
+  sha256: f5a49cbc8e831cbe4a115cc1bca1fa9edc6b912b622041a1d2188a5bb9f7e885
+  bytes: 436552
+  retrieved: '2026-11-19'
+  media: text
+- file: sec_0001171520-04-000315_collins.txt
+  source_url: https://www.sec.gov/Archives/edgar/data/1031316/000117152004000315/collins.txt
+  authority: SEC
+  accession: 0001171520-04-000315
+  form: S-4 (Franklin Street Properties Corp), filed 2004-09-02
+  exhibit: collins.txt
+  description: Collins Crossing office appraisal (2004)
+  sha256: f3dbb721bd517454e14ee03ec24dbceb75c4cbf967c8ba9c36a1a4064e142a1f
+  bytes: 433597
+  retrieved: '2026-11-19'
+  media: text
+- file: sec_0001171520-04-000315_montague.txt
+  source_url: https://www.sec.gov/Archives/edgar/data/1031316/000117152004000315/montague.txt
+  authority: SEC
+  accession: 0001171520-04-000315
+  form: S-4 (Franklin Street Properties Corp), filed 2004-09-02
+  exhibit: montague.txt
+  description: Montague R&D appraisal, San Jose (Cushman & Wakefield, 2004)
+  sha256: 19092d994f7678dd2895c40442aafdcf1696e9ff513d699583ab9540093c4bbf
+  bytes: 262087
+  retrieved: '2026-11-19'
+  media: text
+- file: sec_0001171520-04-000315_royalridge.txt
+  source_url: https://www.sec.gov/Archives/edgar/data/1031316/000117152004000315/royalridge.txt
+  authority: SEC
+  accession: 0001171520-04-000315
+  form: S-4 (Franklin Street Properties Corp), filed 2004-09-02
+  exhibit: royalridge.txt
+  description: Royal Ridge office appraisal, Alpharetta GA (CB Richard Ellis, 2004)
+  sha256: 9d3a44a67e85ba898c25de85bf331fe74225ea781f914a5b88e4621bb35a5fe0
+  bytes: 597188
+  retrieved: '2026-11-19'
+  media: text
+- file: sec_0001144204-14-022223_ex99ciii.htm
+  source_url: https://www.sec.gov/Archives/edgar/data/1289272/000114420414022223/v374525_ex99ciii.htm
+  authority: SEC
+  accession: 0001144204-14-022223
+  form: SC TO-T/A (Cole Credit Property Trust Inc), filed 2014-04-11
+  exhibit: Exhibit (c)(iii)
+  description: Duff & Phelps restricted appraisal report of CCPT net-lease properties as of 2013-12-31
+  sha256: 0d21eec9525fbf2a4179cfc97b5e431188d684d3addfab4c3eb8694a8db448ac
+  bytes: 658933
+  retrieved: '2026-11-19'
+  media: html
+- file: sec_0001096906-11-002287_ex16e.pdf
+  source_url: https://www.sec.gov/Archives/edgar/data/728478/000109690611002287/ex16e.pdf
+  authority: SEC
+  accession: 0001096906-11-002287
+  form: SC 13E3/A (Kent International Holdings Inc), filed 2011-09-29
+  exhibit: Exhibit 16(e)
+  description: Integra Realty Resources appraisal of 4211 Cedar Springs Road (GSA office), Dallas, as of 2011-03
+  sha256: a6a123d4ef40f3a383bdf58591dcc98a82ac0782339c352ab9f5069aa6744b45
+  bytes: 5877311
+  retrieved: '2026-11-19'
+  media: pdf
+- file: sec_0001096906-13-000169_exh16e.pdf
+  source_url: https://www.sec.gov/Archives/edgar/data/316028/000109690613000169/exh16e.pdf
+  authority: SEC
+  accession: 0001096906-13-000169
+  form: SC 13E3/A (Kent Financial Services Inc), filed 2013-02-08
+  exhibit: Exhibit 16(e)
+  description: Integra Realty Resources appraisal of 4211 Cedar Springs Road (GSA office), Dallas, as of 2012-11
+  sha256: d90d5a3ebddef48a1018c384e404ff59a6e20ba725e581f54d5cc3540a451729
+  bytes: 4508875
+  retrieved: '2026-11-19'
+  media: pdf
+- file: sec_0001193125-11-099914_dex99c10.htm
+  source_url: https://www.sec.gov/Archives/edgar/data/105729/000119312511099914/dex99c10.htm
+  authority: SEC
+  accession: 0001193125-11-099914
+  form: SC 13E3/A (Wesco Financial Corp), filed 2011-04-18
+  exhibit: Exhibit (c)(10)
+  description: Upland Town & Country Center appraisal (Cushman & Wakefield, as of 2010-12-10)
+  sha256: 8f841e011b2c3469b3702b1bdfa9f1f276db0bf876856666e5bcabe79a1ffe1a
+  bytes: 623540
+  retrieved: '2026-11-19'
+  media: html
+- file: sec_0001193125-11-099914_dex99c11.htm
+  source_url: https://www.sec.gov/Archives/edgar/data/105729/000119312511099914/dex99c11.htm
+  authority: SEC
+  accession: 0001193125-11-099914
+  form: SC 13E3/A (Wesco Financial Corp), filed 2011-04-18
+  exhibit: Exhibit (c)(11)
+  description: 301 E. Colorado Boulevard office appraisal, Pasadena (Cushman & Wakefield, as of 2011-01-01)
+  sha256: 134c83d54e53c19934ae79f6a9bee37d16ddbc88978fbdf26221717b82355619
+  bytes: 973269
+  retrieved: '2026-11-19'
+  media: html
+- file: sec_0001193125-15-349412_dex16c7.htm
+  source_url: https://www.sec.gov/Archives/edgar/data/891919/000119312515349412/d22203dex16c7.htm
+  authority: SEC
+  accession: 0001193125-15-349412
+  form: SC 13E3/A (Books A Million Inc), filed 2015-10-21
+  exhibit: Exhibit 16(c)(7)
+  description: Magnolia City Place / Northgate Shopping Center appraisal (CBRE, 2014)
+  sha256: d624e4868ecaf8e99db00a76a152cc7bc66a61f4f1f8dfabfb674a0efb43eeca
+  bytes: 3905209
+  retrieved: '2026-11-19'
+  media: html
+- file: sec_0001072761-05-000007_exh4.txt
+  source_url: https://www.sec.gov/Archives/edgar/data/1072761/000107276105000007/sir1_sctoi041505exh4.txt
+  authority: SEC
+  accession: 0001072761-05-000007
+  form: SC TO-I (Secured Investment Resources Fund LP), filed 2005-04-15
+  exhibit: Exhibit 4
+  description: Cascade Apartments, Topeka KS appraisal (as of 2004-04-16)
+  sha256: 9f7cd6487daca2557c46bccc9f790c086806b12f86171e3da74d3df0f0282edc
+  bytes: 127856
+  retrieved: '2026-11-19'
+  media: text
+- file: sec_0000950134-05-013057_ex99c12.txt
+  source_url: https://www.sec.gov/Archives/edgar/data/926660/000095013405013057/d18178a7exv99wxcyx12y.txt
+  authority: SEC
+  accession: 0000950134-05-013057
+  form: SC TO-T/A (Century Properties Fund XIX), filed 2005-07-08
+  exhibit: Exhibit (c)(12)
+  description: Sands Point Apartments appraisal (CB Richard Ellis, 2005)
+  sha256: 687c077d73c27529dfbb75f44e20c649be81117c5f71d61940a06cd0b3ebc1d4
+  bytes: 554301
+  retrieved: '2026-11-19'
+  media: text
+- file: sec_0000950123-10-085810_ex99-1.htm
+  source_url: https://www.sec.gov/Archives/edgar/data/926660/000095012310085810/d75979exv99w1.htm
+  authority: SEC
+  accession: 0000950123-10-085810
+  form: S-4 (Apartment Investment & Management Co), filed 2010-09-14
+  exhibit: Exhibit 99.1
+  description: The Sterling, Philadelphia appraisal (Cogent Realty Advisors, 2010)
+  sha256: 97655bd44dae06459bcb904b6e221c9fdf6dd26c2a9c2c3ee31ce929200b3366
+  bytes: 2825619
+  retrieved: '2026-11-19'
+  media: html
+- file: tase_P1583608-01.pdf
+  source_url: https://mayafiles.tase.co.il/rpdf/1583001-1584000/P1583608-01.pdf
+  authority: TASE
+  accession: null
+  form: TASE Maya filing P1583608
+  exhibit: attachment -01
+  description: Office appraisal report incl. 250 Greenwich Street (2024)
+  sha256: b5482238deb9c4c188b67d673e4b1fe235268702ffbf77ac97734e885042873d
+  bytes: 16355984
+  retrieved: '2026-11-19'
+  media: pdf
+- file: tase_P1359106-01.pdf
+  source_url: https://mayafiles.tase.co.il/rpdf/1359001-1360000/P1359106-01.pdf
+  authority: TASE
+  accession: null
+  form: TASE Maya filing P1359106
+  exhibit: attachment -01
+  description: Office appraisal report incl. 7 World Trade Center (2021)
+  sha256: 996cda7852f3ee427246e6a66eab3e58c2ef2e1823fb923008c349615a99437c
+  bytes: 16463654
+  retrieved: '2026-11-19'
+  media: pdf
+- file: tase_P1745280-00.pdf
+  source_url: https://mayafiles.tase.co.il/rpdf/1745001-1746000/P1745280-00.pdf
+  authority: TASE
+  accession: null
+  form: TASE Maya filing P1745280
+  exhibit: attachment -00
+  description: Office appraisal report incl. The Epic, Dallas (2026)
+  sha256: a15f82e15a49705789748cce77041b79beb6e8d2ddcac47789b80fc0d448b407
+  bytes: 18169077
+  retrieved: '2026-11-19'
+  media: pdf
+- file: tase_P1509757-01.pdf
+  source_url: https://mayafiles.tase.co.il/rpdf/1509001-1510000/P1509757-01.pdf
+  authority: TASE
+  accession: null
+  form: TASE Maya filing P1509757
+  exhibit: attachment -01
+  description: Office appraisal report incl. 535-545 Fifth Avenue and 3 Columbus Circle (2023)
+  sha256: 66e3abe37c3f44281b15da937943653ae64287a8bc4c3386700feb4169b22f16
+  bytes: 27400454
+  retrieved: '2026-11-19'
+  media: pdf

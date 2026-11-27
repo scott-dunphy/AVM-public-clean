@@ -1,0 +1,159 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source). Every figure below
+# is checked against the source text by tests/parity/test_fixture_catalog.py.
+id: upland_town_country_2010
+name: Upland Town & Country Center (two retail buildings), Upland CA, 11,763 SF
+source_url: https://www.sec.gov/Archives/edgar/data/105729/000119312511099914/dex99c10.htm
+accession: 0001193125-11-099914
+source:
+  authority: SEC
+  file: sec_0001193125-11-099914_dex99c10.htm
+  sha256: 8f841e011b2c3469b3702b1bdfa9f1f276db0bf876856666e5bcabe79a1ffe1a
+  locator: >-
+    Income Capitalization Approach, report pp.65-78: Attained Rent Schedule (p.65), Market Rent
+    Synopsis (p.68), Revenue and Expense Analysis (p.71), Discounted Cash Flow Modeling
+    Assumptions (p.74), Leasing Assumptions (p.75), ARGUS Annual Cash Flow Report Years 1-11
+    (p.77), Pricing Matrix (p.78, 9.25% IRR / 8.25% terminal cell)
+  form: SC 13E3/A
+  exhibit: Exhibit (c)(10)
+  appraiser: Cushman & Wakefield Western, Inc.
+  software: ARGUS
+property_type: retail
+valuation_date: 2010-12-10
+analysis_start: 2010-12-01
+fiscal_year_end_month: 11
+tier: B
+nra_sf: 11763
+published:
+  value: 1120031
+  value_basis: Pricing matrix cell at 9.25% IRR / 8.25% terminal cap ("Market Value As Is $1,120,031" before rounding)
+  concluded_value: 1100000
+  discount_rate: 0.0925
+  discount_rate_decimals: 2
+  exit_cap: 0.0825
+  exit_cap_decimals: 2
+  selling_cost: 0.03
+  hold_years: 10
+  timing: end
+  terminal_basis: forward
+  annual:
+    base_rent: [153297, 151110, 142426, 129309, 121426, 125069, 128590, 132214, 136796, 140532, 144749]   # "Base Rental Revenue" (before absorption & turnover vacancy)
+    recoveries: [10109, 12999, 30935, 54431, 77569, 79808, 79151, 79878, 79507, 89274, 92777]
+    potential_gross_revenue: [163406, 158893, 169469, 173213, 198995, 204877, 203837, 205556, 204099, 229806, 237526]   # "TOTAL GROSS REVENUE"
+    vacancy: [13072, 7913, 9977, 4172, 15920, 16390, 12715, 10431, 5100, 18384, 19002]   # General Vacancy
+    credit_loss: [3268, 3178, 3389, 3464, 3980, 4098, 4077, 4111, 4082, 4596, 4751]
+    egi: [147066, 147802, 156103, 165577, 179095, 184389, 187045, 191014, 194917, 206826, 213773]
+    opex: [68914, 70716, 72870, 75125, 77594, 79791, 81939, 84197, 86514, 89213, 92842]
+    noi: [78152, 77086, 83233, 90452, 101501, 104598, 105106, 106817, 108403, 117613, 120931]
+    reserves: [2353, 2423, 2496, 2571, 2648, 2727, 2809, 2893, 2980, 3070, 3162]   # Capital Reserve (below NOI)
+    ti: [0, 3134, 2408, 5442, 0, 0, 1199, 2506, 9185, 0, 0]
+    lc: [0, 6729, 5020, 13580, 0, 0, 2500, 5225, 21737, 0, 0]
+    capital: [2353, 12286, 9924, 21593, 2648, 2727, 6508, 10624, 33902, 3070, 3162]   # TOTAL LEASING & CAPITAL COSTS
+    cash_flow: [75799, 64800, 73309, 68859, 98853, 101871, 98598, 96193, 74501, 114543]
+  cross_check:
+    absorption_turnover_vacancy: [0, 5216, 3892, 10527, 0, 0, 3904, 6536, 12204, 0, 0]
+    scheduled_base_rent: [153297, 145894, 138534, 118782, 121426, 125069, 124686, 125678, 124592, 140532, 144749]
+    reimbursement_by_line_year1: {insurance: 604, management: 867, cam: 6899, real_estate_taxes: 1739}
+    cash_flow_year11: 117769
+    percent_residual: 0.5241      # "Percent Residual: 52.41%"
+  value_matrix:
+    # rows = terminal cap, columns = IRR; only the 8.25% terminal row and the 9.25% IRR column are listed
+    - {discount_rate: 0.0725, exit_cap: 0.0825, value: 1293128}
+    - {discount_rate: 0.0825, exit_cap: 0.0825, value: 1202588}
+    - {discount_rate: 0.0925, exit_cap: 0.0825, value: 1120031}
+    - {discount_rate: 0.1025, exit_cap: 0.0825, value: 1044661}
+    - {discount_rate: 0.1125, exit_cap: 0.0825, value: 975773}
+    - {discount_rate: 0.0925, exit_cap: 0.0625, value: 1307872}
+    - {discount_rate: 0.0925, exit_cap: 0.0725, value: 1200997}
+    - {discount_rate: 0.0925, exit_cap: 0.0925, value: 1056571}
+    - {discount_rate: 0.0925, exit_cap: 0.1025, value: 1005493}
+rent_roll:
+  # Attained Rent Schedule (report p.65). rent_psf = printed "Contract Rent/Year" (total_year).
+  # Lease dates are printed as month-year only; start = 1st of month, end = last day of month.
+  - {suite_id: 158-C, tenant_name: Arigato Sushi, area_sf: 2329, rent_psf: 30900, rent_basis: total_year, lease_start: 2007-09-01, lease_exp: 2012-08-31, unit_type: suites_154_158, market_rent: 9.00, recovery_type: gross}
+  - {suite_id: 156-A, tenant_name: Juan Pollo Chicken, area_sf: 2328, rent_psf: 26532, rent_basis: total_year, lease_start: 2009-07-01, lease_exp: 2014-06-30, unit_type: suites_154_158, market_rent: 9.00}
+  - {suite_id: 158-A, tenant_name: Luxor Salon, area_sf: 1148, rent_psf: 15156, rent_basis: total_year, lease_start: 2007-04-01, lease_exp: 2012-03-31, unit_type: suites_154_158, market_rent: 9.00}
+  - {suite_id: 154-A, tenant_name: The UPS Store, area_sf: 1095, rent_psf: 11160, rent_basis: total_year, lease_start: 2008-08-01, lease_exp: 2013-07-31, unit_type: suites_154_158, market_rent: 9.00}
+  - {suite_id: 154-B, tenant_name: Uptown Cleaners, area_sf: 1499, rent_psf: 16464, rent_basis: total_year, lease_start: 2008-08-01, lease_exp: 2013-07-31, unit_type: suites_154_158, market_rent: 9.00, recovery_type: gross}
+  - {suite_id: 152-A, tenant_name: Mi Ranchito Restaurant, area_sf: 3364, rent_psf: 51048, rent_basis: total_year, lease_start: 2009-05-01, lease_exp: 2014-04-30, unit_type: suite_152, market_rent: 12.00, recovery_type: gross}
+opex_year1:
+  insurance: 4117
+  management_fee: 5883
+  repairs_maintenance: 47052   # "CAM" (Common Area Maintenance)
+  real_estate_taxes: 11862
+market:
+  suites_154_158:
+    market_rent: 9.00
+    rent_basis: psf_year
+    market_rent_growth: [0.0, 0.0, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03]
+    renewal_prob: 0.65
+    downtime_months: 6
+    term_years: 5
+    free_rent_new_months: 0
+    free_rent_renewal_months: 0
+    ti_new_psf: 2.50
+    ti_renewal_psf: 0.00
+    lc_new_pct: 0.06
+    lc_renewal_pct: 0.03
+    escalation_pct: 0.03
+    recovery_type: net
+    notes: "LC 6.0% of scheduled rent in lease years 1-3 and 3.0% thereafter on new leases; renewals pay one half of the full commission. Market rent growth 0% Yrs. 1-2; 3% per year thereafter."
+  suite_152:
+    market_rent: 12.00
+    rent_basis: psf_year
+    market_rent_growth: [0.0, 0.0, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03]
+    renewal_prob: 0.65
+    downtime_months: 6
+    term_years: 5
+    free_rent_new_months: 0
+    free_rent_renewal_months: 0
+    ti_new_psf: 2.50
+    ti_renewal_psf: 0.00
+    lc_new_pct: 0.06
+    lc_renewal_pct: 0.03
+    escalation_pct: 0.03
+    recovery_type: net
+    notes: Same leasing package as suites 154-158 except market rent ($12.00).
+assumptions:
+  general_vacancy: 0.08
+  credit_loss: 0.02
+  management_fee_pct_egi: 0.04
+  expense_growth: 0.03
+  real_estate_tax_growth: 0.02
+  cpi: 0.03
+  ti_growth: 0.03
+  reserves_psf: 0.20
+  projection_years: 11
+  vacancy_method: "ARGUS options A (percent based on revenue minus absorption & turnover vacancy) and B (reduce general vacancy by absorption & turnover vacancy)"
+  existing_leases: "Gross or modified gross; rent increases generally CPI; no favorable renewal options"
+evidence:
+  - {field: published.value, printed: "Market Value As Is $1,120,031"}
+  - {field: published.concluded_value, printed: "Rounded to nearest $50,000 $1,100,000"}
+  - {field: published.discount_rate, printed: "Internal Rate of Return: (Cash Flow) 9.25%"}
+  - {field: published.exit_cap, printed: "Terminal Capitalization Rate: 8.25%"}
+  - {field: published.selling_cost, printed: "Reversionary Sales Cost: 3.00%"}
+  - {field: published.hold_years, printed: "Investment Holding Period: 10 Years"}
+  - {field: analysis_start, printed: "Cash Flow Start Date: 12/1/2010"}
+  - {field: fiscal_year_end_month, printed: "Fiscal Year Ending: 11/30/2011"}
+  - {field: valuation_date, printed: "The effective date of value is December 10, 2010."}
+  - {field: nra_sf, printed: "Gross Leasable Area: 11,763"}
+  - {field: assumptions.general_vacancy, printed: "Global Vacancy: 8.00%"}
+  - {field: assumptions.credit_loss, printed: "Global Collection Loss: 2.00%"}
+  - {field: assumptions.reserves_psf, printed: "Reserves for Replacement ($/SF): $0.20"}
+  - {field: market.suites_154_158.market_rent, printed: "Market Rent $9.00 $12.00"}
+  - {field: market.suite_152.market_rent, printed: "Market Rent $9.00 $12.00"}
+  - {field: market.suites_154_158.renewal_prob, printed: "Renewal Probability 65.00% 65.00%"}
+  - {field: market.suites_154_158.downtime_months, printed: "Months Vacant 6.00 6.00"}
+  - {field: market.suites_154_158.ti_new_psf, printed: "New Leases $2.50 $2.50"}
+  - {field: market.suites_154_158.lc_new_pct, printed: "New Leases 6.00% 6.00%"}
+  - {field: market.suites_154_158.lc_renewal_pct, printed: "Renewal Leases 3.00% 3.00%"}
+  - {field: published.cross_check.percent_residual, printed: "Residual: 52.41%"}
+errata: []
+unconfirmed:
+  - "recovery_type for Juan Pollo Chicken, Luxor Salon and The UPS Store: the roll prints lease type 'Modified' (modified gross, landlord and tenant share operating expenses), which has no canonical enum value; left null."
+  - "Per-tenant escalation: the report says existing rent increases 'typically include CPI increases' but prints no per-lease schedule; escalation_pct left null on the rent roll (CPI assumption 3.00%)."
+  - "Day of month for lease start/expiry dates (printed as Mon-YY only)."
+notes:
+  - "Attained Rent Schedule also prints a net-equivalency adjustment (-$4.20/SF for Gross, -$2.40/SF for Modified) used only for the market comparison, not in the DCF."
+  - "Terminal value = Year 11 NOI 120,931 / 8.25% less 3.00% cost of sale; the report does not print the resale amount. Forward-NOI path replays the matrix cell to the dollar."
+  - "Expense reimbursements are printed by line (Insurance, Management, CAM, Real Estate Taxes); annual.recoveries is the printed Total Reimbursement Revenue."
+  - "Lease Expiration Schedule (p.70) shows rollover 3,477 SF in years 2 and 7, 2,594 SF in years 3 and 8, 5,692 SF in years 4 and 9 (renewal/re-lease at 5-year terms)."

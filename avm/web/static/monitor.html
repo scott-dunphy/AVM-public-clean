@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan monitor</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="dash">
+<header class="top"><div class="wrap">
+  <span class="brand">MetLife Investment Management<small>Collateral valuation</small></span>
+  <nav>
+    <a href="/valuate">Value a loan</a>
+    <a href="/valuations">Valuations</a>
+    <a href="/batches">Batches</a>
+    <a href="/flags">Flags</a>
+    <a href="/monitor" aria-current="page">Loan monitor</a>
+    <a href="/assumptions">Assumption library</a>
+  </nav>
+</div></header>
+<main><div class="wrap">
+  <h1>Loan monitor</h1>
+  <p class="lead">NOI, revenue, expenses, occupancy and rent over time from each loan's statements, rent rolls and appraisal, with material changes flagged. Risk rating 1 (stable) to 10 (most change for the worse). Highest risk first.</p>
+  <div class="controls">
+    <label>Search loan or property <input id="q" type="search" placeholder="Loan ID or name"></label>
+    <label>Rating at least <select id="f-min"></select></label>
+    <label>Risk band <select id="f-band"></select></label>
+    <label>Property type <select id="f-type"></select></label>
+    <label>Flag <select id="f-metric"></select></label>
+  </div>
+  <div id="status"></div>
+  <div id="cards" class="cards"></div>
+  <div id="list"></div>
+  <details class="panel settings">
+    <summary>How loans are rated</summary>
+    <p class="muted">Each check below is graded medium or high when it passes the level shown. The rating starts at 1 and adds the points of every flag, capped at 10: 1-3 low, 4-6 moderate, 7-10 high. A loan with nothing to compare yet (one rent roll, no year-earlier statement, no appraisal) is not rated. Statements are compared like for like only: trailing 12 against the trailing 12 a year earlier, else the same months a year earlier; budget, pro forma and year-to-date columns are never compared.</p>
+    <div id="settings"></div>
+  </details>
+</div></main>
+<footer><div class="wrap">{{FOOTER}}</div></footer>
+<script src="/static/app.js"></script>
+<script src="/static/monitor_common.js"></script>
+<script src="/static/monitor.js"></script>
+</body>
+</html>

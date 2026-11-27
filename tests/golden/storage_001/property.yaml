@@ -1,0 +1,18 @@
+# Golden loan storage_001 (synthetic; C.3). Not a real property.
+loan_id: storage_001
+property_name: Golden Storage One (synthetic)
+address: 300 Example Way
+city: Sampleton
+state: TX
+zip: "99901"
+cbsa_code: "99901"
+property_type: self_storage
+subtype: null
+quality_score: 3
+nra_sf: 45000
+unit_count: 300
+year_built: 2010
+fiscal_year_end_month: 12
+recovery_structure: null
+capital_items: []
+origination: {loan_amount: 3300000, date: 2025-03-10}

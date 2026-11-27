@@ -1,0 +1,5 @@
+suite_id,tenant_name,area_sf,rent_psf,rent_basis,lease_start,lease_exp,unit_type,unit_count,occupied_units,market_rent,capacity_kw,recovery_type,escalation_pct,free_rent_months,renewal_prob
+S100,Alpha Analytics LLC,20000,30.00,psf_year,2022-01-01,2029-03-31,office,,,,,base_year,,,
+S200,Beta Benefits Inc,15000,40000,total_month,2021-10-01,2031-09-30,office,,,,,base_year,,,
+S300,Gamma Group LLP,5000,2.50,psf_month,2024-01-01,2038-12-31,office,,,,,base_year,,,
+S400,VACANT,10000,,psf_year,,,office,,,32.00,,,,,

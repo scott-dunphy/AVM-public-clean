@@ -1,0 +1,26 @@
+Create placeholder PDF and Excel files for a commercial real estate valuation engine test environment.
+
+Every file must be clearly marked as synthetic. Put this banner on the first page or the first sheet:
+"SYNTHETIC TEST DOCUMENT — NOT FOR USE. No real property, borrower, or NCREIF data."
+
+Rules:
+- Do not use real NCREIF figures, series names from the licensed dataset, real property names, real borrowers, or real addresses.
+- Do not write review sign-offs, approvals, reviewer names, or dates that look like real approvals. Where a sign-off is needed, write "[PLACEHOLDER — no sign-off given]".
+- Do not imitate NCREIF, MetLife, or any other real organization's branding, logos, or document layouts.
+- Use fictional names with an obvious test flavour, e.g. "Test Office Tower A", "Example Loan 001".
+- Numbers must be round and obviously invented (e.g. 10,000,000 value, 0.05 cap rate).
+
+Produce these files:
+
+PDF files (one each, multi-page where useful):
+1. synthetic_appraisal_summary.pdf: a fictional appraisal summary for "Test Office Tower A", with property description, valuation headline, cap-rate and discount-rate assumptions, and a placeholder reviewer block.
+2. synthetic_operating_statement.pdf: a fictional three-year operating statement with revenue, operating expenses (listed by line, with recoverable flags), NOI, and a note on the base period.
+
+Excel files (.xlsx, formulas where a calculation is shown):
+3. synthetic_rent_roll.xlsx: 5 to 8 fictional tenants with suite, area, rent, lease start and expiry, recovery type, and renewal probability. One sheet only.
+4. synthetic_index_example.xlsx: quarterly appreciation factors for an invented series, with a worked V0 × A calculation on a separate sheet. Every calculation cell must be a live formula.
+5. synthetic_recovery_example.xlsx: one sheet per recovery structure (net, base-year, total-expense ratio) with invented inputs and live formulas for recoveries by year.
+
+Each file must open without errors. Add the banner to every sheet's header row or to the top of each PDF page.
+
+Do not include any real-world data.

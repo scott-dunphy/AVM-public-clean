@@ -1,0 +1,184 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source). Tier B, one property of the
+# Duff & Phelps CCPT portfolio appraisal. Figures are checked against the source by test_fixture_catalog.py.
+id: ccpt_rite_aid_buxton_2013
+name: Rite Aid, 226 Parker Farm Rd., Buxton, ME (PT1041), 11,180 SF
+source_url: https://www.sec.gov/Archives/edgar/data/1289272/000114420414022223/v374525_ex99ciii.htm
+accession: 0001144204-14-022223
+source:
+  authority: SEC
+  file: sec_0001144204-14-022223_ex99ciii.htm
+  sha256: 0d21eec9525fbf2a4179cfc97b5e431188d684d3addfab4c3eb8694a8db448ac
+  locator: 'Addenda, PT1041 Rite Aid - Buxton, ME: Lease Summary / Valuation Summary, Discounted Cash Flow Assumptions
+    - Scenario 1, Schedule of Prospective Cash Flow - Scenario 1, Discounted Cash Flow Analysis - Scenario 1'
+  form: SC TO-T/A
+  exhibit: Exhibit (c)(iii)
+  appraiser: Duff & Phelps, LLC
+  software: Argus Valuation - DCF 15.0.1.26
+property_type: retail
+valuation_date: '2013-12-31'
+analysis_start: '2014-01-01'
+fiscal_year_end_month: 12
+tier: B
+published:
+  value: 2268062
+  value_basis: Total Property Present Value at 9.00% (Scenario 1, in-place lease) in the Discounted Cash Flow Analysis
+  concluded_value: 2270000
+  discount_rate: 0.09
+  discount_rate_decimals: 2
+  exit_cap: 0.0825
+  exit_cap_decimals: 2
+  selling_cost: 0.02
+  hold_years: 10
+  timing: end
+  terminal_basis: forward
+  annual:
+    base_rent: [204147, 204147, 204147, 204147, 205885, 207623, 207623, 207623, 207623, 211083, 218004]
+    vacancy: [0, 0, 0, 0, 34604, 0, 0, 0, 0, 0, 0]
+    recoveries: [34953, 36002, 37082, 38194, 32783, 40520, 41736, 42987, 44277, 45606, 46974]
+    potential_gross_revenue: [239100, 240149, 241229, 242341, 204064, 248143, 249359, 250610, 251900, 256689, 264978]
+    egi: [239100, 240149, 241229, 242341, 204064, 248143, 249359, 250610, 251900, 256689, 264978]
+    opex: [34953, 36002, 37082, 38194, 39340, 40520, 41736, 42987, 44277, 45606, 46974]
+    noi: [204147, 204147, 204147, 204147, 164724, 207623, 207623, 207623, 207623, 211083, 218004]
+    ti: [0, 0, 0, 0, 31458, 0, 0, 0, 0, 0, 0]
+    lc: [0, 0, 0, 0, 31922, 0, 0, 0, 0, 0, 0]
+    capital_items: [0, 77500, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    reserves: [2236, 0, 2372, 2443, 2517, 2592, 2670, 2750, 2832, 2917, 3005]
+    capital: [2236, 77500, 2372, 2443, 65897, 2592, 2670, 2750, 2832, 2917, 3005]
+    cash_flow: [201911, 126647, 201775, 201704, 98827, 205031, 204953, 204873, 204791, 208166]
+  cross_check:
+    printed_resale_net: 2589623
+    pv_of_cash_flows: 1174177
+    pv_of_resale: 1093885
+    scenario_2_present_value: 2294064
+    scenario_2_rounded: 2290000
+    scenario_2_discount_rate: 0.085
+    scenario_2_exit_cap: 0.0825
+    letter_midpoint_value: 2280000
+rent_roll:
+- suite_id: '1'
+  tenant_name: Rite Aid
+  area_sf: 11180
+  rent_psf: 18.26
+  rent_basis: psf_year
+  lease_exp: '2018-06-30'
+  unit_type: retail
+  market_rent: 16.5
+  recovery_type: net
+  renewal_prob: 0.75
+nra_sf: 11180
+opex_year1:
+  other_opex: 19565
+  real_estate_taxes: 15388
+market:
+  retail:
+    market_rent: 16.5
+    rent_basis: psf_year
+    market_rent_growth: 0.03
+    renewal_prob: 0.75
+    downtime_months: 9.0
+    term_years: 10.0
+    free_rent_new_months: 0.0
+    free_rent_renewal_months: 0.0
+    ti_new_psf: 10.0
+    ti_renewal_psf: 0.0
+    lc_new_pct: 0.06
+    lc_renewal_pct: 0.0
+    recovery_type: net
+    reimbursement_method: NN
+    rent_escalations: 5% After 5 Years
+    notes: 'Free rent is printed as ''Rent Abatements: 0'' (used for new and renewal). Reimbursement footnote: Tenant
+      pays all Operating & RE Taxes, Landlord pays CapEx.'
+assumptions:
+  general_inflation: 0.03
+  market_rent_growth: 0.03
+  expense_growth: 0.03
+  real_estate_tax_growth: 0.03
+  general_vacancy: 0.0
+  credit_loss: 0.0
+  reserves_psf_year: 0.2
+  reversionary_sales_cost: 0.02
+  reversion_year: 11
+  cash_flow_start_date: '2014-01-01'
+  calendar_or_fiscal: Fiscal
+  management_fee: none printed (single-tenant net lease; expenses passed through)
+  dcf_software: Argus Valuation - DCF 15.0.1.26
+  total_year1_capex_leasing_costs: 2236
+  expense_recovery: 'NN: per Lease Summary'
+evidence:
+- field: published.value
+  printed: Total Property Present Value $2,268,062 Rounded $2,270,000
+- field: published.concluded_value
+  printed: Present Value $2,268,062 Rounded $2,270,000
+- field: published.discount_rate
+  printed: Flow @ 9.00% Year 1 Dec-14 $201,911
+- field: published.exit_cap
+  printed: Property Resale @ 8.25% 2,589,623
+- field: published.selling_cost
+  printed: 'Reversionary Sales Cost: 2.00%'
+- field: published.cross_check.printed_resale_net
+  printed: Property Resale @ 8.25% 2,589,623
+- field: published.hold_years
+  printed: 'Investment Holding Period (Yrs): 10 Reversion Year (Yrs): 11'
+- field: published.cross_check.pv_of_resale
+  printed: Property Resale @ 8.25% 2,589,623 1,093,885
+- field: published.cross_check.scenario_2_present_value
+  printed: Total Property Present Value $2,294,064
+- field: published.cross_check.scenario_2_discount_rate
+  printed: Flow @ 8.50% Year 1 Dec-14 $191,703
+- field: published.cross_check.letter_midpoint_value
+  printed: 226 Parker Farm Rd. Buxton ME $2,210,000 $2,280,000 $2,360,000
+- field: nra_sf
+  printed: 'Net Rentable Area (sf): 11,180'
+- field: valuation_date
+  printed: 'Date of Value- "As Is": December 31, 2013'
+- field: analysis_start
+  printed: 'Cash Flow Start Date: 1/1/2014'
+- field: market.retail.market_rent
+  printed: 'Retail Market Rent $/sf: $16.50'
+- field: market.retail.renewal_prob
+  printed: 'Renewal Probability: 75.0%'
+- field: market.retail.downtime_months
+  printed: 'Downtime (months): 9'
+- field: market.retail.ti_new_psf
+  printed: 'Tenant Improvements-New $/sf: $10.00'
+- field: market.retail.lc_new_pct
+  printed: 'Leasing Commissions-New: 6.0%'
+- field: rent_roll[0].rent_psf
+  printed: 'Current Rent $/sf: $18.26'
+- field: rent_roll[0].lease_exp
+  printed: 'Lease Expiration: June 30, 2018'
+- field: assumptions.general_vacancy
+  printed: 'General Vacancy: 0.00%'
+- field: assumptions.expense_growth
+  printed: 'Expenses: 3.00% Real Estate Taxes: 3.00%'
+- field: assumptions.reserves_psf_year
+  printed: Reserves for Replacement ($/psf/year) $0.20
+errata: []
+unconfirmed: []
+notes:
+- 'Portfolio report: Duff & Phelps restricted appraisal of 39 CCPT net-leased properties as of 2013-12-31; this
+  fixture is one property''s Mid-Point DCF from the Addenda.'
+- 'The schedule header reads ''for the Fiscal Year Begining December 31, 2013'' while the DCF assumptions print
+  ''Cash Flow Start Date: 1/1/2014''; analysis_start follows the latter. Years end in December.'
+- 'Discounting is annual end-of-year: each Year n cash flow and the resale (at the end of the hold) carry the factor
+  (1 + r)^-n in the printed Discounted Cash Flow Analysis.'
+- 'Resale: Year 11 NOI capitalized at the terminal rate less 2% sales cost.'
+- Only figures printed in the hidden text layer of the filing's page images are transcribed (the HTML carries each
+  page as an image plus white 1pt text); blank table cells do not appear in that text.
+- 'Rent roll is the single lease from the Lease Summary: tenant Rite Aid, S&P rating B-, current rent $18.26/sf,
+  expiration June 30, 2018, expense recovery NN; occupancy 100%. Lease start is not printed.'
+- Absorption & Turnover Vacancy prints only its non-blank cells (34,604); the years are placed by Base Rental Revenue
+  - Scheduled Base Rental Revenue.
+- 'Rows printed with blank cells (ti: 31,458, lc: 31,922, capital_items: 77,500, reserves: 2,236, 2,372, 2,443,
+  2,517, 2,592, 2,670, 2,750, 2,832, 2,917, 3,005) are placed in the year where Total Leasing & Capital Costs requires
+  them; every year''s components then add to the printed total.'
+- 'The report values this property under two printed DCF scenarios: Scenario 1 (the in-place lease, transcribed
+  here) and Scenario 2 (the lease terms under negotiation described in the Lease Summary). Scenario 2''s present
+  value, rates and rounded value are kept in published.cross_check. The letter''s Mid-Point value for the property
+  is neither scenario''s rounded value (published.cross_check.letter_midpoint_value); the report does not print
+  how the two are combined.'
+- 'Lease Summary comment as printed (columns interleaved in the text): Currently negotiating lease extension to
+  6/30/2028 at Landlord pays CapEx $15,311/mo. ($16.43/sf) to 6/30/2018, $16,459/mo. Occupancy: 100% ($17.67/sf)
+  to 6/30/2023, and $17,694/mo. ($18.99/sf) to 6/30/2028. These terms are utilized in our second scenario with the
+  new rent assumed to begin 7/1/2014.'
+- 'opex_year1 maps printed lines: CAM -> other_opex, RE Tax -> real_estate_taxes (CAM has no canonical code; other_opex).'

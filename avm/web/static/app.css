@@ -1,0 +1,224 @@
+/* AVM admin: MetLife Investment Management (MIM) brand, light only. Plain CSS, no external resources.
+   Tokens from the MIM brand system: Deep Teal #01444c on Bone #fbfaf8; Inter (Arial fallback);
+   headings Regular (400); 4px corners on controls and panels; inset borders on buttons. */
+:root {
+  --bg: #fbfaf8;
+  --panel: #fbfaf8;
+  --section: #f5f2ed;
+  --text: #01444c;
+  --muted: #67625b;
+  --disabled: #7c766e;
+  --line: #eae7e1;
+  --accent: #01444c;
+  --accent-hover: #226587;
+  --fail: #943041;
+  --fail-bg: #f6e6ea;
+  --warn: #01444c;
+  --warn-bg: #f8ed79;
+  --ok: #01444c;
+  --ok-bg: #d9f5f0;
+  --info-bg: #f1feff;
+  --gutter: 16px;
+  color-scheme: light;
+}
+/* Light only: MIM's brand is Deep Teal on Bone; the page does not follow the system dark mode. */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 16px/1.5 Inter, Roboto, "Open Sans", Arial, sans-serif;
+}
+a { color: var(--text); text-decoration: underline; }
+a:hover { color: var(--accent-hover); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 var(--gutter); }
+header.top { background: var(--bg); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; padding-top: 14px; padding-bottom: 14px; }
+header.top .brand { font-weight: 400; font-size: 18px; letter-spacing: 0; }
+header.top .brand small { display: block; font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
+nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+nav a { text-decoration: none; padding: 2px 0; }
+nav a[aria-current="page"] { border-bottom: 2px solid var(--accent); }
+main { padding: 24px 0 40px; }
+h1 { font-size: 36px; line-height: 1.2; font-weight: 400; margin: 0 0 12px; overflow-wrap: anywhere; }
+h2 { font-size: 26px; line-height: 1.2; font-weight: 400; margin: 28px 0 10px; overflow-wrap: anywhere; }
+h3 { font-size: 18px; line-height: 1.3; font-weight: 400; margin: 16px 0 6px; }
+p.lead, .muted { color: var(--muted); font-size: 14px; }
+footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; padding: 16px 0 28px; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; margin: 0 0 12px; }
+.controls label { display: flex; flex-direction: column; font-size: 12px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); min-width: 0; max-width: 100%; gap: 4px; }
+select, input, textarea, button {
+  font: inherit; color: var(--text); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 2px; padding: 8px 10px; max-width: 100%; min-height: 40px;
+}
+select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button { cursor: pointer; font-size: 16px; font-weight: 600; border-radius: 4px; min-width: 130px; padding: 10px 22px;
+  box-shadow: inset 0 0 0 2px var(--accent); background: transparent; color: var(--accent); }
+button:hover { background: var(--section); }
+button:disabled { color: var(--disabled); box-shadow: inset 0 0 0 2px var(--disabled); background: var(--section); cursor: not-allowed; opacity: 0.5; }
+button.primary { background: var(--accent); color: var(--bg); box-shadow: none; }
+button.primary:hover { background: var(--accent-hover); }
+button.primary:disabled { background: var(--section); color: var(--disabled); }
+a.button { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 40px;
+  font-size: 16px; font-weight: 600; border-radius: 4px; padding: 10px 22px; text-decoration: none;
+  box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); }
+a.button:hover { background: var(--section); }
+button.link { border: none; background: none; box-shadow: none; color: var(--text); padding: 0 4px; min-width: 0; text-decoration: underline; font-weight: 400; }
+
+.panel { background: var(--section); border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 20px; min-width: 0; }
+.panel.meta, h1, h2 { overflow-wrap: anywhere; }
+.cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 16px; }
+.card { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 12px 16px; min-width: 140px; }
+.card .n { font-size: 26px; font-weight: 400; line-height: 1.2; }
+.card .l { font-size: 12px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); }
+
+/* Tables stay tables at every width. Each one sits in a .table-wrap region (built by AVM.table)
+   that scrolls sideways inside the page gutter, so a wide table never widens the page itself. */
+.table-wrap {
+  max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 4px; margin: 0 0 16px;
+}
+.table-wrap:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--bg); }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: break-word; font-size: 14px; }
+tbody tr:last-child td { border-bottom: none; }
+td.empty { color: var(--muted); }
+th.nowrap, td.nowrap, td.num { white-space: nowrap; }
+th.mid, td.mid { min-width: 10em; }
+th.wide, td.wide { min-width: 16em; max-width: 32em; }
+th.path, td.path { min-width: 12em; overflow-wrap: anywhere; }
+/* Sensible minimum widths: below these the region scrolls instead of crushing columns. */
+table.t-grid { min-width: 1180px; }
+table.t-valuations { min-width: 1040px; }
+table.t-flags { min-width: 820px; }
+table.t-history { min-width: 980px; }
+table.t-loans, table.t-batches { min-width: 560px; }
+table.t-summary { min-width: 320px; }
+table.t-files { min-width: 760px; }
+td.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.file-warn { color: var(--warn); background: var(--warn-bg); padding: 0 6px; border-radius: 2px; white-space: nowrap; }
+/* Assumption grid: the Field column is the row label and stays pinned while the grid scrolls. */
+.t-grid th.label, .t-grid td.label {
+  position: sticky; left: 0; z-index: 1; background: var(--bg);
+  min-width: 9em; max-width: 13em; overflow-wrap: anywhere;
+  box-shadow: inset -1px 0 0 var(--line);
+}
+.t-grid th.label { z-index: 2; }
+th { font-size: 12px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); font-weight: 400; white-space: nowrap; }
+th button.sort { border: none; background: none; box-shadow: none; padding: 0; min-width: 0; color: inherit; font: inherit; }
+th button.sort[aria-sort="ascending"]::after { content: " \25B2"; }
+th button.sort[aria-sort="descending"]::after { content: " \25BC"; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.selected td, .t-grid tr.selected td.label { background: var(--info-bg); }
+
+.badge { display: inline-block; padding: 0 8px; border-radius: 2px; font-size: 12px; white-space: nowrap; }
+.sev-fail, .st-FAILED_INPUT, .st-FAILED_ENGINE { background: var(--fail-bg); color: var(--fail); }
+.sev-warn, .st-OK_WITH_WARNINGS, .st-NEEDS_MAPPING { background: var(--warn-bg); color: var(--warn); }
+.sev-info { background: var(--info-bg); color: var(--muted); }
+.st-OK { background: var(--ok-bg); color: var(--ok); }
+
+form.edit { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 16px; }
+form.edit label { display: flex; flex-direction: column; font-size: 12px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); min-width: 0; gap: 4px; }
+form.edit input, form.edit select { width: 100%; min-width: 0; }
+form.edit .wide { grid-column: 1 / -1; }
+form.edit .actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.msg { margin: 8px 0; padding: 10px 12px; border-radius: 2px; font-size: 14px; }
+.msg.error { background: var(--fail-bg); color: var(--fail); }
+.msg.ok { background: var(--ok-bg); color: var(--ok); }
+.msg.warn { background: var(--warn-bg); color: var(--warn); }
+.readonly-note { background: var(--info-bg); padding: 6px 10px; border-radius: 2px; display: inline-block; font-size: 14px; }
+.hidden { display: none !important; }
+
+/* Value a loan: numbered steps, then the result; warnings and details fold away. */
+.step h2 { margin-top: 0; font-size: 22px; display: flex; align-items: center; gap: 10px; }
+.step h2 .num { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+  border-radius: 50%; background: var(--accent); color: var(--bg); font-size: 15px; flex: none; }
+details.fold, details.options { border: 1px solid var(--line); border-radius: 4px; background: var(--bg);
+  padding: 8px 12px; margin: 0 0 10px; }
+details.fold > summary, details.options > summary { cursor: pointer; font-size: 15px; }
+details[open].fold > summary, details[open].options > summary { margin-bottom: 10px; }
+details.options { background: transparent; }
+.result-hero { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+.result-hero .card { background: var(--bg); }
+.result-hero .card.main .n { font-size: 36px; }
+
+/* Phones: filters take the full row and the header stacks brand over a wrapping nav.
+   Nothing here changes how tables display; they keep scrolling inside .table-wrap. */
+@media (max-width: 600px) {
+  h1 { font-size: 28px; }
+  h2 { font-size: 22px; }
+  header.top .wrap { flex-direction: column; align-items: flex-start; }
+  nav { gap: 4px 14px; }
+  .controls label { flex: 1 1 100%; }
+  .controls select, .controls input { width: 100%; }
+  form.edit { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+}
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+ul.doclist { margin: 4px 0 0; padding-left: 20px; font-size: 14px; }
+
+/* Loan monitor: rating badges and inline SVG charts (CSS classes only; no inline styles under the CSP). */
+.rating { display: inline-block; min-width: 2.2em; text-align: center; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rate-low { background: var(--ok-bg); color: var(--ok); }
+.rate-moderate { background: var(--warn-bg); color: var(--warn); }
+.rate-high { background: var(--fail-bg); color: var(--fail); }
+.rate-none { background: var(--section); color: var(--muted); font-weight: 400; }
+.rating-card .rating { font-size: 26px; }
+.flag-list { display: flex; flex-wrap: wrap; gap: 4px; }
+table.t-monitor { min-width: 1180px; }
+.chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+figure.chart { margin: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 12px; min-width: 0; }
+figure.chart figcaption { font-size: 12px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.chart-svg { width: 100%; height: auto; display: block; }
+.chart-svg .grid { stroke: var(--line); stroke-width: 1; }
+.chart-svg .tick { fill: var(--muted); font-size: 11px; font-family: inherit; }
+.chart-svg .line { fill: none; stroke-width: 2; }
+.chart-svg .s1 { stroke: #01444c; fill: #01444c; }
+.chart-svg .s2 { stroke: #226587; fill: #226587; }
+.chart-svg .s3 { stroke: #b0762a; fill: #b0762a; }
+.chart-svg .s4 { stroke: #943041; fill: #943041; }
+.chart-svg polyline.line { fill: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.legend .key::before { content: ""; display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; background: currentColor; }
+.legend .s1 { color: #01444c; } .legend .s2 { color: #226587; } .legend .s3 { color: #b0762a; } .legend .s4 { color: #943041; }
+details.settings summary { cursor: pointer; font-size: 14px; }
+.upload-row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); margin: 8px 0 16px; }
+.tabs button { min-width: 0; border-radius: 4px 4px 0 0; box-shadow: none; border: none; background: none; padding: 10px 16px; font-weight: 400; }
+.tabs button[aria-selected="true"] { border-bottom: 3px solid var(--accent); font-weight: 600; }
+details.block { border: 1px solid var(--line); border-radius: 4px; padding: 8px 12px; margin: 8px 0; background: var(--bg); }
+details.block summary { cursor: pointer; }
+td.up { color: var(--ok); } td.down { color: var(--fail); }
+td.mover, span.mover { font-weight: 600; }
+table.t-wide { min-width: 900px; }
+
+/* folder batches */
+.controls label.wide { flex: 1 1 320px; }
+.controls label.wide input { width: 100%; }
+.approve { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0; }
+.st-waiting, .st-copying, .st-reading { color: var(--muted); }
+.st-failed { color: var(--fail); font-weight: 600; }
+.st-valued, .st-prepared { color: var(--ok); }
+
+/* Loan monitor dashboards: MIM warm beige (#f5f2ed) page shading with bone (#fbfaf8) panels,
+   and Deep Teal (#01444c) header bar and table headers with bone text. */
+body.dash { background: var(--section); }
+body.dash header.top { background: var(--accent); border-bottom: none; }
+body.dash header.top, body.dash header.top a { color: var(--bg); }
+body.dash header.top a:hover { color: #cbf1ff; }
+body.dash header.top .brand small { color: #96e3e1; }
+body.dash nav a[aria-current="page"] { border-bottom-color: #96e3e1; }
+body.dash header.top :focus-visible { outline-color: var(--bg); }
+body.dash .panel { background: var(--bg); }
+body.dash th { background: var(--accent); color: var(--bg); border-bottom: none; }
+body.dash th button.sort:focus-visible { outline-color: var(--bg); outline-offset: 1px; }
+body.dash .tabs { border-bottom-color: #dddbd5; }
+body.dash footer { border-top-color: #dddbd5; }
+.has-tip { text-decoration: underline dotted; cursor: help; }
+
+/* Value a loan: the property and market the valuation used (type, subtype, CBSA, settings) */
+table.facts { border-collapse: collapse; margin: 0.25rem 0 0.75rem; }
+table.facts th { text-align: left; font-weight: 600; padding: 0.2rem 1rem 0.2rem 0; color: var(--muted, #555); white-space: nowrap; }
+table.facts td { padding: 0.2rem 0; }

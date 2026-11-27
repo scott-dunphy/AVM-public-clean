@@ -1,0 +1,85 @@
+{
+  "schema": "avm.mla_match.v1",
+  "appraisal_sha256": null,
+  "rows": [
+    {
+      "suite_id": "101",
+      "profile_id": "P1",
+      "status": "named_suite",
+      "note": "fixture"
+    },
+    {
+      "suite_id": "102",
+      "profile_id": "P2",
+      "status": "named_suite",
+      "note": "fixture"
+    },
+    {
+      "suite_id": "203",
+      "profile_id": "P8",
+      "status": "named_suite",
+      "note": "fixture"
+    },
+    {
+      "suite_id": "206",
+      "profile_id": "P9",
+      "status": "named_suite",
+      "note": "fixture"
+    },
+    {
+      "suite_id": "300",
+      "profile_id": "P5",
+      "status": "named_suite",
+      "note": "fixture"
+    },
+    {
+      "suite_id": "BRANCH",
+      "profile_id": "P3",
+      "status": "named_suite",
+      "note": "fixture"
+    },
+    {
+      "suite_id": "200",
+      "profile_id": "P7",
+      "status": "named_suite",
+      "note": "fixture"
+    },
+    {
+      "suite_id": "202",
+      "profile_id": "P4",
+      "status": "named_suite",
+      "note": "fixture"
+    },
+    {
+      "suite_id": "205",
+      "profile_id": "P4",
+      "status": "named_suite",
+      "note": "fixture"
+    },
+    {
+      "suite_id": "3/4",
+      "profile_id": "P6",
+      "status": "inferred",
+      "note": "fixture"
+    },
+    {
+      "suite_id": "410",
+      "profile_id": "P6",
+      "status": "named_suite",
+      "note": "fixture"
+    },
+    {
+      "suite_id": "BSMT",
+      "profile_id": "P10",
+      "status": "named_suite",
+      "note": "fixture"
+    },
+    {
+      "suite_id": "BSMT-B",
+      "profile_id": "",
+      "status": "none",
+      "note": "fixture: no name"
+    }
+  ],
+  "rent_roll_sha256": null
+}

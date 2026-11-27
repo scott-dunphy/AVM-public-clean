@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rent growth index</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="brand">MetLife Investment Management<small>Collateral valuation</small></span>
+  <nav>
+    <a href="/valuate">Value a loan</a>
+    <a href="/valuations">Valuations</a>
+    <a href="/batches">Batches</a>
+    <a href="/flags">Flags</a>
+    <a href="/monitor">Loan monitor</a>
+    <a href="/assumptions">Assumption library</a>
+    <a href="/rent-index" aria-current="page">Rent growth</a>
+  </nav>
+</div></header>
+<main><div class="wrap">
+  <h1>Rent growth index</h1>
+  <p class="lead">Quarterly market rent growth by property type and CBSA, one growth rate per quarter. Used only when the market rent toggle is on (not yet wired to valuations). Saving a vintage writes it once; a different upload under the same vintage label is refused.</p>
+  <section class="panel" id="template">
+    <h2>Template</h2>
+    <p class="muted">Download the upload template, fill it in (one row per property type, CBSA and quarter; rent_growth is the growth for that quarter alone, shown as a percent), and upload it below. To start from a stored vintage, choose it first.</p>
+    <div class="controls">
+      <label>Prefill from vintage <select id="t-vintage"><option value="">(blank)</option></select></label>
+    </div>
+    <div class="upload-row">
+      <a id="t-download" href="/api/rent-index/template.xlsx">Download template</a>
+    </div>
+  </section>
+  <section class="panel" id="upload">
+    <h2>Upload</h2>
+    <p class="muted">A dry run shows what would be saved and every problem in the file. Nothing is written until you save.</p>
+    <form id="u-form" class="edit">
+      <label class="wide">Template (.xlsx or .csv) <input id="u-file" type="file" accept=".xlsx,.csv" required></label>
+      <label>Vintage (quarter the series was published for) <input id="u-vintage" placeholder="2026Q4" pattern="[0-9]{4}Q[1-4]" required></label>
+      <label>Source <input id="u-source" placeholder="CoStar" required></label>
+      <label>Your name <input id="u-editor" required autocomplete="name"></label>
+      <label class="wide">Reason <input id="u-reason" required minlength="3"></label>
+      <div class="actions">
+        <button type="submit" id="u-preview">Preview</button>
+        <button type="button" class="primary" id="u-save" disabled>Save vintage</button>
+      </div>
+    </form>
+    <div id="u-result"></div>
+  </section>
+  <section class="panel" id="factor">
+    <h2>Check a factor</h2>
+    <p class="muted">The growth factor a valuation would use for one property type, CBSA and window (date of value to analysis start), with the source, the cut and every warning.</p>
+    <form id="f-form" class="edit">
+      <label>Property type <input id="f-type" placeholder="office" required></label>
+      <label>CBSA <input id="f-cbsa" placeholder="12060"></label>
+      <label>Date of value <input id="f-d0" type="date" required></label>
+      <label>Analysis start <input id="f-d1" type="date" required></label>
+      <label>Library year-1 growth (for a window past the series end) <input id="f-ext" type="number" step="0.0001"></label>
+      <div class="actions"><button type="submit" class="primary">Check</button></div>
+    </form>
+    <div id="f-result"></div>
+  </section>
+  <section class="panel" id="vintages">
+    <h2>Vintages on file</h2>
+    <div id="vintage-list"></div>
+  </section>
+  <div id="status"></div>
+</div></main>
+<footer><div class="wrap">{{FOOTER}}</div></footer>
+<script src="/static/app.js"></script>
+<script src="/static/rent_index.js"></script>
+</body>
+</html>

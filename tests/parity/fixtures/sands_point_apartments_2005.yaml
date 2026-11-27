@@ -1,0 +1,119 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source). Every figure below
+# is checked against the source text by tests/parity/test_fixture_catalog.py.
+id: sands_point_apartments_2005
+name: Sands Point Apartments, 8330 North 19th Avenue, Phoenix AZ (432 units)
+source_url: https://www.sec.gov/Archives/edgar/data/926660/000095013405013057/d18178a7exv99wxcyx12y.txt
+accession: 0000950134-05-013057
+source:
+  authority: SEC
+  file: sec_0000950134-05-013057_ex99c12.txt
+  sha256: 687c077d73c27529dfbb75f44e20c649be81117c5f71d61940a06cd0b3ebc1d4
+  locator: >-
+    "SUMMARY OF DISCOUNTED CASH FLOW ASSUMPTIONS" table (report p. 85); "SANDS POINT APARTMENTS
+    DISCOUNTED CASH FLOW ANALYSIS BEGINNING 04/05" schedule (Years 1-10 and REVERSION column) with
+    "SALE / YIELD MATRIX" and lease-up deduction (report p. 89); "INCOME CAPITALIZATION APPROACH
+    VALUES" (report p. 90)
+  form: SC TO-T/A
+  exhibit: Exhibit (c)(12)
+  appraiser: CB Richard Ellis (CBRE), Phoenix
+  software: Excel
+property_type: multifamily
+valuation_date: 2005-04-21
+analysis_start: 2005-04-01
+fiscal_year_end_month: 3
+tier: A
+unit_count: 432
+published:
+  value: 18179279
+  value_basis: >-
+    SALE / YIELD MATRIX cell at 8.75% IRR, 7.00% terminal cap (unrounded, stabilized basis,
+    before the $140,000 lease-up deduction)
+  concluded_value: 18180000
+  discount_rate: 0.0875
+  discount_rate_decimals: 2
+  exit_cap: 0.07
+  exit_cap_decimals: 2
+  selling_cost: 0.02
+  hold_years: 10
+  timing: end
+  terminal_basis: forward
+  annual:
+    # "Potential Rental Income" (before Loss to Lease and Concessions)
+    potential_gross_revenue: [3116160, 3209645, 3305934, 3405112, 3507265, 3612483, 3720857, 3832483, 3947457, 4065881, 4187857]
+    vacancy: [338415, 348567, 329106, 308163, 317407, 326930, 336738, 346840, 357245, 367962, 379001]
+    credit_loss: [112805, 116189, 119675, 123265, 126963, 130772, 134695, 138736, 142898, 147185, 151600]
+    other_income: [375000, 386250, 397838, 409773, 422066, 434728, 447770, 461203, 475039, 489290, 503969]
+    egi: [2743905, 2826222, 2940928, 3059972, 3151770, 3246324, 3343713, 3444025, 3547345, 3653765, 3763378]
+    opex: [1611481, 1659826, 1710818, 1763375, 1816275, 1870764, 1926887, 1984694, 2044234, 2105561, 2168728]
+    reserves: [86400, 88992, 91662, 94412, 97244, 100161, 103166, 106261, 109449, 112732, 116114]
+    noi: [1132424, 1166396, 1230110, 1296597, 1335496, 1375560, 1416826, 1459331, 1503111, 1548205, 1594650]
+    # No lines below NET INCOME: cash flow = NOI (reserves are inside TOTAL EXPENSES).
+    cash_flow: [1132424, 1166396, 1230110, 1296597, 1335496, 1375560, 1416826, 1459331, 1503111, 1548205]
+  cross_check:
+    loss_to_lease: [46742, 48145, 49589, 51077, 52609, 54187, 55813, 57487, 59212, 60988, 62818]
+    concessions: [249293, 256772, 264475, 272409, 280581, 288999, 297669, 306599, 315797, 325270, 335029]
+    lease_up_deduction: 140000            # "LEASE-UP ($ 140,000)" deducted from the DCF value
+    as_is_dcf_value_rounded: 18040000     # "AS-IS VALUE INDICATION (ROUNDED): $ 18,040,000"
+    as_is_market_value: 18000000
+    as_stabilized_market_value: 18150000
+  value_matrix:
+    - {discount_rate: 0.085, exit_cap: 0.0675, value: 18870536}
+    - {discount_rate: 0.085, exit_cap: 0.07, value: 18504830}
+    - {discount_rate: 0.085, exit_cap: 0.0725, value: 18164345}
+    - {discount_rate: 0.0875, exit_cap: 0.0675, value: 18536664}
+    - {discount_rate: 0.0875, exit_cap: 0.07, value: 18179279}
+    - {discount_rate: 0.0875, exit_cap: 0.0725, value: 17846541}
+    - {discount_rate: 0.09, exit_cap: 0.0675, value: 18210377}
+    - {discount_rate: 0.09, exit_cap: 0.07, value: 17861104}
+    - {discount_rate: 0.09, exit_cap: 0.0725, value: 17535920}
+opex_year1:
+  real_estate_taxes: 199245
+  insurance: 77760
+  utilities: 270000
+  repairs_maintenance: 155520     # Repairs & Maintenance 69,120 + Contract Services 86,400
+  other_opex: 118800        # Apartment Turnover
+  marketing: 97200          # Advertising and Promotion
+  general_admin: 64800      # Administrative
+  payroll: 432000
+  management_fee: 109756
+  reserves: 86400           # Reserves for Replacement, printed inside TOTAL EXPENSES (above NOI)
+opex_year1_components:
+  repairs_maintenance: [69120, 86400]
+assumptions:
+  income_growth: 0.03
+  expense_growth: 0.03
+  tax_growth: 0.03
+  general_vacancy: "12.00% Yr 1-2, 11.00% Yr 3, 10.00% Yr 4 on"
+  credit_loss: 0.04
+  loss_to_lease: 0.015
+  concessions: 0.08
+  mgmt_fee_pct_egi: 0.04
+  current_occupancy: 0.7292
+  stabilized_occupancy: 0.88
+  lease_up_months: 6
+evidence:
+  - {field: published.value, printed: "8.75% 18,536,664 18,179,279 17,846,541"}
+  - {field: published.discount_rate, printed: "Discount Rate 8.75%"}
+  - {field: published.exit_cap, printed: "Terminal Capitalization Rate 7.00%"}
+  - {field: published.selling_cost, printed: "Cost of Sale 2.00%"}
+  - {field: published.concluded_value, printed: "RECONCILED VALUE INDICATION (ROUNDED): $ 18,180,000"}
+  - {field: published.hold_years, printed: "Terms of Analysis 10 Years"}
+  - {field: published.cross_check.lease_up_deduction, printed: "LEASE-UP ($ 140,000)"}
+  - {field: published.cross_check.as_is_dcf_value_rounded, printed: "AS-IS VALUE INDICATION (ROUNDED): $ 18,040,000"}
+  - {field: valuation_date, printed: "As If Stabilized: April 21, 2005"}
+  - {field: analysis_start, printed: "Start Date Apr-05"}
+  - {field: assumptions.credit_loss, printed: "Credit Loss 4.00%"}
+  - {field: assumptions.loss_to_lease, printed: "Loss to Lease 1.5%"}
+  - {field: assumptions.concessions, printed: "Concessions 8.0%"}
+  - {field: assumptions.mgmt_fee_pct_egi, printed: "Management Fee 4.00%"}
+errata: []
+unconfirmed:
+  - >-
+    analysis_start day - the report prints only "Start Date Apr-05" / "BEGINNING 04/05"; the
+    first of the month (2005-04-01) is assumed, and fiscal years are taken to end in March.
+notes:
+  - The DCF is run on the stabilized premise; CBRE then deducts a $140,000 lease-up adjustment (65 units x $598 x 6 months x 50% = $116,610, plus 20% entrepreneurial incentive) to reach the as-is DCF indication of $18,040,000. `value` is the unrounded stabilized matrix cell; the deduction and the as-is figures are under cross_check.
+  - Contract Services (Year 1 86,400) is folded into repairs_maintenance with Repairs & Maintenance (69,120); see opex_year1_components.
+  - Loss to Lease and Concessions are separate deductions from Potential Rental Income with no annual-series key; they are kept under cross_check.
+  - opex_year1 maps one printed line per code; Contract Services (Year 1 86,400) has no distinct canonical code once Apartment Turnover is placed in other_opex, and the catalog test requires each value to be printed, so it is left out of opex_year1 (it is included in annual.opex).
+  - No unit-level rent roll is printed in the DCF; this is a Tier A (kernel replay) fixture only.

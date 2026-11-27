@@ -1,0 +1,147 @@
+{
+  "as_of": "2026-09-30",
+  "cohorts": [
+    {
+      "annual_rent": 600000.0,
+      "area": 100000.0,
+      "bucket": 8,
+      "cohort_id": "anchor|8",
+      "months_to_expiry": 88.0,
+      "unit_type": "anchor"
+    },
+    {
+      "annual_rent": 1400000.0,
+      "area": 40000.0,
+      "bucket": 2,
+      "cohort_id": "inline|2",
+      "months_to_expiry": 15.0,
+      "unit_type": "inline"
+    },
+    {
+      "annual_rent": 1200000.0,
+      "area": 30000.0,
+      "bucket": 3,
+      "cohort_id": "inline|3",
+      "months_to_expiry": 33.0,
+      "unit_type": "inline"
+    },
+    {
+      "annual_rent": 600000.0,
+      "area": 10000.0,
+      "bucket": 2,
+      "cohort_id": "food_court|2",
+      "months_to_expiry": 18.0,
+      "unit_type": "food_court"
+    },
+    {
+      "annual_rent": 0.0,
+      "area": 20000.0,
+      "bucket": "VACANT",
+      "cohort_id": "inline|VACANT",
+      "months_to_expiry": null,
+      "unit_type": "inline"
+    }
+  ],
+  "grid": {
+    "analysis_start": "2026-10-01",
+    "annual": {
+      "horizon_months": 132,
+      "k": 11,
+      "m": 12,
+      "n": 10,
+      "period_1": [
+        "2026-10-01",
+        "2027-09-30"
+      ],
+      "period_k": [
+        "2036-10-01",
+        "2037-09-30"
+      ]
+    },
+    "quarterly": {
+      "k": 44,
+      "m": 3,
+      "n": 40
+    }
+  },
+  "in_place": {
+    "cap_deduct": 0.0,
+    "cap_rate": 0.075,
+    "credit_loss": 51025.0,
+    "fixed_opex": 1950000,
+    "management_fee": 202059.0,
+    "noi_capitalized": 2900400.0,
+    "noi_in_place": 2899416.0,
+    "noi_ip_vs_t12": -0.0003392635498551924,
+    "noi_t12": 2900400.0,
+    "rev_components": {
+      "contract_rent": 3800000.0,
+      "other_income_base": 200000.0,
+      "recoveries": 1102500.0
+    },
+    "rev_in_place": 5102500.0,
+    "value": 38672000.0,
+    "value_before_deduct": 38672000.0,
+    "value_rounded": 38672000.0
+  },
+  "indexing": {
+    "A": 0.9999819880690596,
+    "convention": "w0=(q0_end-d0).days/days(q0); w1=((as_of-q1_start).days+1)/days(q1)",
+    "value": 37999315.546624266,
+    "value_market": 37999315.546624266,
+    "w0": 0.0,
+    "w1": 1.0
+  },
+  "loan_id": "mall_001",
+  "occupancy": 0.9,
+  "recovery": {
+    "efficiency": 0.7,
+    "recoveries_ip": 1102500.0,
+    "structure": "net"
+  },
+  "suites": [
+    {
+      "annual_rent": 600000.0,
+      "bucket": 8,
+      "months_to_expiry": 88.0,
+      "quantity": 100000,
+      "suite_id": "A100",
+      "vacant": false
+    },
+    {
+      "annual_rent": 1400000.0,
+      "bucket": 2,
+      "months_to_expiry": 15.0,
+      "quantity": 40000,
+      "suite_id": "I110",
+      "vacant": false
+    },
+    {
+      "annual_rent": 1200000.0,
+      "bucket": 3,
+      "months_to_expiry": 33.0,
+      "quantity": 30000,
+      "suite_id": "I120",
+      "vacant": false
+    },
+    {
+      "annual_rent": 600000.0,
+      "bucket": 2,
+      "months_to_expiry": 18.0,
+      "quantity": 10000,
+      "suite_id": "F130",
+      "vacant": false
+    },
+    {
+      "annual_rent": 0.0,
+      "quantity": 20000,
+      "suite_id": "I140",
+      "vacant": true
+    }
+  ],
+  "total_annual_rent": 3800000.0,
+  "vacant_split": {
+    "lease_up": 0.0,
+    "structural": 20000.0
+  }
+}

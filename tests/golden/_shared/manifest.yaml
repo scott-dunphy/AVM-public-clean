@@ -1,0 +1,13 @@
+# Golden batch manifest (synthetic). C.2.
+as_of_label: 2026Q3
+as_of: 2026-09-30
+frequency: annual
+hold_years: 10
+discount_timing: end
+ncreif_vintage: 2026Q3
+assumptions_as_of: 2026-09-30
+paths: {}
+ai:
+  enabled: false
+created_by: wp0-golden
+created_at: 2026-11-19T00:00:00

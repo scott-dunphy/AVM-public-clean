@@ -1,0 +1,100 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source). Every figure below
+# is checked against the source text by tests/parity/test_fixture_catalog.py.
+id: sterling_apartments_2010
+name: The Sterling (residential component, 535 units), 1815 JFK Boulevard, Philadelphia PA
+source_url: https://www.sec.gov/Archives/edgar/data/926660/000095012310085810/d75979exv99w1.htm
+accession: 0000950123-10-085810
+source:
+  authority: SEC
+  file: sec_0000950123-10-085810_ex99-1.htm
+  sha256: 97655bd44dae06459bcb904b6e221c9fdf6dd26c2a9c2c3ee31ce929200b3366
+  locator: >-
+    Apartment "DCF ASSUMPTIONS AND VALUE CONCLUSION" (report p. 74-75); "SUMMARY OF CASH FLOW -
+    APARTMENT 10-YEAR HOLDING PERIOD AND REVERSION" (Years 1-11, p. 75-76); "DCF PRESENT VALUE
+    SUMMARY - APARTMENTS" (9.00% column, p. 76)
+  form: S-4
+  exhibit: Exhibit 99.1
+  appraiser: COGENT Realty Advisors, LLC
+  software: Argus Lease Analysis
+property_type: multifamily
+valuation_date: 2009-12-31
+analysis_start: 2010-01-01
+fiscal_year_end_month: 12
+tier: A
+unit_count: 535
+published:
+  value: 83649604
+  value_basis: Total Property Present Value at 9.00% discount, 7.50% resale cap (unrounded, apartment component only)
+  concluded_value: 83600000
+  discount_rate: 0.09
+  discount_rate_decimals: 1
+  exit_cap: 0.075
+  exit_cap_decimals: 1
+  selling_cost: 0.02
+  hold_years: 10
+  timing: end
+  terminal_basis: forward
+  annual:
+    # "Scheduled Base Rental Revenue" (= Potential Rental Revenue)
+    base_rent: [10064832, 10215803, 10522280, 10837944, 11163085, 11497977, 11842917, 12198207, 12564150, 12941075, 13329307]
+    # "Utility Recovery (RUBS)", the only reimbursement line
+    recoveries: [445388, 458749, 472512, 486687, 501287, 516326, 531816, 547771, 564204, 581130, 598563]
+    other_income: [240750, 247973, 255412, 263074, 270966, 279095, 287468, 296092, 304975, 314124, 323548]
+    potential_gross_revenue: [10499350, 10667130, 10987147, 11316757, 11656261, 12005948, 12366128, 12737115, 13119225, 13512802, 13918185]
+    vacancy: [452917, 459711, 473503, 487707, 502339, 517409, 532931, 548919, 565387, 582348, 599819]
+    credit_loss: [50324, 51079, 52611, 54190, 55815, 57490, 59215, 60991, 62821, 64705, 66647]
+    egi: [9996109, 10156340, 10461033, 10774860, 11098107, 11431049, 11773982, 12127205, 12491017, 12865749, 13251719]
+    opex: [4248859, 4355767, 4471315, 4590179, 4712457, 4838250, 4967658, 5100794, 5237763, 5378681, 5523667]
+    reserves: [133750, 137763, 141895, 146152, 150537, 155053, 159704, 164496, 169430, 174513, 179749]
+    noi: [5747250, 5800573, 5989718, 6184681, 6385650, 6592799, 6806324, 7026411, 7253254, 7487068, 7728052]
+    # No leasing/capital lines below NOI: cash flow = NOI (reserves are inside Total Operating Expenses).
+    cash_flow: [5747250, 5800573, 5989718, 6184681, 6385650, 6592799, 6806324, 7026411, 7253254, 7487068]
+  cross_check:
+    reversion_net_printed: 100979879   # "Property Resale @ 7.50% Cap", Year 11 NOI / 7.50% less 2%
+    pv_reversion_at_9_00: 42654992
+    pv_cash_flows_at_9_00: 40994612
+    total_cash_flow: 65273728
+    rounded_to_thousands_at_9_00: 83600000
+    loss_to_lease: [150972, 153237, 157834, 162569, 167446, 172470, 177644, 182973, 188462, 194116, 199940]
+    concessions: [100648, 102158, 105223, 108379, 111631, 114980, 118429, 121982, 125642, 129411, 133293]
+  value_matrix:
+    - {discount_rate: 0.0875, exit_cap: 0.075, value: 85118736}
+    - {discount_rate: 0.09, exit_cap: 0.075, value: 83649604}
+    - {discount_rate: 0.0925, exit_cap: 0.075, value: 82213487}
+opex_year1:
+  payroll: 775750              # Payroll & Employee Exp
+  repairs_maintenance: 601875
+  general_admin: 141775
+  management_fee: 399844
+  utilities: 989750
+  other_opex: 149800           # Unit Turnover/Refurbishment
+  insurance: 238075
+  real_estate_taxes: 748690
+  marketing: 69550             # Marketing & Advertising
+  reserves: 133750             # Replacement Reserves, printed inside Total Operating Expenses (above NOI)
+assumptions:
+  revenue_growth: "1.5% - Yr. 1 & 3.0% - thereafter"
+  expense_growth: 0.03
+  tax_growth: 0.01
+  direct_cap_value: 82100000
+  direct_cap_rate: 0.07
+evidence:
+  - {field: published.value, printed: "Value Indication | | $83,649,604"}
+  - {field: published.discount_rate, printed: "IRR | | 9.0% | Terminal Cap Rate | | 7.5%"}
+  - {field: published.exit_cap, printed: "Terminal Cap Rate | | 7.5% | Reversionary Cost of Sale | | 2.00%"}
+  - {field: published.selling_cost, printed: "Reversionary Cost of Sale | | 2.00% | | | | Value Indication | | $83,649,604"}
+  - {field: published.concluded_value, printed: "Rounded | | $83,600,000"}
+  - {field: published.hold_years, printed: "Projection Period | | 10 years"}
+  - {field: published.cross_check.reversion_net_printed, printed: "Property Resale @ 7.50% Cap | | | 100,979,879"}
+  - {field: valuation_date, printed: "Date of Value | | December 31, 2009"}
+  - {field: analysis_start, printed: "the cash flows commence January 1, 2010 for a 10-year holding period"}
+  - {field: assumptions.revenue_growth, printed: "Revenue | | 1.5% - Yr. 1 & 3.0% - thereafter"}
+  - {field: assumptions.tax_growth, printed: "3.0% per year 1% for RE Taxes"}
+errata:
+  - Market value letter says the property was last inspected "December 15, 2010"; the salient facts print Date of Inspection December 15, 2009 (date of value December 31, 2009).
+  - The building description prints 93,676 SF of office space (with 22,874 SF retail), which totals 116,550 SF, while the commercial analysis uses 115,550 / 115,551 SF and states the office space is 92,676 SF.
+notes:
+  - The Sterling is a mixed-use high-rise (535 apartments, office, street retail). The appraisal values the apartment and commercial components separately, each with its own Argus 10-year cash flow and rates; this fixture is the apartment component. The commercial component is fixture sterling_commercial_2010; the aggregate market value is $93,900,000.
+  - The report prints the forward (Year 11) NOI and the resale; the fixture is routed through forward NOI + 7.5% exit cap + 2% sale cost, with the printed resale kept under cross_check.
+  - Loss to Lease and Concessions are deducted between Scheduled Base Rental Revenue and Total Potential Gross Revenue; they have no annual-series key and are kept under cross_check.
+  - No unit-level rent roll is transcribed; this is a Tier A (kernel replay) fixture only.

@@ -1,0 +1,97 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source).
+# Some pages print tables with a slightly skewed text matrix; the catalog reads them with
+# pdfplumber's text-flow order as well as the positional order. Figures were read from the
+# pdftotext -layout view and checked against the rendered page.
+id: greenwich_250_2024
+name: 250 Greenwich Street, New York NY, leasehold, 1,732,185 SF
+source_url: https://mayafiles.tase.co.il/rpdf/1583001-1584000/P1583608-01.pdf
+accession: null
+source:
+  authority: TASE
+  file: tase_P1583608-01.pdf
+  sha256: b5482238deb9c4c188b67d673e4b1fe235268702ffbf77ac97734e885042873d
+  pages: [4, 9, 62, 67, 68]
+  locator: >-
+    PDF p.62 (report p.57) DCF assumption conclusions; p.67 (report p.62) Discounted Cash Flow
+    Summary, Years 1-8 ending Dec-2024..Dec-2031; p.68 (report p.63) Present Value Report (5.75%
+    column) and DCF value conclusion; p.4 letter of transmittal (date of value)
+  form: TASE Maya filing P1583608
+  exhibit: attachment -01
+  appraiser: BBG, Inc.
+  software: ARGUS Enterprise 13.0
+property_type: office
+valuation_date: 2023-12-31
+analysis_start: 2024-01-01
+fiscal_year_end_month: 12
+tier: A
+nra_sf: 1732185
+published:
+  value: 1272114560
+  value_basis: Total Unleveraged Present Value at 5.75% (Present Value Report middle column; "Reconciled Value")
+  concluded_value: 1270000000
+  discount_rate: 0.0575
+  discount_rate_decimals: 2
+  exit_cap: 0.05
+  exit_cap_decimals: 2
+  selling_cost: 0.05
+  reversion_net: 1594105330
+  hold_years: 7
+  timing: end
+  terminal_basis: forward
+  annual:
+    potential_gross_revenue: [115188562, 122250635, 129495202, 125797340, 77563568, 137104808, 151086964, 157443437]
+    recoveries: [10927912, 12444538, 13907079, 13624406, 5931292, 8144939, 9393747, 10573541]   # Total Expense Recoveries (before Free Recovery)
+    vacancy: [0, 0, 721798, 1628575, 1643227, 1590218, 738834, 1815372]                          # Vacancy Allowance
+    credit_loss: [186657, 247662, 306203, 325715, 334232, 354630, 335856, 378274]
+    egi: [115001905, 122002972, 128467200, 123843050, 75586109, 135159961, 150012275, 155249791]
+    opex: [59848573, 62940866, 63127456, 63992319, 64037765, 67048674, 68699638, 70171585]         # includes Ground Rent
+    noi: [55153332, 59062106, 65339744, 59850731, 11548344, 68111287, 81312637, 85078205]
+    ti: [7586600, 1957227, 4031441, 10604580, 76380489, 3988280, 4225363, 341459]
+    lc: [1871456, 407344, 838120, 3381216, 26636694, 1650709, 1661531, 132368]
+    reserves: [0, 0, 0, 0, 0, 519923, 535521, 553065]                                             # Capital Reserve
+    capital: [11781056, 6479571, 8659561, 16860797, 105442183, 6158912, 6422414, 1026892]         # Total Leasing & Capital Costs
+    cash_flow: [43372277, 52582536, 56680183, 42989934, -93893839, 61952375, 74890223]
+  cross_check:
+    pv_reversion_at_5_75: 1077840210
+    pv_cash_flows_at_5_75: 194274350
+    total_cash_flow: 238573688
+  value_matrix:
+    - {discount_rate: 0.0525, exit_cap: 0.05, value: 1311742255}
+    - {discount_rate: 0.0575, exit_cap: 0.05, value: 1272114560}
+    - {discount_rate: 0.0625, exit_cap: 0.05, value: 1233930181}
+opex_year1:
+  real_estate_taxes: 6551380   # PILOT
+  insurance: 2598278
+  utilities: 8660925
+  payroll: 3897416
+  janitorial: 7535005          # Cleaning
+  other_opex: 22187530         # Security + Ground Rent + Operating Expenses - Non-Recoverable
+  repairs_maintenance: 3810807
+  general_admin: 1732185
+  management_fee: 2875048
+opex_year1_components:
+  other_opex: [1212530, 19589252, 1385748]
+assumptions:
+  income_growth: 0.03
+  expense_growth: 0.03
+  stabilized_occupancy: 0.95
+  reversion: "Cap Year 8 NOI, adjusted by a 95% occupancy gross-up (p.63); adjustment amounts not printed"
+evidence:
+  - {field: published.value, printed: "1,311,742,255 1,272,114,560 1,233,930,181", note: "row labelled 'Total Unleveraged Present Value' (skewed table; label and figures separate in the PDF text layer)", page: 68}
+  - {field: published.reversion_net, printed: "1,594,105,330 1,114,197,763 1,077,840,210 1,042,832,224", note: "row labelled 'Property Resale @ 5.00% Cap Rate' (skewed table; label and figures separate in the PDF text layer)", page: 68}
+  - {field: published.concluded_value, printed: "Rounded to nearest $10,000,000 $1,270,000,000 $733", page: 68, note: "pdftotext view"}
+  - {field: published.cross_check.pv_reversion_at_5_75, printed: "1,594,105,330 1,114,197,763 1,077,840,210 1,042,832,224", note: "row labelled 'Property Resale @ 5.00% Cap Rate' (skewed table; label and figures separate in the PDF text layer)", page: 68}
+  - {field: published.discount_rate, printed: "Discount Rate - As Is 5.75%", page: 62}
+  - {field: published.exit_cap, printed: "Terminal Capitalization Rate 5.00%", page: 62}
+  - {field: published.selling_cost, printed: "Selling and Marketing Cost (% of reversion) 5.00%", page: 62}
+  - {field: published.hold_years, printed: "Holding Period 7 years", page: 62}
+  - {field: valuation_date, printed: "Fair Value - As Is Leasehold December 31, 2023 $1,270,000,000", page: 4}
+  - {field: analysis_start, printed: "For the Years Ending Dec-2024 Dec-2025 Dec-2026", page: 67}
+errata: []
+unconfirmed:
+  - "Reversion gross-up: p.63 says the Year 8 NOI is adjusted by a 95% occupancy gross-up, but no resale calculation is printed; 1,594,105,330 is taken as the net resale because the same BBG/ARGUS layout in the 7 WTC 2021 report prints 'Property Resale' equal to its 'Net Sale Price'."
+notes:
+  - "Fair value of the leasehold (sandwich leasehold under the Port Authority ground lease); Ground Rent (19,589,252 in Year 1) is inside Total Operating Expenses."
+  - "Reversion: Year 8 NOI 85,078,205 / 5.00% less 5% would be 1,616,485,895; the printed resale (1,594,105,330) is lower because of the occupancy gross-up adjustment, so the fixture uses reversion_net."
+  - "Present Value Report discounts annually, end of year (43,372,277 / 1.0575 = 41,013,973 as printed)."
+  - "Figures printed in whole dollars."

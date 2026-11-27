@@ -1,0 +1,306 @@
+{
+  "schema": "avm.appraisal_mla.v2",
+  "found": true,
+  "note": "synthetic 5555 retail (fixture)",
+  "profiles": [
+    {
+      "profile_id": "R1",
+      "label": "Synthetic anchor",
+      "scope": "retail_role",
+      "space_type": "anchor",
+      "basis": "dcf_input",
+      "floors": [],
+      "size_min_sf": null,
+      "size_max_sf": null,
+      "area_sf": null,
+      "page": 3,
+      "quote": "anchor"
+    },
+    {
+      "profile_id": "R2",
+      "label": "Synthetic junior_anchor",
+      "scope": "retail_role",
+      "space_type": "junior_anchor",
+      "basis": "dcf_input",
+      "floors": [],
+      "size_min_sf": null,
+      "size_max_sf": null,
+      "area_sf": null,
+      "page": 3,
+      "quote": "junior_anchor"
+    },
+    {
+      "profile_id": "R3",
+      "label": "Synthetic inline",
+      "scope": "retail_role",
+      "space_type": "inline",
+      "basis": "dcf_input",
+      "floors": [],
+      "size_min_sf": null,
+      "size_max_sf": null,
+      "area_sf": null,
+      "page": 3,
+      "quote": "inline"
+    },
+    {
+      "profile_id": "R4",
+      "label": "Synthetic pad",
+      "scope": "retail_role",
+      "space_type": "pad",
+      "basis": "dcf_input",
+      "floors": [],
+      "size_min_sf": null,
+      "size_max_sf": null,
+      "area_sf": null,
+      "page": 3,
+      "quote": "pad"
+    }
+  ],
+  "terms": [
+    {
+      "profile_id": "R1",
+      "name": "market_rent",
+      "value": 11.0,
+      "text": "",
+      "unit": "usd_psf_year",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "market_rent 11.0"
+    },
+    {
+      "profile_id": "R1",
+      "name": "renewal_probability",
+      "value": 0.7,
+      "text": "",
+      "unit": "rate",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "renewal_probability 0.7"
+    },
+    {
+      "profile_id": "R1",
+      "name": "term_new_months",
+      "value": 10,
+      "text": "",
+      "unit": "years",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "term_new_months 10"
+    },
+    {
+      "profile_id": "R1",
+      "name": "term_renewal_months",
+      "value": 5,
+      "text": "",
+      "unit": "years",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "term_renewal_months 5"
+    },
+    {
+      "profile_id": "R2",
+      "name": "market_rent",
+      "value": 16.0,
+      "text": "",
+      "unit": "usd_psf_year",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "market_rent 16.0"
+    },
+    {
+      "profile_id": "R2",
+      "name": "renewal_probability",
+      "value": 0.7,
+      "text": "",
+      "unit": "rate",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "renewal_probability 0.7"
+    },
+    {
+      "profile_id": "R2",
+      "name": "term_new_months",
+      "value": 5,
+      "text": "",
+      "unit": "years",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "term_new_months 5"
+    },
+    {
+      "profile_id": "R2",
+      "name": "term_renewal_months",
+      "value": 5,
+      "text": "",
+      "unit": "years",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "term_renewal_months 5"
+    },
+    {
+      "profile_id": "R3",
+      "name": "market_rent",
+      "value": 28.0,
+      "text": "",
+      "unit": "usd_psf_year",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "market_rent 28.0"
+    },
+    {
+      "profile_id": "R3",
+      "name": "renewal_probability",
+      "value": 0.65,
+      "text": "",
+      "unit": "rate",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "renewal_probability 0.65"
+    },
+    {
+      "profile_id": "R3",
+      "name": "term_new_months",
+      "value": 5,
+      "text": "",
+      "unit": "years",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "term_new_months 5"
+    },
+    {
+      "profile_id": "R3",
+      "name": "term_renewal_months",
+      "value": 5,
+      "text": "",
+      "unit": "years",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "term_renewal_months 5"
+    },
+    {
+      "profile_id": "R3",
+      "name": "downtime_months",
+      "value": 9,
+      "text": "",
+      "unit": "months",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "downtime_months 9"
+    },
+    {
+      "profile_id": "R3",
+      "name": "ti_new",
+      "value": 20.0,
+      "text": "",
+      "unit": "usd_psf",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "ti_new 20.0"
+    },
+    {
+      "profile_id": "R3",
+      "name": "ti_renewal",
+      "value": 5.0,
+      "text": "",
+      "unit": "usd_psf",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "ti_renewal 5.0"
+    },
+    {
+      "profile_id": "R3",
+      "name": "lc_new",
+      "value": 0.06,
+      "text": "",
+      "unit": "rate",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "lc_new 0.06"
+    },
+    {
+      "profile_id": "R4",
+      "name": "market_rent",
+      "value": 33.0,
+      "text": "",
+      "unit": "usd_psf_year",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "market_rent 33.0"
+    },
+    {
+      "profile_id": "R4",
+      "name": "renewal_probability",
+      "value": 0.7,
+      "text": "",
+      "unit": "rate",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "renewal_probability 0.7"
+    },
+    {
+      "profile_id": "R4",
+      "name": "term_new_months",
+      "value": 10,
+      "text": "",
+      "unit": "years",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "term_new_months 10"
+    },
+    {
+      "profile_id": "R4",
+      "name": "term_renewal_months",
+      "value": 5,
+      "text": "",
+      "unit": "years",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "term_renewal_months 5"
+    },
+    {
+      "profile_id": "R4",
+      "name": "lc_new",
+      "value": 0.04,
+      "text": "",
+      "unit": "rate",
+      "from_year": null,
+      "to_year": null,
+      "page": 3,
+      "quote": "lc_new 0.04"
+    }
+  ],
+  "assignments": [
+    {
+      "profile_id": "R3",
+      "suite": "INL-1",
+      "tenant": "",
+      "area_sf": null,
+      "floor": "",
+      "vacant": false,
+      "at_expiry": "renew",
+      "page": 3,
+      "quote": "INL-1"
+    }
+  ],
+  "ai_run_id": null
+}

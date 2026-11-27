@@ -1,0 +1,6 @@
+suite_id,tenant_name,area_sf,rent_psf,rent_basis,lease_start,lease_exp,unit_type,unit_count,occupied_units,market_rent,capacity_kw,recovery_type,escalation_pct,free_rent_months,renewal_prob
+A100,Anchor Department Store,100000,6.00,psf_year,2009-02-01,2034-01-31,anchor,,,,,net,,,
+I110,Inline Apparel Co,40000,35.00,psf_year,2018-01-01,2027-12-31,inline,,,,,net,,,
+I120,Inline Shoes Co,30000,40.00,psf_year,2019-07-01,2029-06-30,inline,,,,,net,,,
+F130,Food Court Group,10000,5.00,psf_month,2023-04-01,2028-03-31,food_court,,,,,net,,,
+I140,VACANT,20000,,psf_year,,,inline,,,38.00,,,,,

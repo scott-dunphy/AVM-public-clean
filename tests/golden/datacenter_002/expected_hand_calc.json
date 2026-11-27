@@ -1,0 +1,122 @@
+{
+  "as_of": "2026-09-30",
+  "cohorts": [
+    {
+      "annual_rent": 2700000.0,
+      "area": 45000.0,
+      "bucket": 5,
+      "cohort_id": "wholesale|5",
+      "months_to_expiry": 51.0,
+      "quantity_unit": "sf",
+      "unit_type": "wholesale"
+    },
+    {
+      "annual_rent": 2400000.0,
+      "area": 30000.0,
+      "bucket": 2,
+      "cohort_id": "colo|2",
+      "months_to_expiry": 21.0,
+      "quantity_unit": "sf",
+      "unit_type": "colo"
+    },
+    {
+      "annual_rent": 0.0,
+      "area": 45000.0,
+      "bucket": "VACANT",
+      "cohort_id": "wholesale|VACANT",
+      "months_to_expiry": null,
+      "quantity_unit": "sf",
+      "unit_type": "wholesale"
+    }
+  ],
+  "grid": {
+    "analysis_start": "2026-10-01",
+    "annual": {
+      "horizon_months": 132,
+      "k": 11,
+      "m": 12,
+      "n": 10,
+      "period_1": [
+        "2026-10-01",
+        "2027-09-30"
+      ],
+      "period_k": [
+        "2036-10-01",
+        "2037-09-30"
+      ]
+    },
+    "quarterly": {
+      "k": 44,
+      "m": 3,
+      "n": 40
+    }
+  },
+  "in_place": {
+    "cap_deduct": 0.0,
+    "cap_rate": 0.06,
+    "credit_loss": 87000.0,
+    "fixed_opex": 4200000,
+    "management_fee": 172260.0,
+    "noi_capitalized": 4228000.0,
+    "noi_in_place": 4240740.0,
+    "noi_ip_vs_t12": 0.003013245033112583,
+    "noi_t12": 4228000.0,
+    "rev_components": {
+      "contract_rent": 5100000.0,
+      "other_income_base": 0.0,
+      "power_reimbursement": 3150000.0,
+      "recoveries": 450000.0
+    },
+    "rev_in_place": 8700000.0,
+    "value": 70466666.66666667,
+    "value_before_deduct": 70466666.66666667,
+    "value_rounded": 70467000.0
+  },
+  "indexing": {
+    "A": 1.0257760665337827,
+    "convention": "w0=(q0_end-d0).days/days(q0); w1=((as_of-q1_start).days+1)/days(q1)",
+    "value": 69752772.52429722,
+    "value_market": 69752772.52429722,
+    "w0": 0.5054945054945055,
+    "w1": 1.0
+  },
+  "loan_id": "datacenter_002",
+  "occupancy": 0.625,
+  "recovery": {
+    "eff_power": 1.05,
+    "efficiency": 0.9,
+    "power_markup": 0.0,
+    "power_pass_through": true,
+    "recoveries_ip": 450000.0,
+    "structure": "net"
+  },
+  "suites": [
+    {
+      "annual_rent": 2700000.0,
+      "bucket": 5,
+      "months_to_expiry": 51.0,
+      "quantity": 45000,
+      "suite_id": "D100",
+      "vacant": false
+    },
+    {
+      "annual_rent": 2400000.0,
+      "bucket": 2,
+      "months_to_expiry": 21.0,
+      "quantity": 30000,
+      "suite_id": "D200",
+      "vacant": false
+    },
+    {
+      "annual_rent": 0.0,
+      "quantity": 45000,
+      "suite_id": "D300",
+      "vacant": true
+    }
+  ],
+  "total_annual_rent": 5100000.0,
+  "vacant_split": {
+    "lease_up": 35400.0,
+    "structural": 9600.0
+  }
+}

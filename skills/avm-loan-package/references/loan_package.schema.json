@@ -1,0 +1,1803 @@
+{
+  "$defs": {
+    "CapitalItemSpec": {
+      "additionalProperties": false,
+      "description": "``property.yaml.capital_items[]``: dated nominal capital spend.",
+      "properties": {
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "amount": {
+          "title": "Amount",
+          "type": "number"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "date",
+        "amount",
+        "description"
+      ],
+      "title": "CapitalItemSpec",
+      "type": "object"
+    },
+    "DateFigure": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "format": "date",
+          "title": "Value",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "quote": {
+          "default": "",
+          "maxLength": 300,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "DateFigure",
+      "type": "object"
+    },
+    "Figure": {
+      "additionalProperties": false,
+      "description": "One printed figure: its value, the page it is on and the words as printed.",
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "quote": {
+          "default": "",
+          "maxLength": 300,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "Figure",
+      "type": "object"
+    },
+    "LineCode": {
+      "description": "Canonical chart of accounts for operations rows (C.2).\n\n``occupancy`` is the optional carrier row for ``occupancy_pct``.",
+      "enum": [
+        "base_rent",
+        "expense_reimbursement",
+        "percentage_rent",
+        "parking",
+        "utility_reimbursement",
+        "power_reimbursement",
+        "other_income",
+        "vacancy_loss",
+        "credit_loss",
+        "concessions",
+        "egi",
+        "real_estate_taxes",
+        "insurance",
+        "utilities",
+        "power",
+        "repairs_maintenance",
+        "payroll",
+        "management_fee",
+        "general_admin",
+        "marketing",
+        "janitorial",
+        "dietary",
+        "other_opex",
+        "total_opex",
+        "noi",
+        "ti",
+        "lc",
+        "capex",
+        "reserves",
+        "ncf",
+        "occupancy",
+        "dscr",
+        "admin_fee_reimbursement",
+        "tax_reimbursement"
+      ],
+      "title": "LineCode",
+      "type": "string"
+    },
+    "MarketLeasingAssignment": {
+      "additionalProperties": false,
+      "description": "A rent-roll suite or a tenant the appraisal ties to a leasing profile (its per-tenant \"assumption about subsequent\nterms\", 2026-11-26).  ``suite_ids``: the rent-roll suite ids it covers (each becomes a row of the match file, status\nnamed_suite); a tenant with no suite id is kept in the v2 file only.  ``at_expiry``: what the appraisal assumes at\nlease expiry (market, renew, vacate, option, reabsorb, none).",
+      "properties": {
+        "profile_id": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Profile Id",
+          "type": "string"
+        },
+        "suite_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Suite Ids",
+          "type": "array"
+        },
+        "tenant": {
+          "default": "",
+          "maxLength": 200,
+          "title": "Tenant",
+          "type": "string"
+        },
+        "area_sf": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Area Sf"
+        },
+        "floor": {
+          "default": "",
+          "maxLength": 40,
+          "title": "Floor",
+          "type": "string"
+        },
+        "vacant": {
+          "default": false,
+          "title": "Vacant",
+          "type": "boolean"
+        },
+        "at_expiry": {
+          "anyOf": [
+            {
+              "enum": [
+                "market",
+                "renew",
+                "vacate",
+                "option",
+                "reabsorb",
+                "none"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "At Expiry"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "quote": {
+          "default": "",
+          "maxLength": 300,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile_id"
+      ],
+      "title": "MarketLeasingAssignment",
+      "type": "object"
+    },
+    "MarketLeasingFigure": {
+      "additionalProperties": false,
+      "description": "The appraisal's market leasing assumptions for one leasing profile (2026-11-23, Frisco review; MLA v2 2026-11-26).\n\nThe original row (``unit_type`` and ``recovery_structure``, no ``profile_id``) stays valid and is read as a profile\nof its own.  A v2 row names its ``profile_id`` (a column or category of the appraisal's leasing table, or a narrative\nconclusion), its ``scope`` and its ``terms``.  ``recovery_structure``: net, base_year or gross, the recovery of new\nleases the profile states (optional on a v2 row).  ``floors``, ``size_min_sf`` / ``size_max_sf`` and ``area_sf``\ndescribe the space the profile covers; ``basis`` ``dcf_input`` for a column of the DCF leasing table, ``conclusion``\nfor a narrative conclusion.",
+      "properties": {
+        "unit_type": {
+          "default": "",
+          "maxLength": 60,
+          "title": "Unit Type",
+          "type": "string"
+        },
+        "recovery_structure": {
+          "anyOf": [
+            {
+              "enum": [
+                "net",
+                "base_year",
+                "gross"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recovery Structure"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "quote": {
+          "default": "",
+          "maxLength": 300,
+          "title": "Quote",
+          "type": "string"
+        },
+        "profile_id": {
+          "default": "",
+          "maxLength": 40,
+          "title": "Profile Id",
+          "type": "string"
+        },
+        "label": {
+          "default": "",
+          "maxLength": 120,
+          "title": "Label",
+          "type": "string"
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "enum": [
+                "property",
+                "space_type",
+                "retail_role",
+                "floor",
+                "size_band",
+                "suite",
+                "tenant",
+                "unit_type"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scope"
+        },
+        "space_type": {
+          "default": "",
+          "maxLength": 40,
+          "title": "Space Type",
+          "type": "string"
+        },
+        "floors": {
+          "default": "",
+          "maxLength": 200,
+          "title": "Floors",
+          "type": "string"
+        },
+        "size_min_sf": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Size Min Sf"
+        },
+        "size_max_sf": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Size Max Sf"
+        },
+        "area_sf": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Area Sf"
+        },
+        "basis": {
+          "default": "dcf_input",
+          "enum": [
+            "dcf_input",
+            "conclusion"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "terms": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MarketLeasingTerm"
+          },
+          "title": "Terms",
+          "type": "array"
+        }
+      },
+      "title": "MarketLeasingFigure",
+      "type": "object"
+    },
+    "MarketLeasingTerm": {
+      "additionalProperties": false,
+      "description": "One term a leasing profile states (MLA v2, 2026-11-26).  ``name`` is one of the term names of the appraisal read\n(``extract_appraisal_mla.v4``: market_rent, renewal_probability, downtime_months, term_new_months, ti_new, lc_new,\nabsorption_months, months_to_lease_start, general_vacancy_pct, exit_cap_rate ...).  ``value``: the figure as a\nnumber (rates as decimals, dollars per SF as dollars, months as months); ``text`` when it is not one number.\n``from_year`` / ``to_year``: a stepped term's lease years, inclusive; leave both out for the whole term.",
+      "properties": {
+        "name": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "text": {
+          "default": "",
+          "maxLength": 200,
+          "title": "Text",
+          "type": "string"
+        },
+        "unit": {
+          "default": "text",
+          "maxLength": 20,
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "from_year": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "From Year"
+        },
+        "to_year": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "To Year"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "quote": {
+          "default": "",
+          "maxLength": 300,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "MarketLeasingTerm",
+      "type": "object"
+    },
+    "MarketRentFigure": {
+      "additionalProperties": false,
+      "description": "Appraisal market rent for one unit type, in the unit the appraisal states it.",
+      "properties": {
+        "unit_type": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Unit Type",
+          "type": "string"
+        },
+        "value": {
+          "exclusiveMinimum": 0,
+          "title": "Value",
+          "type": "number"
+        },
+        "unit": {
+          "enum": [
+            "usd_psf_year",
+            "usd_psf_month",
+            "usd_unit_month",
+            "usd_kw_month"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "quote": {
+          "default": "",
+          "maxLength": 300,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "unit_type",
+        "value",
+        "unit"
+      ],
+      "title": "MarketRentFigure",
+      "type": "object"
+    },
+    "NoiBasis": {
+      "description": "Appraisal ``noi_basis`` (C.4).",
+      "enum": [
+        "year1_dcf",
+        "stabilized",
+        "in_place"
+      ],
+      "title": "NoiBasis",
+      "type": "string"
+    },
+    "OperationsRow": {
+      "additionalProperties": false,
+      "description": "Canonical operations row, long format (C.2).\n\n``amount`` keeps the sign printed on the statement (a credit inside a revenue or expense category is negative;\nNOI can be negative), except deduction lines (``vacancy_loss``, ``credit_loss``, ``concessions``), which are\npositive magnitudes that consumers subtract (2026-11-21, \"Store negatives as negatives\").  The row itself takes\nthe absolute value of a deduction amount, so every source (an operations CSV written with ``vacancy_loss``\n-50000 before this rule, a mapping, an OSAR, a MetIQ read) is read the same way.",
+      "properties": {
+        "period_start": {
+          "format": "date",
+          "title": "Period Start",
+          "type": "string"
+        },
+        "period_end": {
+          "format": "date",
+          "title": "Period End",
+          "type": "string"
+        },
+        "period_type": {
+          "$ref": "#/$defs/PeriodType"
+        },
+        "line_code": {
+          "$ref": "#/$defs/LineCode"
+        },
+        "line_label": {
+          "title": "Line Label",
+          "type": "string"
+        },
+        "section": {
+          "$ref": "#/$defs/Section"
+        },
+        "amount": {
+          "title": "Amount",
+          "type": "number"
+        },
+        "recoverable": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recoverable"
+        },
+        "occupancy_pct": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Occupancy Pct"
+        }
+      },
+      "required": [
+        "period_start",
+        "period_end",
+        "period_type",
+        "line_code",
+        "line_label",
+        "section",
+        "amount"
+      ],
+      "title": "OperationsRow",
+      "type": "object"
+    },
+    "OriginationSpec": {
+      "additionalProperties": false,
+      "description": "``property.yaml.origination``.",
+      "properties": {
+        "loan_amount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Loan Amount"
+        },
+        "date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Date"
+        }
+      },
+      "title": "OriginationSpec",
+      "type": "object"
+    },
+    "PackageAppraisal": {
+      "additionalProperties": false,
+      "description": "Appraisal figures (rates as decimals: 6.25% -> 0.0625; dollars as plain numbers).",
+      "properties": {
+        "file_name": {
+          "default": "",
+          "maxLength": 200,
+          "title": "File Name",
+          "type": "string"
+        },
+        "effective_date": {
+          "$ref": "#/$defs/DateFigure"
+        },
+        "appraiser": {
+          "$ref": "#/$defs/TextFigure"
+        },
+        "value_as_is": {
+          "$ref": "#/$defs/Figure"
+        },
+        "value_as_stabilized": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Figure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "cap_rate": {
+          "$ref": "#/$defs/Figure"
+        },
+        "discount_rate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Figure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "exit_cap_rate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Figure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "noi": {
+          "$ref": "#/$defs/Figure"
+        },
+        "noi_basis": {
+          "$ref": "#/$defs/NoiBasis"
+        },
+        "egi": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Figure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "base_rent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Figure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "recoveries": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Figure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "other_income": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Figure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "vacancy_pct": {
+          "$ref": "#/$defs/Figure"
+        },
+        "total_opex": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Figure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "recoverable_opex": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Figure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "occupancy": {
+          "$ref": "#/$defs/Figure"
+        },
+        "nra_sf": {
+          "$ref": "#/$defs/Figure"
+        },
+        "market_rent": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MarketRentFigure"
+          },
+          "title": "Market Rent",
+          "type": "array"
+        },
+        "expense_stop_psf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Figure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "base_year": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/YearFigure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "gross_up_occupancy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Figure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "market_leasing": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MarketLeasingFigure"
+          },
+          "title": "Market Leasing",
+          "type": "array"
+        },
+        "mla_assignments": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MarketLeasingAssignment"
+          },
+          "title": "Mla Assignments",
+          "type": "array"
+        }
+      },
+      "required": [
+        "effective_date",
+        "appraiser",
+        "value_as_is",
+        "cap_rate",
+        "noi",
+        "noi_basis",
+        "vacancy_pct",
+        "occupancy",
+        "nra_sf"
+      ],
+      "title": "PackageAppraisal",
+      "type": "object"
+    },
+    "PackageDocument": {
+      "additionalProperties": false,
+      "description": "A source document the package was made from.  ``sha256``: SHA-256 of the file's bytes, as 64 hex characters\n(2026-11-21, user: \"update the skill so it logs each document hash in the json\"); the appraisal's ties the\nextract to its PDF, and a later package reuses the reads of documents whose hash is unchanged.",
+      "properties": {
+        "file_name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "File Name",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "appraisal",
+            "operating_statement",
+            "rent_roll",
+            "other"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "SHA-256 of the file's bytes: 64 hex characters",
+          "title": "Sha256"
+        }
+      },
+      "required": [
+        "file_name",
+        "kind"
+      ],
+      "title": "PackageDocument",
+      "type": "object"
+    },
+    "PeriodType": {
+      "description": "Operations ``period_type`` (C.2).",
+      "enum": [
+        "actual",
+        "budget",
+        "normalized",
+        "appraisal"
+      ],
+      "title": "PeriodType",
+      "type": "string"
+    },
+    "PropertyType": {
+      "description": "``loans.csv.property_type`` / ``property.yaml.property_type`` (C.2, C.3).",
+      "enum": [
+        "office",
+        "multifamily",
+        "self_storage",
+        "seniors",
+        "industrial",
+        "retail",
+        "mall",
+        "data_center",
+        "other"
+      ],
+      "title": "PropertyType",
+      "type": "string"
+    },
+    "PropertyYaml": {
+      "additionalProperties": false,
+      "description": "``properties/{loan_id}/property.yaml`` (C.3).",
+      "properties": {
+        "loan_id": {
+          "description": "letters, digits, '_' and '-' only",
+          "title": "Loan Id",
+          "type": "string"
+        },
+        "property_name": {
+          "title": "Property Name",
+          "type": "string"
+        },
+        "address": {
+          "title": "Address",
+          "type": "string"
+        },
+        "city": {
+          "title": "City",
+          "type": "string"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        },
+        "zip": {
+          "title": "Zip",
+          "type": "string"
+        },
+        "cbsa_code": {
+          "anyOf": [
+            {
+              "description": "exactly 5 digits (as text)",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cbsa Code"
+        },
+        "property_type": {
+          "$ref": "#/$defs/PropertyType"
+        },
+        "subtype": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subtype"
+        },
+        "quality_score": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quality Score"
+        },
+        "nra_sf": {
+          "exclusiveMinimum": 0,
+          "title": "Nra Sf",
+          "type": "number"
+        },
+        "unit_count": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit Count"
+        },
+        "critical_kw": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Critical Kw"
+        },
+        "anchor_owned_sf": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Anchor Owned Sf"
+        },
+        "year_built": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Year Built"
+        },
+        "year_renovated": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Year Renovated"
+        },
+        "fiscal_year_end_month": {
+          "default": 12,
+          "maximum": 12,
+          "minimum": 1,
+          "title": "Fiscal Year End Month",
+          "type": "integer"
+        },
+        "recovery_structure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RecoveryStructure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "capital_items": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CapitalItemSpec"
+          },
+          "title": "Capital Items",
+          "type": "array"
+        },
+        "origination": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OriginationSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "loan_id",
+        "property_name",
+        "address",
+        "city",
+        "state",
+        "zip",
+        "property_type",
+        "nra_sf"
+      ],
+      "title": "PropertyYaml",
+      "type": "object"
+    },
+    "RecoveryStructure": {
+      "description": "Forward recovery structure (B.5).\n\n``net``, ``base_year``, ``gross`` and ``none`` are the values allowed in\n``property.yaml`` and in the rent-roll ``recovery_type`` column.\n``other_income`` is the unit-kernel structure (multifamily, storage,\nseniors).  Data-center power pass-through is *in addition to* ``net`` and\nis signalled by ``RecoveryCalibration.power_pass_through``.",
+      "enum": [
+        "net",
+        "base_year",
+        "gross",
+        "none",
+        "other_income"
+      ],
+      "title": "RecoveryStructure",
+      "type": "string"
+    },
+    "RentBasis": {
+      "description": "Rent-roll ``rent_basis`` (C.2); normalization to annual rent is in C.2.",
+      "enum": [
+        "psf_year",
+        "psf_month",
+        "total_year",
+        "total_month",
+        "unit_month",
+        "kw_month"
+      ],
+      "title": "RentBasis",
+      "type": "string"
+    },
+    "RentRollRow": {
+      "additionalProperties": false,
+      "description": "Canonical rent-roll row (C.2).\n\n``tenant_name`` ``VACANT`` (any case) or blank = vacant.  ``rent_psf`` is\nin the unit given by ``rent_basis``.  Annual rent normalisation:\n``R = rent * {psf_year: area; psf_month: 12*area; total_year: 1;\ntotal_month: 12; unit_month: 12*occupied_units; kw_month: 12*capacity_kw}``.",
+      "properties": {
+        "suite_id": {
+          "title": "Suite Id",
+          "type": "string"
+        },
+        "tenant_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tenant Name"
+        },
+        "area_sf": {
+          "exclusiveMinimum": 0,
+          "title": "Area Sf",
+          "type": "number"
+        },
+        "rent_psf": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rent Psf"
+        },
+        "rent_basis": {
+          "$ref": "#/$defs/RentBasis"
+        },
+        "lease_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lease Start"
+        },
+        "lease_exp": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lease Exp"
+        },
+        "unit_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit Type"
+        },
+        "unit_count": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit Count"
+        },
+        "occupied_units": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Occupied Units"
+        },
+        "market_rent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Market Rent"
+        },
+        "capacity_kw": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Capacity Kw"
+        },
+        "recovery_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RecoveryStructure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "escalation_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Escalation Pct"
+        },
+        "free_rent_months": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Free Rent Months"
+        },
+        "renewal_prob": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Renewal Prob"
+        },
+        "base_year": {
+          "anyOf": [
+            {
+              "maximum": 2200,
+              "minimum": 1900,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Base Year"
+        },
+        "pro_rata_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pro Rata Share"
+        },
+        "expense_stop_psf": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expense Stop Psf"
+        },
+        "recoveries_annual": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recoveries Annual"
+        }
+      },
+      "required": [
+        "suite_id",
+        "area_sf",
+        "rent_basis"
+      ],
+      "title": "RentRollRow",
+      "type": "object"
+    },
+    "RentSchedule": {
+      "additionalProperties": false,
+      "description": "``rent_schedule/{loan_id}.json`` beside a batch's rent roll: the printed rent and recovery schedules.",
+      "properties": {
+        "format": {
+          "const": "avm.rent_schedule.v1",
+          "default": "avm.rent_schedule.v1",
+          "title": "Format",
+          "type": "string"
+        },
+        "steps": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ScheduleStep"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "lease_through": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ScheduleLeaseEnd"
+          },
+          "title": "Lease Through",
+          "type": "array"
+        },
+        "source_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source File"
+        },
+        "file_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File Sha256"
+        }
+      },
+      "title": "RentSchedule",
+      "type": "object"
+    },
+    "ScheduleLeaseEnd": {
+      "additionalProperties": false,
+      "description": "The date a suite's schedule shows its lease running to when later than the printed expiry (an extension or a\nsigned successor lease the expiry column does not show yet).",
+      "properties": {
+        "suite_id": {
+          "title": "Suite Id",
+          "type": "string"
+        },
+        "through": {
+          "format": "date",
+          "title": "Through",
+          "type": "string"
+        },
+        "status": {
+          "default": "explicit",
+          "enum": [
+            "explicit",
+            "ambiguous",
+            "confirmed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "suite_id",
+        "through"
+      ],
+      "title": "ScheduleLeaseEnd",
+      "type": "object"
+    },
+    "ScheduleStep": {
+      "additionalProperties": false,
+      "description": "One dated charge of a suite's printed schedule, as the rent roll prints it (2026-11-23, user: \"if we have the\nrent schedule from the rent roll, including the recoveries, then we should use those\").\n\n``kind`` ``rent`` (base rent from ``start``) or ``recovery`` (a fixed recovery charge from ``start``).  ``amount``\nin ``basis`` units for THIS suite (a charge printed for several suites is split by the reader and the split\nexplained in ``note``).  ``status``: ``explicit`` (the roll says what it is), ``ambiguous`` (a guess: the suite's\nschedule is not used, the default roll rent and escalation are; ``note`` gives the other reading), ``confirmed``\n(an ambiguous step a person accepted by editing the file).",
+      "properties": {
+        "suite_id": {
+          "title": "Suite Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "rent",
+            "recovery"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "start": {
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        },
+        "amount": {
+          "minimum": 0,
+          "title": "Amount",
+          "type": "number"
+        },
+        "end": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End"
+        },
+        "code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Code"
+        },
+        "basis": {
+          "$ref": "#/$defs/RentBasis"
+        },
+        "status": {
+          "default": "explicit",
+          "enum": [
+            "explicit",
+            "ambiguous",
+            "confirmed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "suite_id",
+        "kind",
+        "start",
+        "amount",
+        "basis"
+      ],
+      "title": "ScheduleStep",
+      "type": "object"
+    },
+    "Section": {
+      "description": "Operations ``section`` (C.2).",
+      "enum": [
+        "revenue",
+        "opex",
+        "capital",
+        "subtotal"
+      ],
+      "title": "Section",
+      "type": "string"
+    },
+    "TextFigure": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "quote": {
+          "default": "",
+          "maxLength": 300,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "TextFigure",
+      "type": "object"
+    },
+    "YearFigure": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "maximum": 2200,
+          "minimum": 1900,
+          "title": "Value",
+          "type": "integer"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "quote": {
+          "default": "",
+          "maxLength": 300,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "YearFigure",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "``avm.loan_package.v1``: one loan's document data.",
+  "properties": {
+    "format": {
+      "const": "avm.loan_package.v1",
+      "title": "Format",
+      "type": "string"
+    },
+    "loan_id": {
+      "title": "Loan Id",
+      "type": "string"
+    },
+    "as_of": {
+      "format": "date",
+      "title": "As Of",
+      "type": "string"
+    },
+    "rent_roll_date": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Rent Roll Date"
+    },
+    "prepared_by": {
+      "default": "claude-chat",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Prepared By",
+      "type": "string"
+    },
+    "documents": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/PackageDocument"
+      },
+      "title": "Documents",
+      "type": "array"
+    },
+    "property": {
+      "$ref": "#/$defs/PropertyYaml"
+    },
+    "rent_roll": {
+      "items": {
+        "$ref": "#/$defs/RentRollRow"
+      },
+      "minItems": 1,
+      "title": "Rent Roll",
+      "type": "array"
+    },
+    "operations": {
+      "items": {
+        "$ref": "#/$defs/OperationsRow"
+      },
+      "minItems": 1,
+      "title": "Operations",
+      "type": "array"
+    },
+    "appraisal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PackageAppraisal"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "rent_schedule": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RentSchedule"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "notes": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "format",
+    "loan_id",
+    "as_of",
+    "property",
+    "rent_roll",
+    "operations"
+  ],
+  "title": "LoanPackage",
+  "type": "object",
+  "x-property-subtypes": {
+    "office": [
+      "General",
+      "Life Science (Off)",
+      "Medical Office"
+    ],
+    "industrial": [
+      "Flex",
+      "Specialized",
+      "Warehouse"
+    ],
+    "retail": [
+      "Street",
+      "Strip"
+    ],
+    "multifamily": [
+      "Apartment",
+      "Manufactured Housing",
+      "Student"
+    ],
+    "self_storage": [
+      "Self Storage"
+    ],
+    "seniors": [
+      "Seniors Housing"
+    ]
+  }
+}

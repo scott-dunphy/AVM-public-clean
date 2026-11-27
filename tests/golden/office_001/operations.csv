@@ -1,0 +1,25 @@
+period_start,period_end,period_type,line_code,line_label,section,amount,recoverable,occupancy_pct
+2025-10-01,2026-09-30,actual,base_rent,Base Rental Revenue,revenue,1200000,,0.80
+2025-10-01,2026-09-30,actual,expense_reimbursement,Operating Expense Recoveries,revenue,192000,,0.80
+2025-10-01,2026-09-30,actual,parking,Parking Income,revenue,60000,,0.80
+2025-10-01,2026-09-30,actual,egi,Effective Gross Income,subtotal,1452000,,0.80
+2025-10-01,2026-09-30,actual,real_estate_taxes,Real Estate Taxes,opex,300000,true,0.80
+2025-10-01,2026-09-30,actual,insurance,Insurance,opex,50000,true,0.80
+2025-10-01,2026-09-30,actual,utilities,Utilities,opex,150000,true,0.80
+2025-10-01,2026-09-30,actual,repairs_maintenance,Repairs & Maintenance,opex,100000,true,0.80
+2025-10-01,2026-09-30,actual,general_admin,General & Administrative,opex,40000,false,0.80
+2025-10-01,2026-09-30,actual,management_fee,Management Fee,opex,43560,false,0.80
+2025-10-01,2026-09-30,actual,total_opex,Total Operating Expenses,subtotal,683560,,0.80
+2025-10-01,2026-09-30,actual,noi,Net Operating Income,subtotal,768440,,0.80
+2024-10-01,2025-09-30,actual,base_rent,Base Rental Revenue,revenue,1170000,,0.80
+2024-10-01,2025-09-30,actual,expense_reimbursement,Operating Expense Recoveries,revenue,186000,,0.80
+2024-10-01,2025-09-30,actual,parking,Parking Income,revenue,58000,,0.80
+2024-10-01,2025-09-30,actual,egi,Effective Gross Income,subtotal,1414000,,0.80
+2024-10-01,2025-09-30,actual,real_estate_taxes,Real Estate Taxes,opex,294000,true,0.80
+2024-10-01,2025-09-30,actual,insurance,Insurance,opex,48500,true,0.80
+2024-10-01,2025-09-30,actual,utilities,Utilities,opex,146000,true,0.80
+2024-10-01,2025-09-30,actual,repairs_maintenance,Repairs & Maintenance,opex,97000,true,0.80
+2024-10-01,2025-09-30,actual,general_admin,General & Administrative,opex,39000,false,0.80
+2024-10-01,2025-09-30,actual,management_fee,Management Fee,opex,42420,false,0.80
+2024-10-01,2025-09-30,actual,total_opex,Total Operating Expenses,subtotal,666920,,0.80
+2024-10-01,2025-09-30,actual,noi,Net Operating Income,subtotal,747080,,0.80

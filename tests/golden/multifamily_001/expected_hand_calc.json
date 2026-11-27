@@ -1,0 +1,79 @@
+{
+  "as_of": "2026-09-30",
+  "grid": {
+    "analysis_start": "2026-10-01",
+    "annual": {
+      "horizon_months": 132,
+      "k": 11,
+      "m": 12,
+      "n": 10,
+      "period_1": [
+        "2026-10-01",
+        "2027-09-30"
+      ],
+      "period_k": [
+        "2036-10-01",
+        "2037-09-30"
+      ]
+    },
+    "quarterly": {
+      "k": 44,
+      "m": 3,
+      "n": 40
+    }
+  },
+  "in_place": {
+    "cap_deduct": 0.0,
+    "cap_rate": 0.055,
+    "credit_loss": 20190.0,
+    "fixed_opex": 760000,
+    "management_fee": 59964.299999999996,
+    "noi_capitalized": 1184850.0,
+    "noi_in_place": 1178845.7,
+    "noi_ip_vs_t12": -0.00506756129467869,
+    "noi_t12": 1184850.0,
+    "rev_components": {
+      "contract_rent": 1914000.0,
+      "other_income_base": 105000.0,
+      "recoveries": 0.0
+    },
+    "rev_in_place": 2019000.0,
+    "value": 21542727.272727273,
+    "value_before_deduct": 21542727.272727273,
+    "value_rounded": 21543000.0
+  },
+  "indexing": {
+    "A": 1.024803403319481,
+    "convention": "w0=(q0_end-d0).days/days(q0); w1=((as_of-q1_start).days+1)/days(q1)",
+    "value": 20496068.06638962,
+    "value_market": 20496068.06638962,
+    "w0": 0.44565217391304346,
+    "w1": 1.0
+  },
+  "loan_id": "multifamily_001",
+  "occupancy": 0.94,
+  "recovery": {
+    "eff_util": 0.5319148936170213,
+    "efficiency": 0.0,
+    "structure": "other_income"
+  },
+  "total_annual_rent": 1914000.0,
+  "unit_mix": [
+    {
+      "in_place_monthly": 1500.0,
+      "market_monthly": 1550.0,
+      "occupied": 57,
+      "sf_per_unit": 750.0,
+      "unit_type": "1br",
+      "units": 60
+    },
+    {
+      "in_place_monthly": 2000.0,
+      "market_monthly": 2100.0,
+      "occupied": 37,
+      "sf_per_unit": 1050.0,
+      "unit_type": "2br",
+      "units": 40
+    }
+  ]
+}

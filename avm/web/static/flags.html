@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flags report</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="brand">MetLife Investment Management<small>Collateral valuation</small></span>
+  <nav>
+    <a href="/valuate">Value a loan</a>
+    <a href="/valuations">Valuations</a>
+    <a href="/batches">Batches</a>
+    <a href="/flags" aria-current="page">Flags</a>
+    <a href="/monitor">Loan monitor</a>
+    <a href="/assumptions">Assumption library</a>
+  </nav>
+</div></header>
+<main><div class="wrap">
+  <h1>Flags report</h1>
+  <p class="lead">Validation flags for one batch run. Read-only.</p>
+  <div class="controls">
+    <label>Batch <select id="batch"></select></label>
+    <label>Run <select id="run"></select></label>
+    <label>Severity <select id="f-sev"></select></label>
+  </div>
+  <div id="status"></div>
+  <h2>By rule</h2>
+  <div id="summary"></div>
+  <h2>All flags</h2>
+  <div id="list"></div>
+</div></main>
+<footer><div class="wrap">{{FOOTER}}</div></footer>
+<script src="/static/app.js"></script>
+<script src="/static/flags.js"></script>
+</body>
+</html>

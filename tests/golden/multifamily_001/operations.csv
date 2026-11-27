@@ -1,0 +1,15 @@
+period_start,period_end,period_type,line_code,line_label,section,amount,recoverable,occupancy_pct
+2025-10-01,2026-09-30,actual,base_rent,Rental Income,revenue,1900000,,0.94
+2025-10-01,2026-09-30,actual,other_income,Other Income (fees),revenue,60000,,0.94
+2025-10-01,2026-09-30,actual,utility_reimbursement,RUBS Income,revenue,45000,,0.94
+2025-10-01,2026-09-30,actual,egi,Effective Gross Income,subtotal,2005000,,0.94
+2025-10-01,2026-09-30,actual,real_estate_taxes,Real Estate Taxes,opex,250000,false,0.94
+2025-10-01,2026-09-30,actual,insurance,Insurance,opex,60000,false,0.94
+2025-10-01,2026-09-30,actual,utilities,Utilities,opex,90000,false,0.94
+2025-10-01,2026-09-30,actual,repairs_maintenance,Repairs & Maintenance,opex,120000,false,0.94
+2025-10-01,2026-09-30,actual,payroll,Payroll,opex,180000,false,0.94
+2025-10-01,2026-09-30,actual,marketing,Marketing,opex,20000,false,0.94
+2025-10-01,2026-09-30,actual,general_admin,General & Administrative,opex,40000,false,0.94
+2025-10-01,2026-09-30,actual,management_fee,Management Fee,opex,60150,false,0.94
+2025-10-01,2026-09-30,actual,total_opex,Total Operating Expenses,subtotal,820150,,0.94
+2025-10-01,2026-09-30,actual,noi,Net Operating Income,subtotal,1184850,,0.94

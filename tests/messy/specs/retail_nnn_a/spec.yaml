@@ -1,0 +1,97 @@
+# Sample truth spec: neighborhood retail, triple-net (NNN) leases.  FAKE data only.
+spec_version: 1
+name: retail_nnn_a
+loan_id: TK-RET-A
+
+property:
+  property_name: Sample Retail Center A
+  property_type: retail
+  address: 300 Test Plaza
+  city: Sampleford
+  state: ZZ
+  zip: "99903"
+  cbsa_code: "99901"
+  nra_sf: 30000
+  quality_score: 3
+  year_built: 2004
+  recovery_structure: net
+
+analysis:
+  as_of: 2026-09-30
+  as_of_label: 2026Q3
+
+loan:
+  current_balance: 5100000
+  maturity_date: 2035-03-01
+  origination_date: 2025-03-01
+  loan_amount: 5200000
+
+rent_roll:
+  - {suite_id: R100, tenant_name: Test Tenant 201, area_sf: 9000, rent_psf: 14.00, rent_basis: psf_year, lease_start: 2018-04-01, lease_exp: 2033-03-31, recovery_type: net, unit_type: anchor, escalation_pct: 0.02}
+  - {suite_id: R110, tenant_name: Test Tenant 202, area_sf: 2500, rent_psf: 26.00, rent_basis: psf_year, lease_start: 2022-01-01, lease_exp: 2031-12-31, recovery_type: net, unit_type: inline, escalation_pct: 0.03}
+  - {suite_id: R120, tenant_name: Test Tenant 203, area_sf: 2000, rent_psf: 28.00, rent_basis: psf_year, lease_start: 2023-05-01, lease_exp: 2028-04-30, recovery_type: net, unit_type: inline, escalation_pct: 0.03}
+  - {suite_id: R130, tenant_name: Test Tenant 203, area_sf: 1500, rent_psf: 27.00, rent_basis: psf_year, lease_start: 2023-05-01, lease_exp: 2028-04-30, recovery_type: net, unit_type: inline}
+  - {suite_id: R140, tenant_name: VACANT, area_sf: 2000, rent_basis: psf_year, unit_type: inline, market_rent: 27.00}
+  - {suite_id: R150, tenant_name: Test Tenant 204, area_sf: 3000, rent_psf: 22.00, rent_basis: psf_year, lease_start: 2020-09-01, lease_exp: 2030-08-31, recovery_type: net, unit_type: inline, escalation_pct: 0.025}
+  - {suite_id: R160, tenant_name: Test Tenant 205, area_sf: 1800, rent_psf: 30.00, rent_basis: psf_year, lease_start: 2024-02-01, lease_exp: 2029-01-31, recovery_type: net, unit_type: inline}
+  - {suite_id: R170, tenant_name: Test Tenant 206, area_sf: 2200, rent_psf: 25.00, rent_basis: psf_year, lease_start: 2021-07-01, lease_exp: 2031-06-30, recovery_type: net, unit_type: inline, escalation_pct: 0.03}
+  - {suite_id: R180, tenant_name: Test Tenant 207, area_sf: 2500, rent_psf: 24.00, rent_basis: psf_year, lease_start: 2019-11-01, lease_exp: 2029-10-31, recovery_type: net, unit_type: inline}
+  - {suite_id: R190, tenant_name: Test Tenant 208, area_sf: 1500, rent_psf: 32.00, rent_basis: psf_year, lease_start: 2025-06-01, lease_exp: 2035-05-31, recovery_type: net, unit_type: inline}
+  - {suite_id: R200, tenant_name: Test Tenant 209, area_sf: 2000, rent_psf: 26.50, rent_basis: psf_year, lease_start: 2022-10-01, lease_exp: 2032-09-30, recovery_type: net, unit_type: inline}
+
+operations:
+  lines:
+    - {code: base_rent, label: Minimum Rent, section: revenue}
+    - {code: expense_reimbursement, label: NNN Reimbursements, section: revenue}
+    - {code: percentage_rent, label: Percentage Rent, section: revenue}
+    - {code: credit_loss, label: Credit Loss, section: revenue}
+    - {code: real_estate_taxes, label: Real Estate Taxes, section: opex, recoverable: true}
+    - {code: insurance, label: Insurance, section: opex, recoverable: true}
+    - {code: repairs_maintenance, label: Common Area Maintenance, section: opex, recoverable: true}
+    - {code: utilities, label: Utilities, section: opex, recoverable: true}
+    - {code: management_fee, label: Management Fee, section: opex, recoverable: false}
+    - {code: general_admin, label: General and Administrative, section: opex, recoverable: false}
+    - {code: ti, label: Tenant Improvements, section: capital}
+    - {code: lc, label: Leasing Commissions, section: capital}
+  quarters:
+    - period_end: 2025-12-31
+      occupancy_pct: 0.933
+      amounts: {base_rent: 154000, expense_reimbursement: 42000, percentage_rent: 3000, credit_loss: 1500, real_estate_taxes: 24000, insurance: 6000, repairs_maintenance: 12000, utilities: 4000, management_fee: 6000, general_admin: 2500, ti: 0, lc: 5000}
+    - period_end: 2026-03-31
+      occupancy_pct: 0.933
+      amounts: {base_rent: 155000, expense_reimbursement: 42500, percentage_rent: 1000, credit_loss: 1500, real_estate_taxes: 24000, insurance: 6000, repairs_maintenance: 12500, utilities: 4200, management_fee: 6000, general_admin: 2500, ti: 15000, lc: 0}
+    - period_end: 2026-06-30
+      occupancy_pct: 0.933
+      amounts: {base_rent: 155500, expense_reimbursement: 43000, percentage_rent: 1000, credit_loss: 2000, real_estate_taxes: 24500, insurance: 6000, repairs_maintenance: 12000, utilities: 3800, management_fee: 6100, general_admin: 2500, ti: 0, lc: 0}
+    - period_end: 2026-09-30
+      occupancy_pct: 0.933
+      amounts: {base_rent: 156000, expense_reimbursement: 43500, percentage_rent: 1500, credit_loss: 1000, real_estate_taxes: 24500, insurance: 6000, repairs_maintenance: 13000, utilities: 4100, management_fee: 6100, general_admin: 2500, ti: 0, lc: 6000}
+  annual:
+    - period_start: 2025-01-01
+      period_end: 2025-12-31
+      occupancy_pct: 0.92
+      amounts: {base_rent: 610000, expense_reimbursement: 166000, percentage_rent: 6000, credit_loss: 6000, real_estate_taxes: 95000, insurance: 23500, repairs_maintenance: 48000, utilities: 16000, management_fee: 23800, general_admin: 10000, ti: 20000, lc: 11000}
+
+osar:
+  statement_date: 2026-11-15
+  period_start: 2025-10-01
+  period_end: 2026-09-30
+  occupancy_pct: 0.933
+  dscr_noi: 1.55
+  dscr_ncf: 1.48
+  normalized: {credit_loss: 9000, management_fee: 25000, ti: 20000, lc: 15000}
+
+appraisal:
+  appraiser: Sample Appraisal Co (fictitious)
+  effective_date: 2025-01-20
+  value_as_is: 8000000
+  cap_rate: 0.07
+  discount_rate: 0.085
+  exit_cap_rate: 0.075
+  noi: 560000
+  noi_basis: in_place
+  vacancy_pct: 0.07
+  occupancy: 0.933
+  market_rent:
+    - {unit_type: anchor, rent: 15.00, basis: psf_year}
+    - {unit_type: inline, rent: 27.00, basis: psf_year}

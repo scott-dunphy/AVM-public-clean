@@ -1,0 +1,197 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source). Every figure below
+# is checked against the source text by tests/parity/test_fixture_catalog.py.
+id: montague_2004
+name: Montague Business Center, 2730-60 Junction Avenue and 404-410 Plumeria Drive, San Jose CA (R&D, 145,951 SF)
+source_url: https://www.sec.gov/Archives/edgar/data/1031316/000117152004000315/montague.txt
+accession: 0001171520-04-000315
+source:
+  authority: SEC
+  file: sec_0001171520-04-000315_montague.txt
+  sha256: 19092d994f7678dd2895c40442aafdcf1696e9ff513d699583ab9540093c4bbf
+  locator: >-
+    Summary of Salient Facts; Income Capitalization Approach pp.52-60 (occupancy/lease structure,
+    market rent estimate, vacancy, Operating Expense Analysis, DCF modeling and leasing
+    assumptions, terminal cap and discount rate selection); ARGUS "SCHEDULE OF PROSPECTIVE CASH
+    FLOW ... Fiscal Year Beginning 7/1/2004" (Years 1-11); "RESALE - CAP RATE MATRIX ... Discounted
+    Annually (Endpoint on Cash Flow & Resale)"; Reconciliation p.63
+  form: S-4
+  exhibit: EX-99.3
+  appraiser: Cushman & Wakefield (Valuation Services, Advisory Group)
+  software: ARGUS Ver. 11.0.04
+property_type: industrial
+valuation_date: 2004-07-07
+analysis_start: 2004-07-01
+fiscal_year_end_month: 6
+tier: B
+nra_sf: 145951
+published:
+  value: 19363627
+  value_basis: P.V. of Property at 10.00% discount, 9.00% resale cap (unrounded ARGUS resale/cap-rate matrix cell)
+  concluded_value: 19400000
+  discount_rate: 0.10
+  discount_rate_decimals: 2
+  exit_cap: 0.09
+  exit_cap_decimals: 2
+  selling_cost: 0.02
+  hold_years: 10
+  timing: end
+  terminal_basis: forward
+  annual:
+    base_rent: [4077871, 4276364, 2549362, 1274738, 1312980, 1352369, 1392941, 1544057, 1908842, 1966107, 2025090]
+    recoveries: [436013, 448481, 315109, 405403, 415281, 425412, 435799, 367307, 466082, 477546, 459250]
+    potential_gross_revenue: [4513884, 4724845, 2864471, 1680141, 1728261, 1777781, 1828740, 1594017, 2374924, 2443653, 2484340]
+    credit_loss: [45139, 47248, 28645, 16801, 17283, 17778, 18287, 15940, 23749, 24437, 124217]
+    egi: [4468745, 4677597, 2835826, 1663340, 1710978, 1760003, 1810453, 1578077, 2351176, 2419216, 2360123]
+    noi: [4032732, 4229116, 2415683, 1257937, 1295696, 1334591, 1374653, 1137310, 1885091, 1941671, 1900873]
+    ti: [0, 0, 1548394, 0, 0, 0, 0, 1211634, 0, 0, 0]
+    lc: [0, 0, 774197, 0, 0, 0, 0, 605817, 0, 0, 0]
+    reserves: [29190, 30066, 30968, 31897, 32854, 33839, 34855, 35900, 36977, 38087, 39229]
+    capital: [29190, 30066, 2353559, 31897, 32854, 33839, 34855, 1853351, 36977, 38087, 39229]
+    cash_flow: [4003542, 4199050, 62124, 1226040, 1262842, 1300752, 1339798, -716041, 1848114, 1903584]
+  cross_check:
+    reversion_net_printed: 20698395     # "Net Proceeds From Sale" at 9.00%: Year 11 NOI / 9% less 2%
+    absorption_turnover_vacancy: [0, 0, 0, 0, 0, 0, 0, 317347, 0, 0, 0]   # deducted from Base Rental Revenue
+    scheduled_base_rent: [4077871, 4276364, 2549362, 1274738, 1312980, 1352369, 1392941, 1226710, 1908842, 1966107, 2025090]
+    total_operating_expenses_printed: [436013, 448481, 420143, 405403, 415282, 426412, 435800, 440767, 466084, 477545, 459250]   # Year 6 total misprinted, see errata
+    year11_cash_flow: 1861644
+    sales_comparison_value: 21200000
+    final_value: 20000000
+  value_matrix:
+    - {discount_rate: 0.09, exit_cap: 0.085, value: 21006225}
+    - {discount_rate: 0.095, exit_cap: 0.085, value: 20406630}
+    - {discount_rate: 0.10, exit_cap: 0.085, value: 19833047}
+    - {discount_rate: 0.105, exit_cap: 0.085, value: 19284159}
+    - {discount_rate: 0.11, exit_cap: 0.085, value: 18758722}
+    - {discount_rate: 0.09, exit_cap: 0.09, value: 20491918}
+    - {discount_rate: 0.095, exit_cap: 0.09, value: 19915330}
+    - {discount_rate: 0.10, exit_cap: 0.09, value: 19363627}
+    - {discount_rate: 0.105, exit_cap: 0.09, value: 18835553}
+    - {discount_rate: 0.11, exit_cap: 0.09, value: 18329918}
+    - {discount_rate: 0.09, exit_cap: 0.095, value: 20031748}
+    - {discount_rate: 0.095, exit_cap: 0.095, value: 19475746}
+    - {discount_rate: 0.10, exit_cap: 0.095, value: 18943621}
+    - {discount_rate: 0.105, exit_cap: 0.095, value: 18434169}
+    - {discount_rate: 0.11, exit_cap: 0.095, value: 17946252}
+rent_roll:
+  # One lease (Novellus Systems, triple-net) covering both buildings; split by building because the
+  # appraisal sets a market rent per building. Lease commenced 1989 (no day/month printed).
+  - suite_id: 2730-60 Junction Ave.
+    tenant_name: Novellus Systems
+    area_sf: 90467
+    rent_psf: 2.31
+    rent_basis: psf_month
+    lease_exp: 2006-12-31
+    unit_type: junction
+    market_rent: 0.65
+    recovery_type: net
+    renewal_prob: 0.0
+  - suite_id: 404-410 Plumeria Dr.
+    tenant_name: Novellus Systems
+    area_sf: 55484
+    rent_psf: 2.31
+    rent_basis: psf_month
+    lease_exp: 2006-12-31
+    unit_type: plumeria
+    market_rent: 0.75
+    recovery_type: net
+    renewal_prob: 0.0
+market:
+  junction:
+    market_rent: 0.65
+    rent_basis: psf_month
+    market_rent_growth: [0.0, 0.05, 0.10, 0.15, 0.10, 0.05, 0.03]
+    renewal_prob: 0.65
+    downtime_months: 6
+    term_years: 5
+    free_rent_new_months: 0
+    free_rent_renewal_months: 0
+    ti_new_psf: 10.00
+    ti_renewal_psf: 5.00
+    lc_new_psf: 5.00
+    lc_renewal_psf: 2.50
+    escalation_pct: 0.03
+    recovery_type: net
+    downtime_after_novellus_months: 3
+    notes: >-
+      2730-60 Junction Ave. (90,467 SF; 50% office, rest manufacturing/lab and some warehouse).
+      Market rent growth "0% yr. 1; 5% yr. 2, 10% yr. 3, 15% yr. 4; 10% in yr. 5, 5% yr. 6, 3%
+      thereafter" (last element repeats). Leasing commissions are printed in $/SF, not percent.
+      Downtime is 3 months after the Novellus expiry, 6 months between all other speculative leases.
+  plumeria:
+    market_rent: 0.75
+    rent_basis: psf_month
+    market_rent_growth: [0.0, 0.05, 0.10, 0.15, 0.10, 0.05, 0.03]
+    renewal_prob: 0.65
+    downtime_months: 6
+    term_years: 5
+    free_rent_new_months: 0
+    free_rent_renewal_months: 0
+    ti_new_psf: 10.00
+    ti_renewal_psf: 5.00
+    lc_new_psf: 5.00
+    lc_renewal_psf: 2.50
+    escalation_pct: 0.03
+    recovery_type: net
+    downtime_after_novellus_months: 3
+    notes: 404-410 Plumeria Dr. (55,484 SF; 100% office). Same terms as junction apart from market rent.
+opex_year1:
+  real_estate_taxes: 224138       # Real Estate Taxes 210,820 + Direct Assessments 13,318
+  repairs_maintenance: 50000
+  insurance: 72500
+  management_fee: 89375
+opex_year1_components:
+  real_estate_taxes: [210820, 13318]
+assumptions:
+  general_vacancy: 0.0
+  credit_loss: 0.01
+  credit_loss_year11: 0.05
+  mgmt_fee_pct_egi: 0.02
+  reserves_psf: 0.20
+  cpi_growth: 0.03
+  expense_growth: 0.03
+  tax_growth: 0.02
+  projection_years: 11
+  utilities: "not included (billed directly to tenants)"
+  capital_expenditure: "none beyond tenant improvements"
+evidence:
+  - {field: published.value, printed: "9.00% 20,698,395 20,491,918 19,915,330 19,363,627"}
+  - {field: published.discount_rate, printed: "Internal Rate of Return: 10.00%"}
+  - {field: published.exit_cap, printed: "Terminal Capitalization Rate: 9.00%"}
+  - {field: published.selling_cost, printed: "Reversionary Sales Cost: 2.00%"}
+  - {field: published.concluded_value, printed: "Indicated Value: $19,400,000"}
+  - {field: published.hold_years, printed: "Holding Period: 10 Years"}
+  - {field: published.timing, printed: "Discounted Annually (Endpoint on Cash Flow & Resale)"}
+  - {field: published.terminal_basis, printed: "The rate is applied to the net operating income following year 10"}
+  - {field: published.cross_check.reversion_net_printed, printed: "9.00% 20,698,395"}
+  - {field: published.cross_check.final_value, printed: "$20,000,000"}
+  - {field: valuation_date, printed: "Date of Value: July 7, 2004"}
+  - {field: analysis_start, printed: "Start Date: 7/1/2004"}
+  - {field: nra_sf, printed: "Net Rentable Area: 145,951 square feet"}
+  - {field: "rent_roll[0].area_sf", printed: "2730-60 Junction Ave. contains 90,467 sf and 404-410 Plumeria Dr. contains 55,484 sf"}
+  - {field: "rent_roll[0].rent_psf", printed: "The coupon rental at the date of value was $2.31 per square foot per month."}
+  - {field: "rent_roll[0].lease_exp", printed: "expires on December 31, 2006"}
+  - {field: rent_roll, printed: "Novellus will not renew its lease following termination in December 2006.", note: "basis for renewal_prob 0 on both rent-roll rows"}
+  - {field: market.junction.market_rent, printed: "Market Rent Per Square Foot/Mo. $0.65 $0.75"}
+  - {field: market.junction.renewal_prob, printed: "Renewal Probability 65.00% 65.00%"}
+  - {field: market.junction.downtime_months, printed: "Downtime Between All Other Speculative Leases 6 6"}
+  - {field: market.junction.downtime_after_novellus_months, printed: "Downtime Following Novellus Lease Expiration 3 3"}
+  - {field: market.junction.ti_new_psf, printed: "New Leases $10.00 $10.00"}
+  - {field: market.junction.ti_renewal_psf, printed: "Renewals $5.00 $5.00"}
+  - {field: market.junction.lc_new_psf, printed: "$5.00 per square foot for new leases and $2.50 per square foot for renewals."}
+  - {field: market.junction.market_rent_growth, printed: "0% yr. 1; 5% yr. 2, 10% yr. 3, 15% yr. 4; 10% in yr. 5, 5% yr. 6, 3% thereafter"}
+  - {field: assumptions.credit_loss, printed: "Collection Loss: 1.00%"}
+  - {field: assumptions.reserves_psf, printed: "RESERVES FOR REPLACEMENT (PSF) $0.20"}
+  - {field: assumptions, printed: "We have utilized a management fee of 2.0 percent of effective gross income", note: "assumptions.mgmt_fee_pct_egi = 0.02 (printed as words, not %)"}
+  - {field: assumptions.tax_growth, printed: "Real Estate Taxes: 2.00%"}
+errata:
+  - "ARGUS cash flow Year 6 prints TOTAL OPERATING EXPENSES 426,412, but its lines (232,762 + 15,439 + 84,047 + 57,964 + 35,200) and EGI - NOI (1,760,003 - 1,334,591) both give 425,412. annual.opex is therefore omitted; the printed totals are kept under cross_check."
+  - "Year 5 Expense Reimbursement Revenue prints 415,281 against total expenses of 415,282, and Year 7 435,799 against 435,800 (ARGUS rounding)."
+  - "DCF conclusion paragraph prints the value as \"$19,400 000\" (missing comma)."
+  - "Rent comparables text calls the larger building \"2370-60 Junction Avenue\" in one place and the salient facts say \"2370 Junction Avenue\"; elsewhere it is 2730-60."
+notes:
+  - "Novellus lease steps: $2.31/SF/month at the date of value, $2.42 from May 1, 2005, $2.55 from May 1, 2006; expires December 31, 2006. Not a single % escalation, so escalation_pct is left blank on the rent roll. Year 1 base rent 4,077,871 = 145,951 x (10 x 2.31 + 2 x 2.42)."
+  - "renewal_prob 0 on the rent roll records the printed statement that Novellus will not renew (the property is vacant and marketed for sublease); market renewal probability 65% applies to later leases."
+  - "Resale = Year 11 NOI 1,900,873 / 9.00% less 2% = 20,698,395, matching the printed Net Proceeds From Sale; fixture uses forward NOI + exit cap + selling cost. Year 11 collection loss is raised to 5% so the reversion reflects 95% occupancy."
+  - "Real Estate Taxes in year 11 drop to 229,520 (reassessment in the ARGUS model; not explained in the text)."
+  - "ARGUS property type prints \"Office/Industrial\"; the report describes a one-story R&D facility in an industrial zone, so property_type is industrial."
+  - "Leasing commissions are $/SF (lc_new_psf / lc_renewal_psf extra keys), not a percent of rent."

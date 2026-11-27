@@ -1,0 +1,110 @@
+# Sample truth spec: office, base-year recoveries.  FAKE data only.
+spec_version: 1
+name: office_a
+loan_id: TK-OFF-A
+
+property:
+  property_name: Sample Office A
+  property_type: office
+  address: 100 Sample Street
+  city: Sampleton
+  state: ZZ
+  zip: "99901"
+  cbsa_code: "99901"
+  nra_sf: 52000
+  quality_score: 3
+  year_built: 1999
+  fiscal_year_end_month: 12
+  recovery_structure: base_year
+
+analysis:
+  as_of: 2026-09-30
+  as_of_label: 2026Q3
+
+loan:
+  servicer: testkit_servicer
+  current_balance: 8200000
+  maturity_date: 2034-09-15
+  origination_date: 2024-09-15
+  loan_amount: 8450000
+
+rent_roll:
+  - {suite_id: S100, tenant_name: Test Tenant 001, area_sf: 6000, rent_psf: 31.00, rent_basis: psf_year, lease_start: 2021-01-01, lease_exp: 2030-12-31, recovery_type: base_year, unit_type: office}
+  - {suite_id: S110, tenant_name: Test Tenant 001, area_sf: 2500, rent_psf: 30.50, rent_basis: psf_year, lease_start: 2022-03-01, lease_exp: 2030-12-31, recovery_type: base_year, unit_type: office}
+  - {suite_id: S200, tenant_name: Test Tenant 002, area_sf: 5500, rent_psf: 29.00, rent_basis: psf_year, lease_start: 2022-04-01, lease_exp: 2029-03-31, recovery_type: base_year, unit_type: office}
+  - {suite_id: S210, tenant_name: Test Tenant 003, area_sf: 3000, rent_psf: 32.00, rent_basis: psf_year, lease_start: 2023-01-01, lease_exp: 2028-06-30, recovery_type: base_year, unit_type: office}
+  - {suite_id: S300, tenant_name: Test Tenant 004, area_sf: 4500, rent_psf: 28.50, rent_basis: psf_year, lease_start: 2020-07-01, lease_exp: 2027-06-30, recovery_type: base_year, unit_type: office}
+  - {suite_id: S310, tenant_name: Test Tenant 005, area_sf: 2000, rent_psf: 33.00, rent_basis: psf_year, lease_start: 2024-02-01, lease_exp: 2031-01-31, recovery_type: base_year, unit_type: office}
+  - {suite_id: S400, tenant_name: Test Tenant 006, area_sf: 7000, rent_psf: 30.00, rent_basis: psf_year, lease_start: 2019-10-01, lease_exp: 2029-09-30, recovery_type: base_year, unit_type: office}
+  - {suite_id: S410, tenant_name: VACANT, area_sf: 3500, rent_basis: psf_year, unit_type: office, market_rent: 32.00}
+  - {suite_id: S500, tenant_name: Test Tenant 007, area_sf: 4000, rent_psf: 31.50, rent_basis: psf_year, lease_start: 2025-01-01, lease_exp: 2032-12-31, recovery_type: base_year, unit_type: office}
+  - {suite_id: S510, tenant_name: Test Tenant 008, area_sf: 2500, rent_psf: 85000, rent_basis: total_year, lease_start: 2023-07-01, lease_exp: 2028-12-31, recovery_type: base_year, unit_type: office}
+  - {suite_id: S600, tenant_name: Test Tenant 009, area_sf: 6000, rent_psf: 29.50, rent_basis: psf_year, lease_start: 2021-06-01, lease_exp: 2031-05-31, recovery_type: base_year, unit_type: office}
+  - {suite_id: S610, tenant_name: VACANT, area_sf: 2500, rent_basis: psf_year, unit_type: office, market_rent: 32.00}
+  - {suite_id: S700, tenant_name: Test Tenant 010, area_sf: 3000, rent_psf: 32.50, rent_basis: psf_year, lease_start: 2024-09-01, lease_exp: 2029-08-31, recovery_type: base_year, unit_type: office}
+
+operations:
+  lines:
+    - {code: base_rent, label: Base Rental Revenue, section: revenue}
+    - {code: expense_reimbursement, label: Operating Expense Recoveries, section: revenue}
+    - {code: parking, label: Parking Income, section: revenue}
+    - {code: concessions, label: Free Rent, section: revenue}
+    - {code: real_estate_taxes, label: Real Estate Taxes, section: opex, recoverable: true}
+    - {code: insurance, label: Insurance, section: opex, recoverable: true}
+    - {code: utilities, label: Utilities, section: opex, recoverable: true}
+    - {code: repairs_maintenance, label: Repairs and Maintenance, section: opex, recoverable: true}
+    - {code: janitorial, label: Janitorial, section: opex, recoverable: true}
+    - {code: management_fee, label: Management Fee, section: opex, recoverable: false}
+    - {code: general_admin, label: General and Administrative, section: opex, recoverable: false}
+    - {code: capex, label: Capital Expenditures, section: capital}
+    - {code: ti, label: Tenant Improvements, section: capital}
+  quarters:
+    - period_end: 2025-03-31
+      occupancy_pct: 0.87
+      amounts: {base_rent: 350000, expense_reimbursement: 52000, parking: 15000, concessions: 6000, real_estate_taxes: 75000, insurance: 12500, utilities: 38000, repairs_maintenance: 25000, janitorial: 18000, management_fee: 12000, general_admin: 10000, capex: 20000, ti: 0}
+    - period_end: 2025-06-30
+      occupancy_pct: 0.87
+      amounts: {base_rent: 352000, expense_reimbursement: 52500, parking: 15000, concessions: 5000, real_estate_taxes: 75000, insurance: 12500, utilities: 35000, repairs_maintenance: 24000, janitorial: 18000, management_fee: 12000, general_admin: 10000, capex: 0, ti: 40000}
+    - period_end: 2025-09-30
+      occupancy_pct: 0.88
+      amounts: {base_rent: 354000, expense_reimbursement: 53000, parking: 15000, concessions: 4000, real_estate_taxes: 75000, insurance: 12500, utilities: 40000, repairs_maintenance: 26000, janitorial: 18000, management_fee: 12000, general_admin: 10000, capex: 15000, ti: 0}
+    - period_end: 2025-12-31
+      occupancy_pct: 0.88
+      amounts: {base_rent: 355000, expense_reimbursement: 53500, parking: 15000, concessions: 4000, real_estate_taxes: 75000, insurance: 12500, utilities: 37000, repairs_maintenance: 25000, janitorial: 18000, management_fee: 12000, general_admin: 10000, capex: 0, ti: 0}
+    - period_end: 2026-03-31
+      occupancy_pct: 0.885
+      amounts: {base_rent: 357000, expense_reimbursement: 54000, parking: 15000, concessions: 3000, real_estate_taxes: 75000, insurance: 12500, utilities: 39000, repairs_maintenance: 27000, janitorial: 18000, management_fee: 12000, general_admin: 10000, capex: 25000, ti: 30000}
+    - period_end: 2026-06-30
+      occupancy_pct: 0.885
+      amounts: {base_rent: 358000, expense_reimbursement: 54500, parking: 15000, concessions: 3000, real_estate_taxes: 75000, insurance: 12500, utilities: 36000, repairs_maintenance: 26000, janitorial: 18000, management_fee: 12000, general_admin: 10000, capex: 0, ti: 0}
+    - period_end: 2026-09-30
+      occupancy_pct: 0.885
+      amounts: {base_rent: 360000, expense_reimbursement: 55000, parking: 15000, concessions: 2000, real_estate_taxes: 75000, insurance: 12500, utilities: 41000, repairs_maintenance: 28000, janitorial: 18000, management_fee: 12000, general_admin: 10000, capex: 10000, ti: 0}
+  annual:
+    - period_start: 2025-01-01
+      period_end: 2025-12-31
+      occupancy_pct: 0.88
+      amounts: {base_rent: 1411000, expense_reimbursement: 211000, parking: 60000, concessions: 19000, real_estate_taxes: 300000, insurance: 50000, utilities: 150000, repairs_maintenance: 100000, janitorial: 72000, management_fee: 48000, general_admin: 40000, capex: 35000, ti: 40000}
+
+osar:
+  statement_date: 2026-10-31
+  period_start: 2025-10-01
+  period_end: 2026-09-30
+  occupancy_pct: 0.885
+  dscr_noi: 1.45
+  dscr_ncf: 1.30
+  normalized: {base_rent: 1420000, concessions: 0, management_fee: 50000, capex: 60000}
+
+appraisal:
+  appraiser: Sample Appraisal Co (fictitious)
+  effective_date: 2024-08-15
+  value_as_is: 13000000
+  cap_rate: 0.0675
+  discount_rate: 0.0825
+  exit_cap_rate: 0.0725
+  noi: 880000
+  noi_basis: in_place
+  vacancy_pct: 0.10
+  occupancy: 0.87
+  market_rent:
+    - {unit_type: office, rent: 32.00, basis: psf_year}

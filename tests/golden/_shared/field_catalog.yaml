@@ -1,0 +1,50 @@
+# Mini field catalog for the golden library (C.8a). Synthetic; WP4 owns the real one.
+discount_rate: {unit: rate, direction: lower_better, applies_to: [all], per_unit_type: false, schedule: false, required: true, bounds: [0.03, 0.20]}
+going_in_cap_rate: {unit: rate, direction: lower_better, applies_to: [all], per_unit_type: false, schedule: false, required: true, bounds: [0.02, 0.20]}
+exit_cap_rate: {unit: rate, direction: lower_better, applies_to: [all], per_unit_type: false, schedule: false, required: true, bounds: [0.02, 0.20]}
+selling_cost_pct: {unit: rate, direction: lower_better, applies_to: [all], required: true, bounds: [0.0, 0.10]}
+general_vacancy_pct: {unit: rate, direction: lower_better, applies_to: [all], required: true, bounds: [0.0, 0.50]}
+credit_loss_pct: {unit: rate, direction: lower_better, applies_to: [all], required: true, bounds: [0.0, 0.20]}
+stabilized_occupancy: {unit: share, direction: higher_better, applies_to: [all], required: true, bounds: [0.5, 1.0]}
+opex_growth: {unit: rate, direction: lower_better, applies_to: [all], schedule: true, required: true, bounds: [-0.05, 0.15]}
+tax_growth: {unit: rate, direction: lower_better, applies_to: [all], schedule: true, required: true, bounds: [-0.05, 0.15]}
+rate_growth: {unit: rate, direction: higher_better, applies_to: [seniors], schedule: true, required: false, bounds: [-0.05, 0.15]}
+mgmt_fee_pct: {unit: rate, direction: lower_better, applies_to: [all], required: true, bounds: [0.0, 0.10]}
+reserve_rate: {unit: usd_psf, direction: lower_better, applies_to: [all], required: true, bounds: [0.0, 1000.0]}
+market_rent_growth: {unit: rate, direction: higher_better, applies_to: [all], schedule: true, required: true, bounds: [-0.10, 0.15]}
+market_rent: {unit: usd_psf_year, direction: higher_better, applies_to: [all], per_unit_type: true, required: true, bounds: [0.0, 100000.0]}
+renewal_probability: {unit: share, direction: higher_better, applies_to: [office, industrial, retail, mall, data_center, other], per_unit_type: true, required: true, bounds: [0.0, 1.0]}
+downtime_months: {unit: months, direction: lower_better, applies_to: [office, industrial, retail, mall, data_center, other], per_unit_type: true, required: true, bounds: [0, 36]}
+term_new_months: {unit: months, direction: higher_better, applies_to: [office, industrial, retail, mall, data_center, other], per_unit_type: true, required: true, bounds: [6, 240]}
+term_renewal_months: {unit: months, direction: higher_better, applies_to: [office, industrial, retail, mall, data_center, other], per_unit_type: true, required: true, bounds: [6, 240]}
+ti_new: {unit: usd_psf, direction: lower_better, applies_to: [office, industrial, retail, mall, data_center, other], per_unit_type: true, required: true, bounds: [0, 500]}
+ti_renewal: {unit: usd_psf, direction: lower_better, applies_to: [office, industrial, retail, mall, data_center, other], per_unit_type: true, required: true, bounds: [0, 500]}
+lc_new: {unit: share, direction: lower_better, applies_to: [office, industrial, retail, mall, data_center, other], per_unit_type: true, required: true, bounds: [0, 0.2]}
+lc_renewal: {unit: share, direction: lower_better, applies_to: [office, industrial, retail, mall, data_center, other], per_unit_type: true, required: true, bounds: [0, 0.2]}
+free_rent_new_months: {unit: months, direction: lower_better, applies_to: [office, industrial, retail, mall, data_center, other], per_unit_type: true, required: true, bounds: [0, 24]}
+free_rent_renewal_months: {unit: months, direction: lower_better, applies_to: [office, industrial, retail, mall, data_center, other], per_unit_type: true, required: true, bounds: [0, 24]}
+renewal_rent_adjustment: {unit: rate, direction: higher_better, applies_to: [office, industrial, retail, mall, data_center, other], per_unit_type: true, required: false, bounds: [-0.5, 0.5]}
+in_place_escalation_pct: {unit: rate, direction: higher_better, applies_to: [office, industrial, retail, mall, data_center, other], per_unit_type: true, required: true, bounds: [0, 0.10]}
+lease_escalation_pct: {unit: rate, direction: higher_better, applies_to: [office, industrial, retail, mall, data_center, other], per_unit_type: true, required: true, bounds: [0, 0.10]}
+vacant_lease_up_months: {unit: months, direction: lower_better, applies_to: [office, industrial, retail, mall, data_center, other], per_unit_type: true, required: true, bounds: [0, 60]}
+mtm_term_months: {unit: months, direction: none, applies_to: [office, industrial, retail, mall, data_center, other], per_unit_type: true, required: true, bounds: [1, 24]}
+ltl_burnoff_months: {unit: months, direction: none, applies_to: [multifamily], required: true, bounds: [1, 60]}
+stab_months: {unit: months, direction: lower_better, applies_to: [multifamily, self_storage, seniors], required: true, bounds: [1, 60]}
+concession_pct: {unit: rate, direction: lower_better, applies_to: [multifamily], required: true, bounds: [0, 0.2]}
+turnover_rate: {unit: rate, direction: lower_better, applies_to: [multifamily, seniors], required: true, bounds: [0, 1.5]}
+turn_cost_per_unit: {unit: usd_unit, direction: lower_better, applies_to: [multifamily], required: true, bounds: [0, 20000]}
+moveout_monthly: {unit: rate, direction: lower_better, applies_to: [self_storage], required: true, bounds: [0, 0.3]}
+ecri_annual: {unit: rate, direction: higher_better, applies_to: [self_storage], required: true, bounds: [0, 0.3]}
+move_in_discount: {unit: rate, direction: lower_better, applies_to: [self_storage], required: true, bounds: [0, 0.5]}
+anc_pct: {unit: rate, direction: higher_better, applies_to: [self_storage], required: true, bounds: [0, 0.3]}
+care_pct: {unit: rate, direction: higher_better, applies_to: [seniors], required: true, bounds: [0, 0.5]}
+fee_per_move_in: {unit: usd_unit, direction: higher_better, applies_to: [seniors], required: true, bounds: [0, 20000]}
+variable_share_default: {unit: share, direction: none, applies_to: [seniors], required: false, bounds: [0, 1]}
+occupancy_cost_ceiling: {unit: share, direction: none, applies_to: [mall], required: false, bounds: [0, 0.5]}
+sales_psf: {unit: usd_psf_year, direction: higher_better, applies_to: [mall], required: false, bounds: [0, 5000]}
+opex_recoverable_defaults:
+  real_estate_taxes: {office: true, industrial: true, retail: true, mall: true, data_center: true, multifamily: false, self_storage: false, seniors: false}
+  insurance: {office: true, industrial: true, retail: true, mall: true, data_center: true, multifamily: false, self_storage: false, seniors: false}
+  utilities: {office: true, industrial: true, retail: true, mall: false, data_center: false, multifamily: false, self_storage: false, seniors: false}
+  repairs_maintenance: {office: true, industrial: true, retail: true, mall: true, data_center: true, multifamily: false, self_storage: false, seniors: false}
+  power: {data_center: false}

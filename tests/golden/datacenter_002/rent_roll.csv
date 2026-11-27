@@ -1,0 +1,4 @@
+suite_id,tenant_name,area_sf,rent_psf,rent_basis,lease_start,lease_exp,unit_type,unit_count,occupied_units,market_rent,capacity_kw,recovery_type,escalation_pct,free_rent_months,renewal_prob
+D100,Delta Cloud Inc,45000,60,psf_year,2023-01-01,2030-12-31,wholesale,,,,,net,,,
+D200,Epsilon Colo LLC,30000,80,psf_year,2023-07-01,2028-06-30,colo,,,,,net,,,
+D300,VACANT,45000,,psf_year,,,wholesale,,,60,,,,,

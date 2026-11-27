@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batches</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="brand">MetLife Investment Management<small>Collateral valuation</small></span>
+  <nav>
+    <a href="/valuate">Value a loan</a>
+    <a href="/valuations">Valuations</a>
+    <a href="/batches" aria-current="page">Batches</a>
+    <a href="/rent-index">Rent growth</a>
+    <a href="/flags">Flags</a>
+    <a href="/monitor">Loan monitor</a>
+    <a href="/assumptions">Assumption library</a>
+  </nav>
+</div></header>
+<main><div class="wrap">
+  <h1>Batches</h1>
+  <p class="lead">Run a batch at an as-of date, then open its valuations and checks.</p>
+  <section class="panel" aria-labelledby="fb-h">
+    <h2 id="fb-h">Batch from a folder</h2>
+    <p class="muted">Point at a folder on this computer with one subfolder per property (appraisal, rent rolls,
+      operating statements inside). The settings are kept here; no manifest or loans file. Collateral only: no loan terms.</p>
+    <form id="fb-form" class="controls">
+      <label>Batch <select id="fb-pick"></select></label>
+      <label>Name <input id="fb-label" required maxlength="64" placeholder="e.g. Portfolio-Q4" autocomplete="off"></label>
+      <label class="wide">Folder (full path) <input id="fb-folder" required placeholder="/Users/you/Portfolio Q4" autocomplete="off"></label>
+      <label>As-of date <input id="fb-asof" type="date" required></label>
+      <label>Hold (years) <input id="fb-hold" type="number" min="1" max="30" required></label>
+      <label>Periods <select id="fb-freq"></select></label>
+      <label>Discounting <select id="fb-timing"></select></label>
+      <label>NCREIF vintage <input id="fb-vintage" required maxlength="6" placeholder="2026Q3"></label>
+      <label title="Modeled: recovery structure from the documents (rent roll terms, stops, tenant by tenant). Trailing-12 ratio: recoveries / operating expenses (excluding the management fee) of the trailing 12 months, applied to every expense line and moving with occupancy.">Recoveries <select id="fb-recovery"></select></label>
+      <label class="wide" title="Market rent: a matched profile's rent grows by the rent index (type x CBSA) when one is on file, else by library market rent growth. A space-type average always grows by library growth. Leasing terms: each suite takes its matched profile's renewal probability, downtime, term, TI, LC and free rent; a suite with no profile takes the space-type average. Saved setting (or Config default): the batch's saved setting, or the Config settings mla.market_rent_from_appraisal and mla.leasing_terms_from_appraisal for a new batch.">Use the appraisal for
+        <select id="fb-use" name="fb-use">
+          <option value="default">Saved setting (or Config default)</option>
+          <option value="none">Nothing (library)</option>
+          <option value="mr">Market rent only</option>
+          <option value="lt">Leasing terms only</option>
+          <option value="both">Market rent and leasing terms</option>
+        </select>
+      </label>
+      <span class="muted wide">Market rent: a matched profile's rent grows by the rent index when one is on file, else by library market rent growth; a space-type average always grows by library growth.</span>
+      <fieldset class="radio-group" id="fb-mm-box" title="By suite: each suite uses its own matched appraisal profile. Average: one appraisal average per space type. The other mode is always valued as a cross-check (V-IN-58 when the values differ by more than 5%). Config setting mla.mla_mode. Hidden when nothing from the appraisal is used.">
+        <legend>MLA mode</legend>
+        <label><input type="radio" name="fb-mm" value="by_suite"> By suite</label>
+        <label><input type="radio" name="fb-mm" value="average"> Average</label>
+        <label><input type="radio" name="fb-mm" value="default"> Config default</label>
+      </fieldset>
+      <button class="primary" type="submit">Save and scan</button>
+      <button id="fb-pkg" type="button" title="Use the JSON files made with the Claude skill in each subfolder; MetIQ stays off">Save and find JSON files</button>
+    </form>
+    <p class="muted">Save and scan reads the documents with MetIQ (you approve paid reads). Save and find JSON files
+      uses the JSON files made with the Claude skill avm-loan-package in each subfolder instead, and MetIQ is not used:
+      a document JSON beside each document (appraisal, rent roll, operating statement), or one loan package.</p>
+    <div id="fb-scan"></div>
+    <div id="fb-job" role="status" aria-live="polite"></div>
+  </section>
+  <section class="panel" aria-labelledby="run-h">
+    <h2 id="run-h" class="sr-only">Run a batch</h2>
+    <div class="controls">
+      <label>Batch <select id="b-batch"></select></label>
+      <label>As-of date <input id="asof" type="date" required></label>
+      <button id="b-run" class="primary" type="button" disabled>Run batch</button>
+    </div>
+    <p class="muted">Values every included loan and replaces that batch's output.</p>
+    <div id="b-status" role="status" aria-live="polite"></div>
+  </section>
+  <div id="b-result"></div>
+  <h2>All batches</h2>
+  <div id="status"></div>
+  <div id="list"></div>
+</div></main>
+<footer><div class="wrap">{{FOOTER}}</div></footer>
+<script src="/static/app.js"></script>
+<script src="/static/batches.js"></script>
+<script src="/static/run_batch.js"></script>
+<script src="/static/folder_batch.js"></script>
+</body>
+</html>

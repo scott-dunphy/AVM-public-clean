@@ -1,0 +1,239 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source). Every figure below
+# is checked against the cited PDF pages by tests/parity/test_fixture_catalog.py.
+# Tier B: as-is DCF (10.00%, 10-year hold, resale on Year 11 NOI at 7.50% less 1.5%).
+id: epic_office_2026
+name: The Epic, 2550 Pacific Avenue, Dallas TX, leased fee, 282,873 SF
+source_url: https://mayafiles.tase.co.il/rpdf/1745001-1746000/P1745280-00.pdf
+accession: null
+source:
+  authority: TASE
+  file: tase_P1745280-00.pdf
+  sha256: a15f82e15a49705789748cce77041b79beb6e8d2ddcac47789b80fc0d448b407
+  pages: [135, 151, 154, 155, 157, 158, 159, 183, 184, 185, 186, 187, 191, 193, 194, 195, 198, 200, 203, 204, 210, 211, 214, 215]
+  locator: >-
+    PDF p.135 (report p.64) reconstructed Rent Roll - As Is; p.151 (report p.80) DCF assumption
+    conclusions; p.154 (report p.83) Discounted Cash Flow - As Is, Years 1-11 ending
+    Mar-2027..Mar-2037; p.155 (report p.84) present value table (10.00% column); p.158-159
+    reconciliation; Addendum C ARGUS Lease Summary Report p.183-187 and Input Assumptions Report
+    p.188-215
+  form: TASE Maya filing P1745280
+  exhibit: attachment -00
+  appraiser: BBG, Inc.
+  software: ARGUS Enterprise
+property_type: office
+valuation_date: 2026-03-31
+analysis_start: 2026-04-01
+fiscal_year_end_month: 3
+tier: B
+nra_sf: 282873
+published:
+  value: 106593160
+  value_basis: Total Unleveraged Present Value at 10.00% ("DCF Value" in the ARGUS Valuation - Assumptions report)
+  concluded_value: 106590000
+  discount_rate: 0.10
+  discount_rate_decimals: 2
+  exit_cap: 0.075
+  exit_cap_decimals: 2
+  selling_cost: 0.015
+  hold_years: 10
+  timing: end
+  terminal_basis: forward
+  annual:
+    potential_gross_revenue: [7532686, 10279005, 15169214, 16169401, 18866000, 18655180, 20095718, 20466987, 21245145, 21882499, 21471086]
+    base_rent: [4694603, 6431642, 9768287, 10508497, 12449607, 12243533, 13286145, 13500501, 14023099, 14443792, 14050900]   # Scheduled Base Rent (after absorption/turnover vacancy and free rent)
+    recoveries: [2088083, 3047363, 4499676, 4732616, 5460257, 5426827, 5795208, 5921690, 6145906, 6330283, 6278510]
+    other_income: [750000, 800000, 901250, 928288, 956136, 984820, 1014365, 1044796, 1076140, 1108424, 1141677]           # Total Other Revenue (Other Income + Parking Income)
+    vacancy: [0, 0, 199873, 669159, 1886600, 1566960, 2009572, 1964474, 2124514, 2188250, 1738491]                       # Vacancy Allowance (general vacancy)
+    egi: [7532686, 10279005, 14969341, 15500241, 16979400, 17088220, 18086146, 18502513, 19120630, 19694249, 19732595]
+    opex: [4670486, 4894553, 5187353, 5345699, 5539851, 5692704, 5879649, 6051835, 6235490, 6422554, 6596828]
+    noi: [2862200, 5384452, 9781988, 10154543, 11439549, 11395516, 12206497, 12450678, 12885141, 13271695, 13135767]
+    ti: [76290, 6472849, 4552300, 3349636, 0, 725491, 0, 261857, 0, 0, 823112]
+    lc: [278792, 2234129, 1834208, 2104696, 0, 688866, 0, 199787, 0, 0, 762861]
+    reserves: [56575, 58272, 60020, 61821, 63675, 65585, 67553, 69580, 71667, 73817, 76032]
+    capital: [411657, 8765250, 6446528, 5516153, 63675, 1479943, 67553, 531224, 71667, 73817, 1662004]                   # Total Leasing & Capital Costs
+    cash_flow: [2450544, -3380798, 3335460, 4638390, 11375874, 9915573, 12138944, 11919454, 12813474, 13197878]
+  cross_check:
+    reversion_net_printed: 172516411     # "Property Resale @ 7.50% Cap Rate"; Year 11 NOI / 7.50% x (1 - 1.5%) = 172,516,407
+    pv_reversion_at_10_00: 66512544
+    pv_cash_flows_at_10_00: 40080615
+    total_cash_flow: 78404792
+    as_stabilized_value_jan_2030: 156945107   # secondary valuation at 8.25%, Jan-2030 (p.157); not this fixture's value
+  value_matrix:
+    - {discount_rate: 0.095, exit_cap: 0.075, value: 110961510}
+    - {discount_rate: 0.0975, exit_cap: 0.075, value: 108751770}
+    - {discount_rate: 0.10, exit_cap: 0.075, value: 106593160}
+    - {discount_rate: 0.1025, exit_cap: 0.075, value: 104484359}
+    - {discount_rate: 0.105, exit_cap: 0.075, value: 102424084}
+rent_roll:
+  # Rows follow the ARGUS Lease Summary Report (p.183-187), which is the model behind the DCF.
+  # Occupied rows: current contract rent as of Apr-2026 from the Rent Roll - As Is (p.135).
+  - {suite_id: "700, 800", tenant_name: "RGN-Dallas XXI, LLC", area_sf: 47999, rent_psf: 39.03, rent_basis: psf_year, lease_start: 2019-09-01, lease_exp: 2031-05-31, unit_type: regus_renewal, market_rent: 37.00, recovery_type: net, renewal_prob: 0.75}
+  - {suite_id: "1500, 1600", tenant_name: "Westdale Asset Management, Ltd", area_sf: 40162, rent_psf: 39.41, rent_basis: psf_year, lease_start: 2019-05-01, lease_exp: 2029-11-01, unit_type: office, market_rent: 37.00, recovery_type: net, renewal_prob: 0.70}
+  - {suite_id: "1505", tenant_name: "Arm Candy", area_sf: 8189, rent_psf: 43.61, rent_basis: psf_year, lease_start: 2023-01-01, lease_exp: 2033-07-31, unit_type: office, market_rent: 37.00, recovery_type: net, renewal_prob: 0.70}
+  - {suite_id: "930", tenant_name: "Deep Ellum Live", area_sf: 5839, rent_psf: 40.00, rent_basis: psf_year, lease_start: 2025-09-01, lease_exp: 2027-12-31, unit_type: spec_office, market_rent: 43.00, recovery_type: net, renewal_prob: 0.75}
+  - {suite_id: "900", tenant_name: "Soterix", area_sf: 7629, rent_psf: 43.00, rent_basis: psf_year, lease_start: 2026-04-01, lease_exp: 2031-06-30, unit_type: spec_office, market_rent: 43.00, recovery_type: net, escalation_pct: 0.03, free_rent_months: 3, renewal_prob: 0.75}
+  - {suite_id: "920", tenant_name: "4Minds AI", area_sf: 5995, rent_psf: 43.00, rent_basis: psf_year, lease_start: 2026-02-01, lease_exp: 2029-04-30, unit_type: spec_office, market_rent: 43.00, recovery_type: net, escalation_pct: 0.03, free_rent_months: 1, renewal_prob: 0.75}
+  - {suite_id: "Retail (Eastwind)", tenant_name: "Eastwind", area_sf: 2562, rent_psf: 40.00, rent_basis: psf_year, lease_start: 2026-10-01, lease_exp: 2036-12-31, unit_type: retail, market_rent: 48.00, recovery_type: net, escalation_pct: 0.03, free_rent_months: 3, renewal_prob: 0.70}
+  - {suite_id: "Retail (7)", tenant_name: VACANT, area_sf: 6664, rent_basis: psf_year, unit_type: retail, market_rent: 48.00, recovery_type: net}
+  - {suite_id: "Retail (8)", tenant_name: VACANT, area_sf: 6664, rent_basis: psf_year, unit_type: retail, market_rent: 48.00, recovery_type: net}
+  - {suite_id: "Retail (9)", tenant_name: VACANT, area_sf: 6664, rent_basis: psf_year, unit_type: retail, market_rent: 48.00, recovery_type: net}
+  - {suite_id: "Retail (10, shell)", tenant_name: VACANT, area_sf: 5069, rent_basis: psf_year, unit_type: retail, market_rent: 48.00, recovery_type: net}
+  - {suite_id: "940/950", tenant_name: VACANT, area_sf: 6443, rent_basis: psf_year, unit_type: spec_office, market_rent: 43.00, recovery_type: net}
+  - {suite_id: "1050", tenant_name: VACANT, area_sf: 15906, rent_basis: psf_year, unit_type: spec_office, market_rent: 43.00, recovery_type: net}
+  - {suite_id: "1000", tenant_name: VACANT, area_sf: 10000, rent_basis: psf_year, unit_type: spec_office, market_rent: 43.00, recovery_type: net}
+  - {suite_id: "1100", tenant_name: VACANT, area_sf: 25906, rent_basis: psf_year, unit_type: spec_office, market_rent: 43.00, recovery_type: net}
+  - {suite_id: "1200", tenant_name: VACANT, area_sf: 25906, rent_basis: psf_year, unit_type: spec_office, market_rent: 43.00, recovery_type: net}
+  - {suite_id: "1300", tenant_name: VACANT, area_sf: 25906, rent_basis: psf_year, unit_type: office, market_rent: 37.00, recovery_type: net}
+  - {suite_id: "1400", tenant_name: VACANT, area_sf: 25906, rent_basis: psf_year, unit_type: office, market_rent: 37.00, recovery_type: net}
+  - {suite_id: "1505 (Second Gen)", tenant_name: VACANT, area_sf: 3464, rent_basis: psf_year, unit_type: office, market_rent: 37.00, recovery_type: net}
+market:
+  office:
+    market_rent: 37.00
+    rent_basis: psf_year
+    market_rent_growth: [0.0, 0.02, 0.02, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03]
+    renewal_prob: 0.70
+    downtime_months: 9
+    term_years: 10
+    free_rent_new_months: 3
+    free_rent_renewal_months: 1
+    ti_new_psf: 40.00
+    ti_renewal_psf: 20.00
+    lc_new_pct: 0.0675
+    lc_renewal_pct: 0.04
+    escalation_pct: 0.03
+    recovery_type: net
+    ti_lease_up_psf: 50.00
+    free_rent_lease_up_months: 6
+    notes: "ARGUS profile 'Office (1)'; NNN 95% gross-up; TI and LC paid 100% at lease start; TI inflated at expense inflation."
+  spec_office:
+    market_rent: 43.00
+    rent_basis: psf_year
+    market_rent_growth: [0.0, 0.02, 0.02, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03]
+    renewal_prob: 0.75
+    downtime_months: 9
+    term_years: 10
+    free_rent_new_months: 3
+    free_rent_renewal_months: 1
+    ti_new_psf: 15.00
+    ti_renewal_psf: 10.00
+    lc_new_pct: 0.0675
+    lc_renewal_pct: 0.04
+    escalation_pct: 0.03
+    recovery_type: net
+    ti_lease_up_psf: 100.00
+    free_rent_lease_up_months: 3
+    notes: "ARGUS profile 'Spec Office (2)'; summary table calls it 'Office Spec'."
+  retail:
+    market_rent: 48.00
+    rent_basis: psf_year
+    market_rent_growth: [0.0, 0.02, 0.02, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03]
+    renewal_prob: 0.70
+    downtime_months: 9
+    term_years: 10
+    free_rent_new_months: 3
+    free_rent_renewal_months: 1
+    ti_new_psf: 40.00
+    ti_renewal_psf: 20.00
+    lc_new_pct: 0.06
+    lc_renewal_pct: 0.04
+    escalation_pct: 0.03
+    recovery_type: net
+    ti_lease_up_psf: 100.00
+    free_rent_lease_up_months: 6
+    notes: "ARGUS profile 'Retail (3)'; the shell retail suite uses $110/SF lease-up TI."
+  regus_renewal:
+    market_rent: 37.00
+    rent_basis: psf_year
+    market_rent_growth: [0.0, 0.02, 0.02, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03]
+    renewal_prob: 0.75
+    downtime_months: 9
+    term_years: 5
+    free_rent_new_months: 3
+    free_rent_renewal_months: 1
+    ti_new_psf: 15.00
+    ti_renewal_psf: 10.00
+    lc_new_pct: 0.0675
+    lc_renewal_pct: 0.04
+    escalation_pct: 0.03
+    recovery_type: net
+    notes: "ARGUS profile 'Regus Renewal (4)' (summary table column 'Regus'); applies to RGN-Dallas XXI on expiry."
+opex_year1:
+  real_estate_taxes: 2135506
+  utilities: 124464
+  insurance: 187977
+  repairs_maintenance: 1654807   # CAM (report: maintenance and repairs, janitorial and cleaning)
+  general_admin: 246100
+  management_fee: 225981
+  other_opex: 95651              # Margin Tax + Landlord Expenses (non-recoverable)
+opex_year1_components:
+  other_opex: [24933, 70718]
+assumptions:
+  general_vacancy: 0.10            # % of potential gross revenue, reduced by absorption & turnover vacancy
+  credit_loss: 0.0
+  mgmt_fee_pct_egi: 0.03
+  margin_tax_pct_egi: 0.00331
+  expense_growth: 0.03
+  expense_inflation_year1: "none (Allow Inflation in Year One False)"
+  reserves_psf: 0.20               # below NOI, expense-inflated
+  recoveries: "NNN 95% gross-up, pro-rata building area; all operating lines recoverable except Landlord Expenses"
+  other_income_by_year: "Other Income 175,000 / 200,000 / 225,000 then +3%; Parking 575,000 / 600,000 / 650,000 then +3% (FY Mar-2027, Mar-2028, Mar-2029)"
+  stabilized_occupancy: 0.90
+  resale: "CAP NOI (12 Months After Sale), sale 3/31/2036, no gross-up, selling costs 1.5% of adjusted gross"
+  lease_up:   # speculative leases ARGUS places on the vacant suites (Lease Summary p.183-187, rent roll p.203-206)
+    - {suite: "Retail (7)", area_sf: 6664, start: 2027-04-01, months_vacant: 12, rent_psf: 48.96, free_months: 6, ti_psf: 100.00, lc_pct: 0.06}
+    - {suite: "Retail (8)", area_sf: 6664, start: 2028-04-01, months_vacant: 24, rent_psf: 49.94, free_months: 6, ti_psf: 100.00, lc_pct: 0.06}
+    - {suite: "Retail (9)", area_sf: 6664, start: 2029-04-01, months_vacant: 36, rent_psf: 51.44, free_months: 6, ti_psf: 100.00, lc_pct: 0.06}
+    - {suite: "Retail (10, shell)", area_sf: 5069, start: 2027-10-01, months_vacant: 18, rent_psf: 48.96, free_months: 6, ti_psf: 110.00, lc_pct: 0.06}
+    - {suite: "940/950", area_sf: 6443, start: 2026-10-01, months_vacant: 6, rent_psf: 43.00, free_months: 3, ti_psf: 0, lc_pct: 0.0675}
+    - {suite: "1050", area_sf: 15906, start: 2027-04-01, months_vacant: 12, rent_psf: 43.86, free_months: 3, ti_psf: 100.00, lc_pct: 0.0675}
+    - {suite: "1000", area_sf: 10000, start: 2027-04-01, months_vacant: 12, rent_psf: 43.86, free_months: 3, ti_psf: 100.00, lc_pct: 0.0675}
+    - {suite: "1100", area_sf: 25906, start: 2027-10-01, months_vacant: 18, rent_psf: 43.86, free_months: 3, ti_psf: 100.00, lc_pct: 0.0675}
+    - {suite: "1200", area_sf: 25906, start: 2028-04-01, months_vacant: 24, rent_psf: 44.74, free_months: 3, ti_psf: 100.00, lc_pct: 0.0675}
+    - {suite: "1300", area_sf: 25906, start: 2028-04-01, months_vacant: 24, rent_psf: 38.49, free_months: 6, ti_psf: 50.00, lc_pct: 0.0675}
+    - {suite: "1400", area_sf: 25906, start: 2030-01-01, months_vacant: 45, rent_psf: 39.65, free_months: 6, ti_psf: 50.00, lc_pct: 0.0675}
+    - {suite: "1505 (Second Gen)", area_sf: 3464, start: 2029-04-01, months_vacant: 36, rent_psf: 39.65, free_months: 6, ti_psf: 50.00, lc_pct: 0.0675}
+evidence:
+  - {field: published.value, printed: "Total Unleveraged Present Value 110,961,510 108,751,770 106,593,160 104,484,359 102,424,084", page: 155}
+  - {field: published.discount_rate, printed: "Discount Rate - As Is 10.00%", page: 151}
+  - {field: published.exit_cap, printed: "Terminal Capitalization Rate 7.50%", page: 151}
+  - {field: published.selling_cost, printed: "Selling and Marketing Cost (% of reversion) 1.50%", page: 151}
+  - {field: published.hold_years, printed: "Holding Period 10 years", page: 151}
+  - {field: published.concluded_value, printed: "Discounted Cash Flow $106,590,000 $376.81 Per Square Foot (NRA)", page: 158}
+  - {field: published.cross_check.reversion_net_printed, printed: "Property Resale @ 7.50% Cap Rate 172,516,411 69,612,819 68,043,262 66,512,544 65,019,621 63,563,475", page: 155}
+  - {field: published.cross_check.as_stabilized_value_jan_2030, printed: "$156,945,107 $106,593,160 $10,897,294 10%", page: 157}
+  - {field: valuation_date, printed: "Fair Value - As Is Leased Fee March 31, 2026 $106,590,000", page: 159}
+  - {field: analysis_start, printed: "Primary Valuation (PV/IRR) Date April, 2026 Unleveraged Cash Flow Rate 10.00%", page: 214}
+  - {field: published.timing, printed: "Discount Method Annual Unleveraged Resale Rate 10.00%", page: 215}
+  - {field: nra_sf, printed: "Building Area 282,873", page: 191}
+  - {field: assumptions.general_vacancy, printed: "10.0% Yes Yes No Replace Standard Rate", page: 194}
+  - {field: assumptions.reserves_psf, printed: "Replacement Reserves $ / Rentable Area 0.20 Annually", page: 200}
+  - {field: assumptions.resale, printed: "Enter Item Name Selling Costs % Adjusted Gross 1.5%", page: 214}
+  - {field: market.office.market_rent, printed: "Office 10/0 70.0% 9.00 $ / SF / Year 37.00 Market Inflation Rate Same as New", page: 194}
+  - {field: market.retail.market_rent, printed: "Retail 10/0 70.0% 9.00 $ / SF / Year 48.00 Market Inflation Rate Same as New", page: 194}
+  - {field: market.regus_renewal.market_rent, printed: "Regus Renewal 5/0 75.0% 9.00 $ / SF / Year 37.00 Market Inflation Rate Same as New", page: 194}
+  - {field: market.office.ti_new_psf, printed: "Tenant Improvements - New ($/PSF) $40 New/$50 Lease-Up $40 New/$100 Lease-Up $15 New/$100 Lease-Up $15.00", page: 151}
+  - {field: market.office.ti_renewal_psf, printed: "Office Expense Inflation Rate 20.00 Expense Inflation Rate 100.0% Fixed % 6.75%", page: 195}
+  - {field: market.spec_office.ti_new_psf, printed: "Spec Office NNN 95% GU None None $ / Area 15.00", page: 195}
+  - {field: market.office.market_rent_growth, printed: "Market Inflation Rate As Entered 2.00% 2.00% 3.00% 3.00% 3.00%", page: 193}
+  - {field: market.office.free_rent_new_months, printed: "Office Continue Prior Net 3.00 1.00", page: 194}
+  - {field: market.spec_office.market_rent, printed: "Spec Office 10/0 75.0% 9.00 $ / SF / Year 43.00 Market Inflation Rate Same as New", page: 194}
+  - {field: market.office.lc_renewal_pct, printed: "Office Fixed % 4.0% 100.0% None", page: 195}
+  - {field: rent_roll.westdale, printed: "Westdale Asset Management Ltd 1500, 1600 40,162 May - 2019 Nov - 2029 44 $39.41 $1,582,784 NNN Office $37.00 $1,485,994 $1,582,784", page: 135}
+  - {field: rent_roll.rgn, printed: "RGN - Dallas XXI, LLC 700, 800 47,999 Sep - 2019 May - 2031 62 $39.03 $1,873,401 NNN Regus $37.00 $1,775,963 $1,873,401", page: 135}
+  - {field: opex_year1.real_estate_taxes, printed: "Real Estate Taxes Amount 1 2,135,506 Annually", page: 198}
+errata:
+  - "Rent Roll - As Is (p.135) gives Arm Candy suite 1510; the ARGUS model (p.183, p.202) uses 1505 for both Arm Candy and the vacant second-generation suite. The fixture follows ARGUS and keeps both rows."
+  - "p.135 groups vacant retail as 14,367 SF (Retail 1) + 5,069 SF (Retail 3) + 5,625 SF (Retail 4); ARGUS models three 6,664 SF retail suites + one 5,069 SF shell suite (same 25,061 SF total incl. shell)."
+  - "As-stabilized DCF page 2 (p.156) Total Operating Expenses Year 1 prints 5,483,698 while the pro forma (p.150) prints 5,483,696 (rounding); not used here."
+unconfirmed:
+  - "Per-tenant expense recovery amounts are not printed; only the NNN 95% gross-up structure and the annual Total Expense Recoveries."
+notes:
+  - "Id says 2026; date of value March 31, 2026; ARGUS analysis begins April 2026, fiscal years end March."
+  - "Terminal path: Year 11 NOI 13,135,767 / 7.50% x (1 - 1.5%) = 172,516,407, within $5 of the printed resale 172,516,411 (cross_check.reversion_net_printed), so the fixture uses forward NOI + exit_cap + selling_cost."
+  - "Present value table discounts annually, end of year (2,450,544 / 1.10 = 2,227,767 as printed); PV/IRR date April 2026."
+  - "Contract rent steps not expressible as one escalation_pct: RGN-Dallas XXI 37.15 (9/2019), 38.08 (6/2024), 39.03 (6/2025), 40.01 (6/2026), 41.01, 42.04, 43.09, 44.17 (each June); Westdale $/month 131,898.70 (5/2025), 134,542.70 (5/2026), 137,253.64 (5/2027), 139,998.04 (5/2028 to 11/1/2029); Arm Candy 43.61 (1/2026), 44.70, 45.82, 46.97, 48.14, 49.35, 50.58, 51.85 (each January). Deep Ellum Live flat $40.00 to 12/31/2027 (modeled through 2027 although the lease goes month-to-month). Soterix, 4Minds AI and Eastwind step 3% (Soterix 7/2027+, 4Minds 5/2027+, Eastwind 10/2028+)."
+  - "free_rent_months on rent_roll rows = free months falling inside the analysis (Soterix 3 from 4/2026; 4Minds AI 1 remaining of 3 from 2/2026; Eastwind 3 from 10/2026). Arm Candy's 7 months (1/2023) predate the analysis. Soterix has $10.00/SF TI (76,290) and Eastwind LC 69,084 at lease start."
+  - "Vacant suites are leased up by speculative ARGUS leases at 100% of market (assumptions.lease_up); first-generation 'lease-up' TI and free rent differ from the market profiles' new-lease values (market.*.ti_lease_up_psf, free_rent_lease_up_months)."
+  - "Market rent growth: no inflation in Year 1 (FY Mar-2027), 2.00% in FY Mar-2028 and Mar-2029, 3.00% thereafter (Input Assumptions p.193; summary p.151 says '2.00% in YR 1 & 2, 3.00% thereafter')."
+  - "The report also prints an as-stabilized DCF (Jan 2030, 8.25%, value 156,945,107, p.156-157); this fixture is the as-is DCF."
+  - "Figures printed in whole dollars."

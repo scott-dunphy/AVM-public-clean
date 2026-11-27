@@ -1,0 +1,21 @@
+# Golden loan office_001 (synthetic; C.3). Not a real property.
+loan_id: office_001
+property_name: Golden Office One (synthetic)
+address: 100 Example Way
+city: Sampleton
+state: TX
+zip: "99901"
+cbsa_code: "99901"
+property_type: office
+subtype: null
+quality_score: 3
+nra_sf: 50000
+year_built: 1998
+year_renovated: 2015
+fiscal_year_end_month: 9
+recovery_structure: base_year
+capital_items:
+  - {date: 2027-06-30, amount: 150000, description: Roof replacement}
+origination:
+  loan_amount: 7150000
+  date: 2024-09-15

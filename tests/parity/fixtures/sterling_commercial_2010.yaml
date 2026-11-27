@@ -1,0 +1,111 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source). Every figure below
+# is checked against the source text by tests/parity/test_fixture_catalog.py.
+id: sterling_commercial_2010
+name: The Sterling (commercial component, office and street retail), 1815 JFK Boulevard, Philadelphia PA
+source_url: https://www.sec.gov/Archives/edgar/data/926660/000095012310085810/d75979exv99w1.htm
+accession: 0000950123-10-085810
+source:
+  authority: SEC
+  file: sec_0000950123-10-085810_ex99-1.htm
+  sha256: 97655bd44dae06459bcb904b6e221c9fdf6dd26c2a9c2c3ee31ce929200b3366
+  locator: >-
+    Commercial "DCF ASSUMPTIONS AND VALUE CONCLUSION" (report p. 84-85); "SUMMARY OF CASH FLOW -
+    COMMERCIAL 10-YEAR HOLDING PERIOD AND REVERSION" (Years 1-11, p. 85-86); "DCF PRESENT VALUE
+    SUMMARY - COMMERCIAL COMPONENT" (9.50% column, p. 86)
+  form: S-4
+  exhibit: Exhibit 99.1
+  appraiser: COGENT Realty Advisors, LLC
+  software: Argus Lease Analysis
+property_type: office
+valuation_date: 2009-12-31
+analysis_start: 2010-01-01
+fiscal_year_end_month: 12
+tier: A
+nra_sf: 115551
+published:
+  value: 10267522
+  value_basis: Total Property Present Value at 9.50% discount, 9% resale cap (unrounded, commercial component only)
+  concluded_value: 10300000
+  discount_rate: 0.095
+  discount_rate_decimals: 1
+  exit_cap: 0.09
+  exit_cap_decimals: 1
+  selling_cost: 0.02
+  hold_years: 10
+  timing: end
+  terminal_basis: forward
+  annual:
+    # "Base Rental Revenue" (potential, before Absorption & Turnover Vacancy and Base Rent Abatements)
+    base_rent: [2299677, 2449714, 2453879, 2469453, 2471779, 2542487, 2688597, 2770089, 2785348, 2829259, 2860451]
+    recoveries: [116492, 101294, 133389, 156935, 187676, 205458, 165324, 203824, 213627, 248703, 269631]
+    other_income: [1000, 1030, 1061, 1093, 1126, 1159, 1194, 1230, 1267, 1305, 1344]
+    potential_gross_revenue: [1822015, 1975182, 2446324, 2643185, 2761118, 2698805, 2395157, 2873195, 2883113, 3164157, 3214815]
+    # "General Vacancy": blank in Years 1, 2 and 7 (column placement confirmed by PGR - vacancy - collection loss = EGR)
+    vacancy: [0, 0, 110786, 184278, 203941, 77353, 0, 166987, 119969, 215274, 169595]
+    credit_loss: [17022, 18630, 22690, 23985, 24370, 23181, 21221, 25672, 25262, 27335, 27131]
+    egi: [1804993, 1956552, 2312848, 2434922, 2532807, 2598271, 2373936, 2680536, 2737882, 2921548, 3018089]
+    opex: [1154151, 1192673, 1240356, 1279674, 1319058, 1358210, 1386863, 1437883, 1480098, 1528564, 1574775]
+    reserves: [23110, 23804, 24518, 25253, 26011, 26791, 27595, 28423, 29275, 30154, 31058]
+    noi: [650842, 763879, 1072492, 1155248, 1213749, 1240061, 987073, 1242653, 1257784, 1392984, 1443314]
+    ti: [360923, 712991, 284088, 102043, 19357, 219258, 787642, 250419, 300946, 110778, 197497]
+    lc: [104576, 192301, 66774, 29371, 5875, 66366, 235538, 84382, 93229, 37167, 58119]
+    capital: [465499, 905292, 350862, 131414, 25232, 285624, 1023180, 334801, 394175, 147945, 255616]
+    cash_flow: [185343, -141413, 721630, 1023834, 1188517, 954437, -36107, 907852, 863609, 1245039]
+  cross_check:
+    reversion_net_printed: 15716086    # "Property Resale @ 9% Cap Rate", Year 11 NOI / 9% less 2%
+    pv_reversion_at_9_50: 6341664
+    pv_cash_flows_at_9_50: 3925858
+    total_cash_flow: 6912741
+    rounded_to_thousands_at_9_50: 10268000
+    cash_flow_year_11: 1187698
+    absorption_turnover_vacancy: [512948, 361416, 103673, 36120, 18809, 146247, 253677, 74330, 122017, 39155, 87642]
+    base_rent_abatements: [84525, 225295, 81256, 34817, 15923, 78127, 312864, 128556, 137133, 56610, 59727]
+    scheduled_base_rental_revenue: [1702204, 1863003, 2268950, 2398516, 2437047, 2318113, 2122056, 2567203, 2526198, 2733494, 2713082]
+    base_rental_step_revenue: [1957, 5024, 28242, 56898, 87260, 114923, 52983, 49548, 69093, 99105, 123464]
+    cpi_other_adjustment_revenue: [362, 4831, 14682, 29743, 48009, 59152, 53600, 51390, 72928, 81550, 107294]
+  value_matrix:
+    - {discount_rate: 0.0925, exit_cap: 0.09, value: 10467980}
+    - {discount_rate: 0.095, exit_cap: 0.09, value: 10267522}
+    - {discount_rate: 0.0975, exit_cap: 0.09, value: 10071671}
+opex_year1:
+  payroll: 173327              # Payroll and Benefits
+  repairs_maintenance: 63553
+  janitorial: 109773           # Janitorial and Cleaning
+  other_opex: 202214           # Contract Services
+  general_admin: 51998         # Administration & General
+  management_fee: 72200
+  power: 127106                # Utilities - Electric
+  utilities: 144439            # Utilities - Other
+  insurance: 46220
+  real_estate_taxes: 132122
+  marketing: 8089              # Marketing and Promotion
+  reserves: 23110              # Reserve Replacement, printed inside Total Operating Expenses (above NOI)
+assumptions:
+  revenue_growth: "0.0% - yr1 & 3.0% - thereafter"
+  expense_growth: 0.03
+  office_sf: 92676
+  retail_sf: 22874
+  direct_cap_value: 10100000
+  direct_cap_rate: 0.085
+evidence:
+  - {field: published.value, printed: "Value Indication | | $10,267,522"}
+  - {field: published.discount_rate, printed: "IRR | | 9.5% | Terminal Cap Rate | | 9.0%"}
+  - {field: published.exit_cap, printed: "Terminal Cap Rate | | 9.0% | Reversionary Cost of Sale | | 2.00%"}
+  - {field: published.selling_cost, printed: "Reversionary Cost of Sale | | 2.00% | | | | | | Value Indication | | $10,267,522"}
+  - {field: published.concluded_value, printed: "Rounded | | $10,300,000"}
+  - {field: published.hold_years, printed: "Projection Period | | 10 years"}
+  - {field: published.cross_check.reversion_net_printed, printed: "Property Resale @ 9% Cap Rate | | | 15,716,086"}
+  - {field: valuation_date, printed: "Date of Value | | December 31, 2009"}
+  - {field: analysis_start, printed: "the cash flows commence January 1, 2010 for a 10-year holding period"}
+  - {field: nra_sf, printed: "commercial component of 115,551 square feet"}
+  - {field: assumptions.office_sf, printed: "The subject’s commercial space is comprised of office; 92,676 square feet"}
+  - {field: assumptions.retail_sf, printed: "22,874 square feet of street-level retail space"}
+  - {field: assumptions.revenue_growth, printed: "Revenue | | 0.0% - yr1 & 3.0% - thereafter"}
+errata:
+  - Commercial area prints three ways - 115,551 SF in the DCF narrative, 115,550 SF in the sales comparison and market rent sections, and 93,676 SF office + 22,874 SF retail (= 116,550 SF) in the building description; the market rent section states the office space as 92,676 SF (92,676 + 22,874 = 115,550).
+  - The DCF conclusion table prints "Rounded $10,300,000" while the PV summary prints "Rounded to Thousands $10,268,000" for the same 9.50% cell.
+notes:
+  - The Sterling is a mixed-use high-rise; the appraisal values the commercial component (office and street-level retail, the report's "OFFICE/RETAIL ANALYSIS") separately from the 535 apartments, with its own Argus 10-year cash flow and rates. property_type is office, the dominant commercial use (92,676 SF office vs 22,874 SF retail). The apartment component is fixture sterling_apartments_2010.
+  - The report prints the forward (Year 11) NOI and the resale; the fixture is routed through forward NOI + 9% exit cap + 2% sale cost, with the printed resale kept under cross_check. The Year 11 cash flow after TI/LC (1,187,698) is printed but not capitalized.
+  - Absorption & Turnover Vacancy, Base Rent Abatements, step and CPI revenue have no annual-series key; they are kept under cross_check. annual.vacancy is the General Vacancy line only.
+  - No suite-level rent roll is transcribed; this is a Tier A (kernel replay) fixture only.

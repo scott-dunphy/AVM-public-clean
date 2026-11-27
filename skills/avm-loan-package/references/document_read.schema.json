@@ -1,0 +1,1511 @@
+{
+  "$defs": {
+    "PropertyType": {
+      "description": "``loans.csv.property_type`` / ``property.yaml.property_type`` (C.2, C.3).",
+      "enum": [
+        "office",
+        "multifamily",
+        "self_storage",
+        "seniors",
+        "industrial",
+        "retail",
+        "mall",
+        "data_center",
+        "other"
+      ],
+      "title": "PropertyType",
+      "type": "string"
+    },
+    "SourceDocument": {
+      "additionalProperties": false,
+      "properties": {
+        "file_name": {
+          "maxLength": 255,
+          "minLength": 1,
+          "title": "File Name",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "sha256 of the source document's bytes",
+          "maxLength": 64,
+          "minLength": 64,
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file_name",
+        "sha256"
+      ],
+      "title": "SourceDocument",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "``avm.document_read.v1``: one document's read.",
+  "properties": {
+    "format": {
+      "const": "avm.document_read.v1",
+      "title": "Format",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "appraisal",
+        "rent_roll",
+        "operating_statement"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/SourceDocument"
+    },
+    "as_of_date": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "rent roll: the date it is as of; appraisal: the date of value; statement: leave out",
+      "title": "As Of Date"
+    },
+    "property_type": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PropertyType"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "property_subtype": {
+      "anyOf": [
+        {
+          "maxLength": 80,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Property Subtype"
+    },
+    "prepared_by": {
+      "default": "claude",
+      "maxLength": 80,
+      "title": "Prepared By",
+      "type": "string"
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 50,
+      "title": "Notes",
+      "type": "array"
+    },
+    "read": {
+      "additionalProperties": true,
+      "description": "the read: MetIQ's reply for the kind, in the shape its prompt asks for (x-read-schemas), checked by MetIQ's own reply checks",
+      "title": "Read",
+      "type": "object"
+    },
+    "mla": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "appraisal only: the appraisal's market leasing assumptions, MetIQ's reply to its MLA read (x-read-schemas.appraisal_mla_v4: profiles, terms, assignments; or the legacy x-read-schemas.appraisal_mla)",
+      "title": "Mla"
+    },
+    "mla_match": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "rent roll only, optional: the match of each suite to an MLA profile, MetIQ's reply to its match read (x-read-schemas.match_mla_profiles); without it the space-type join places the profiles, with a warning when it cannot",
+      "title": "Mla Match"
+    },
+    "schedule": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "rent roll only: its printed rent and recovery schedules, MetIQ's reply to its schedule read (x-read-schemas.rent_schedule); suite ids as in the read's rows",
+      "title": "Schedule"
+    }
+  },
+  "required": [
+    "format",
+    "kind",
+    "source",
+    "read"
+  ],
+  "title": "DocumentRead",
+  "type": "object",
+  "$id": "avm.document_read.v1",
+  "x-read-schemas": {
+    "appraisal": {
+      "type": "object",
+      "properties": {
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "effective_date",
+                  "appraiser",
+                  "value_as_is",
+                  "value_as_stabilized",
+                  "cap_rate",
+                  "discount_rate",
+                  "exit_cap_rate",
+                  "noi",
+                  "noi_basis",
+                  "egi",
+                  "base_rent",
+                  "recoveries",
+                  "other_income",
+                  "vacancy_pct",
+                  "total_opex",
+                  "recoverable_opex",
+                  "occupancy",
+                  "market_rent_growth",
+                  "renewal_probability",
+                  "downtime_months",
+                  "ti_new",
+                  "lc_new",
+                  "nra_sf",
+                  "expense_stop_psf",
+                  "base_year",
+                  "gross_up_occupancy",
+                  "gross_up_variable_share",
+                  "admin_fee_pct",
+                  "admin_fee_in_recoveries",
+                  "mgmt_fee_recoverable",
+                  "property_name",
+                  "address",
+                  "property_type_text",
+                  "unit_count"
+                ]
+              },
+              "value": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "page": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "name",
+              "value",
+              "unit",
+              "page",
+              "quote",
+              "confidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "not_found": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "effective_date",
+              "appraiser",
+              "value_as_is",
+              "value_as_stabilized",
+              "cap_rate",
+              "discount_rate",
+              "exit_cap_rate",
+              "noi",
+              "noi_basis",
+              "egi",
+              "base_rent",
+              "recoveries",
+              "other_income",
+              "vacancy_pct",
+              "total_opex",
+              "recoverable_opex",
+              "occupancy",
+              "market_rent_growth",
+              "renewal_probability",
+              "downtime_months",
+              "ti_new",
+              "lc_new",
+              "nra_sf",
+              "expense_stop_psf",
+              "base_year",
+              "gross_up_occupancy",
+              "gross_up_variable_share",
+              "admin_fee_pct",
+              "admin_fee_in_recoveries",
+              "mgmt_fee_recoverable",
+              "property_name",
+              "address",
+              "property_type_text",
+              "unit_count"
+            ]
+          }
+        },
+        "tie_out": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "check": {
+                "type": "string",
+                "enum": [
+                  "noi_from_egi_less_expenses",
+                  "value_from_noi_over_cap"
+                ]
+              },
+              "period": {
+                "type": "string"
+              },
+              "stated_in_document": {
+                "type": "boolean"
+              },
+              "stated": {
+                "type": "number"
+              },
+              "recomputed": {
+                "type": "number"
+              },
+              "difference": {
+                "type": "number"
+              },
+              "ties": {
+                "type": "boolean"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "check",
+              "period",
+              "stated_in_document",
+              "stated",
+              "recomputed",
+              "difference",
+              "ties",
+              "note"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "fields",
+        "not_found",
+        "tie_out"
+      ],
+      "additionalProperties": false
+    },
+    "rent_roll": {
+      "type": "object",
+      "properties": {
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "row_no": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "occupied",
+                  "vacant",
+                  "non_revenue"
+                ]
+              },
+              "suite_id": {
+                "type": "string"
+              },
+              "tenant_name": {
+                "type": "string"
+              },
+              "unit_type": {
+                "type": "string"
+              },
+              "recovery_type": {
+                "type": "string"
+              },
+              "area_sf": {
+                "type": "string"
+              },
+              "rent_monthly": {
+                "type": "string"
+              },
+              "rent_annual": {
+                "type": "string"
+              },
+              "rent_psf_year": {
+                "type": "string"
+              },
+              "market_rent_monthly": {
+                "type": "string"
+              },
+              "market_rent_psf_year": {
+                "type": "string"
+              },
+              "renewal_prob": {
+                "type": "string"
+              },
+              "unit_count": {
+                "type": "string"
+              },
+              "occupied_units": {
+                "type": "string"
+              },
+              "non_revenue_units": {
+                "type": "string"
+              },
+              "other_charges_monthly": {
+                "type": "string"
+              },
+              "vacant_market_rent_monthly": {
+                "type": "string"
+              },
+              "lease_start": {
+                "type": "string"
+              },
+              "lease_exp": {
+                "type": "string"
+              },
+              "space_type": {
+                "type": "string",
+                "enum": [
+                  "",
+                  "office",
+                  "retail",
+                  "storage",
+                  "warehouse",
+                  "flex",
+                  "inline",
+                  "anchor",
+                  "junior_anchor",
+                  "pad",
+                  "food_court",
+                  "kiosk",
+                  "outparcel",
+                  "wholesale",
+                  "colo",
+                  "powered_shell",
+                  "other"
+                ]
+              },
+              "recovery_structure": {
+                "type": "string",
+                "enum": [
+                  "",
+                  "net",
+                  "base_year",
+                  "gross",
+                  "none"
+                ]
+              },
+              "base_year": {
+                "type": "string"
+              },
+              "pro_rata_share": {
+                "type": "string"
+              },
+              "expense_stop_psf_year": {
+                "type": "string"
+              },
+              "recoveries_monthly": {
+                "type": "string"
+              },
+              "lease_term_months": {
+                "type": "string"
+              },
+              "escalation_pct": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "row_no",
+              "status",
+              "suite_id",
+              "tenant_name",
+              "unit_type",
+              "recovery_type",
+              "area_sf",
+              "rent_monthly",
+              "rent_annual",
+              "rent_psf_year",
+              "market_rent_monthly",
+              "market_rent_psf_year",
+              "renewal_prob",
+              "unit_count",
+              "occupied_units",
+              "non_revenue_units",
+              "other_charges_monthly",
+              "vacant_market_rent_monthly",
+              "lease_start",
+              "lease_exp",
+              "space_type",
+              "recovery_structure",
+              "base_year",
+              "pro_rata_share",
+              "expense_stop_psf_year",
+              "recoveries_monthly",
+              "lease_term_months",
+              "escalation_pct"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "stated": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "figure": {
+                "type": "string",
+                "enum": [
+                  "unit_count",
+                  "total_sf",
+                  "occupied_count",
+                  "occupancy_pct",
+                  "inplace_rent_monthly",
+                  "inplace_rent_annual",
+                  "market_rent_monthly",
+                  "loss_to_lease",
+                  "vacancy_at_market",
+                  "total_charges_monthly",
+                  "gross_potential_rent_annual",
+                  "loss_to_lease_annual",
+                  "vacancy_at_market_annual",
+                  "non_revenue_count",
+                  "other_units_count"
+                ]
+              },
+              "value": {
+                "type": "string"
+              },
+              "page": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "figure",
+              "value",
+              "page",
+              "quote"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "tie_out": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "check": {
+                "type": "string",
+                "enum": [
+                  "unit_count",
+                  "total_sf",
+                  "occupied_count",
+                  "occupancy_pct",
+                  "inplace_rent_monthly",
+                  "inplace_rent_annual",
+                  "market_rent_monthly",
+                  "loss_to_lease",
+                  "vacancy_at_market",
+                  "total_charges_monthly"
+                ]
+              },
+              "period": {
+                "type": "string"
+              },
+              "stated_in_document": {
+                "type": "boolean"
+              },
+              "stated": {
+                "type": "number"
+              },
+              "recomputed": {
+                "type": "number"
+              },
+              "difference": {
+                "type": "number"
+              },
+              "ties": {
+                "type": "boolean"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "check",
+              "period",
+              "stated_in_document",
+              "stated",
+              "recomputed",
+              "difference",
+              "ties",
+              "note"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "rows",
+        "stated",
+        "tie_out"
+      ],
+      "additionalProperties": false
+    },
+    "operating_statement": {
+      "type": "object",
+      "properties": {
+        "periods": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "end_date": {
+                "type": "string"
+              },
+              "months": {
+                "type": "integer"
+              },
+              "basis": {
+                "type": "string",
+                "enum": [
+                  "actual",
+                  "budget",
+                  "pro_forma",
+                  "variance",
+                  "unknown"
+                ]
+              },
+              "header_quote": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "end_date",
+              "months",
+              "basis",
+              "header_quote"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "column_order": {
+          "type": "string",
+          "enum": [
+            "oldest_first",
+            "newest_first",
+            "unknown"
+          ]
+        },
+        "column_order_quote": {
+          "type": "string"
+        },
+        "scale": {
+          "type": "string",
+          "enum": [
+            "1",
+            "1000",
+            "1000000"
+          ]
+        },
+        "scale_quote": {
+          "type": "string"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "line_code": {
+                "type": "string",
+                "enum": [
+                  "base_rent",
+                  "expense_reimbursement",
+                  "percentage_rent",
+                  "parking",
+                  "utility_reimbursement",
+                  "power_reimbursement",
+                  "other_income",
+                  "vacancy_loss",
+                  "credit_loss",
+                  "concessions",
+                  "egi",
+                  "real_estate_taxes",
+                  "insurance",
+                  "utilities",
+                  "power",
+                  "repairs_maintenance",
+                  "payroll",
+                  "management_fee",
+                  "general_admin",
+                  "marketing",
+                  "janitorial",
+                  "dietary",
+                  "other_opex",
+                  "total_opex",
+                  "noi",
+                  "ti",
+                  "lc",
+                  "capex",
+                  "reserves",
+                  "ncf",
+                  "admin_fee_reimbursement",
+                  "tax_reimbursement",
+                  "memo"
+                ]
+              },
+              "page": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string"
+              },
+              "amounts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "recoverable": {
+                "type": "string",
+                "enum": [
+                  "true",
+                  "false",
+                  "unknown"
+                ]
+              },
+              "mapping_note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "line_code",
+              "page",
+              "quote",
+              "amounts",
+              "recoverable",
+              "mapping_note"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "tie_out": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "check": {
+                "type": "string",
+                "enum": [
+                  "egi",
+                  "total_opex",
+                  "noi"
+                ]
+              },
+              "period": {
+                "type": "string"
+              },
+              "stated_in_document": {
+                "type": "boolean"
+              },
+              "stated": {
+                "type": "number"
+              },
+              "recomputed": {
+                "type": "number"
+              },
+              "difference": {
+                "type": "number"
+              },
+              "ties": {
+                "type": "boolean"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "check",
+              "period",
+              "stated_in_document",
+              "stated",
+              "recomputed",
+              "difference",
+              "ties",
+              "note"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "periods",
+        "column_order",
+        "column_order_quote",
+        "scale",
+        "scale_quote",
+        "lines",
+        "tie_out",
+        "properties"
+      ],
+      "additionalProperties": false
+    },
+    "appraisal_mla": {
+      "type": "object",
+      "properties": {
+        "found": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string"
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "space_type_label": {
+                "type": "string"
+              },
+              "space_type": {
+                "type": "string",
+                "enum": [
+                  "office",
+                  "retail",
+                  "storage",
+                  "warehouse",
+                  "flex",
+                  "inline",
+                  "anchor",
+                  "junior_anchor",
+                  "pad",
+                  "food_court",
+                  "kiosk",
+                  "outparcel",
+                  "wholesale",
+                  "colo",
+                  "powered_shell",
+                  "other",
+                  "residential",
+                  "property"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "enum": [
+                  "market_rent",
+                  "market_rent_growth",
+                  "rent_escalation",
+                  "renewal_probability",
+                  "renewal_rent_adjustment",
+                  "term_new_months",
+                  "term_renewal_months",
+                  "downtime_months",
+                  "free_rent_new_months",
+                  "free_rent_renewal_months",
+                  "ti_new",
+                  "ti_renewal",
+                  "lc_new",
+                  "lc_renewal",
+                  "recovery_type",
+                  "recovery_structure",
+                  "area_sf",
+                  "general_vacancy_pct",
+                  "credit_loss_pct",
+                  "expense_growth",
+                  "tax_growth",
+                  "mgmt_fee_pct",
+                  "reserves",
+                  "holding_period_years"
+                ]
+              },
+              "value": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "usd_psf_year",
+                  "usd_psf_month",
+                  "usd_unit_month",
+                  "usd_unit_year",
+                  "usd_year",
+                  "usd_month",
+                  "usd_psf",
+                  "usd",
+                  "rate",
+                  "months",
+                  "years",
+                  "sf",
+                  "text"
+                ]
+              },
+              "page": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "space_type_label",
+              "space_type",
+              "name",
+              "value",
+              "unit",
+              "page",
+              "quote"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "found",
+        "note",
+        "assumptions"
+      ],
+      "additionalProperties": false
+    },
+    "appraisal_mla_v4": {
+      "type": "object",
+      "properties": {
+        "found": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string"
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "profile_id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string",
+                "enum": [
+                  "property",
+                  "space_type",
+                  "retail_role",
+                  "floor",
+                  "size_band",
+                  "suite",
+                  "tenant",
+                  "unit_type"
+                ]
+              },
+              "space_type": {
+                "type": "string",
+                "enum": [
+                  "office",
+                  "retail",
+                  "storage",
+                  "warehouse",
+                  "flex",
+                  "inline",
+                  "anchor",
+                  "junior_anchor",
+                  "pad",
+                  "food_court",
+                  "kiosk",
+                  "outparcel",
+                  "wholesale",
+                  "colo",
+                  "powered_shell",
+                  "other",
+                  "residential",
+                  "property",
+                  ""
+                ]
+              },
+              "basis": {
+                "type": "string",
+                "enum": [
+                  "dcf_input",
+                  "conclusion"
+                ]
+              },
+              "floors": {
+                "type": "string"
+              },
+              "size_min_sf": {
+                "type": "string"
+              },
+              "size_max_sf": {
+                "type": "string"
+              },
+              "area_sf": {
+                "type": "string"
+              },
+              "page": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "profile_id",
+              "label",
+              "scope",
+              "space_type",
+              "basis",
+              "floors",
+              "size_min_sf",
+              "size_max_sf",
+              "area_sf",
+              "page",
+              "quote"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "profile_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string",
+                "enum": [
+                  "market_rent",
+                  "market_rent_growth",
+                  "rent_escalation",
+                  "renewal_probability",
+                  "renewal_rent_adjustment",
+                  "term_new_months",
+                  "term_renewal_months",
+                  "downtime_months",
+                  "free_rent_new_months",
+                  "free_rent_renewal_months",
+                  "ti_new",
+                  "ti_renewal",
+                  "lc_new",
+                  "lc_renewal",
+                  "recovery_type",
+                  "recovery_structure",
+                  "area_sf",
+                  "general_vacancy_pct",
+                  "credit_loss_pct",
+                  "expense_growth",
+                  "tax_growth",
+                  "mgmt_fee_pct",
+                  "reserves",
+                  "holding_period_years",
+                  "market_rent_renewal",
+                  "expense_stop_psf",
+                  "base_year",
+                  "absorption_months",
+                  "months_to_lease_start",
+                  "ti_vacant",
+                  "lc_vacant",
+                  "free_rent_vacant_months",
+                  "stabilized_occupancy",
+                  "exit_cap_rate",
+                  "discount_rate",
+                  "selling_cost_pct",
+                  "dollar_basis_date"
+                ]
+              },
+              "value": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "usd_psf_year",
+                  "usd_psf_month",
+                  "usd_unit_month",
+                  "usd_unit_year",
+                  "usd_year",
+                  "usd_month",
+                  "usd_psf",
+                  "usd",
+                  "rate",
+                  "months",
+                  "years",
+                  "sf",
+                  "text"
+                ]
+              },
+              "from_year": {
+                "type": "integer"
+              },
+              "to_year": {
+                "type": "integer"
+              },
+              "page": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "profile_id",
+              "name",
+              "value",
+              "unit",
+              "from_year",
+              "to_year",
+              "page",
+              "quote"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "assignments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "profile_id": {
+                "type": "string"
+              },
+              "suite": {
+                "type": "string"
+              },
+              "tenant": {
+                "type": "string"
+              },
+              "area_sf": {
+                "type": "string"
+              },
+              "floor": {
+                "type": "string"
+              },
+              "vacant": {
+                "type": "boolean"
+              },
+              "at_expiry": {
+                "type": "string",
+                "enum": [
+                  "market",
+                  "renew",
+                  "vacate",
+                  "option",
+                  "reabsorb",
+                  "none"
+                ]
+              },
+              "page": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "profile_id",
+              "suite",
+              "tenant",
+              "area_sf",
+              "floor",
+              "vacant",
+              "at_expiry",
+              "page",
+              "quote"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "found",
+        "note",
+        "profiles",
+        "terms",
+        "assignments"
+      ],
+      "additionalProperties": false
+    },
+    "rent_schedule": {
+      "type": "object",
+      "properties": {
+        "found": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string"
+        },
+        "charges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "suite_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "rent",
+                  "recovery"
+                ]
+              },
+              "code": {
+                "type": "string"
+              },
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "string"
+              },
+              "basis": {
+                "type": "string",
+                "enum": [
+                  "psf_year",
+                  "psf_month",
+                  "total_year",
+                  "total_month"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "explicit",
+                  "ambiguous"
+                ]
+              },
+              "page": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "suite_ids",
+              "kind",
+              "code",
+              "start",
+              "end",
+              "amount",
+              "basis",
+              "status",
+              "page",
+              "quote",
+              "note"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "lease_through": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "suite_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "through": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "explicit",
+                  "ambiguous"
+                ]
+              },
+              "page": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "suite_ids",
+              "through",
+              "status",
+              "page",
+              "quote",
+              "note"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "found",
+        "note",
+        "charges",
+        "lease_through"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "x-property-subtypes": {
+    "office": [
+      "General",
+      "Life Science (Off)",
+      "Medical Office"
+    ],
+    "industrial": [
+      "Flex",
+      "Specialized",
+      "Warehouse"
+    ],
+    "retail": [
+      "Street",
+      "Strip"
+    ],
+    "multifamily": [
+      "Apartment",
+      "Manufactured Housing",
+      "Student"
+    ],
+    "self_storage": [
+      "Self Storage"
+    ],
+    "seniors": [
+      "Seniors Housing"
+    ]
+  },
+  "x-appraisal-fields": [
+    {
+      "name": "effective_date",
+      "kind": "date"
+    },
+    {
+      "name": "appraiser",
+      "kind": "string"
+    },
+    {
+      "name": "value_as_is",
+      "kind": "number"
+    },
+    {
+      "name": "value_as_stabilized",
+      "kind": "number"
+    },
+    {
+      "name": "cap_rate",
+      "kind": "rate"
+    },
+    {
+      "name": "discount_rate",
+      "kind": "rate"
+    },
+    {
+      "name": "exit_cap_rate",
+      "kind": "rate"
+    },
+    {
+      "name": "noi",
+      "kind": "number"
+    },
+    {
+      "name": "noi_basis",
+      "kind": "enum",
+      "enum": [
+        "year1_dcf",
+        "stabilized",
+        "in_place"
+      ]
+    },
+    {
+      "name": "egi",
+      "kind": "number"
+    },
+    {
+      "name": "base_rent",
+      "kind": "number"
+    },
+    {
+      "name": "recoveries",
+      "kind": "number"
+    },
+    {
+      "name": "other_income",
+      "kind": "number"
+    },
+    {
+      "name": "vacancy_pct",
+      "kind": "rate"
+    },
+    {
+      "name": "total_opex",
+      "kind": "number"
+    },
+    {
+      "name": "recoverable_opex",
+      "kind": "number"
+    },
+    {
+      "name": "occupancy",
+      "kind": "rate"
+    },
+    {
+      "name": "market_rent_growth",
+      "kind": "rate"
+    },
+    {
+      "name": "renewal_probability",
+      "kind": "rate"
+    },
+    {
+      "name": "downtime_months",
+      "kind": "number"
+    },
+    {
+      "name": "ti_new",
+      "kind": "number"
+    },
+    {
+      "name": "lc_new",
+      "kind": "number"
+    },
+    {
+      "name": "nra_sf",
+      "kind": "number"
+    },
+    {
+      "name": "expense_stop_psf",
+      "kind": "number"
+    },
+    {
+      "name": "base_year",
+      "kind": "number"
+    },
+    {
+      "name": "gross_up_occupancy",
+      "kind": "number"
+    },
+    {
+      "name": "gross_up_variable_share",
+      "kind": "number"
+    },
+    {
+      "name": "admin_fee_pct",
+      "kind": "number"
+    },
+    {
+      "name": "admin_fee_in_recoveries",
+      "kind": "enum",
+      "enum": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "name": "mgmt_fee_recoverable",
+      "kind": "enum",
+      "enum": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "name": "property_name",
+      "kind": "string"
+    },
+    {
+      "name": "address",
+      "kind": "string"
+    },
+    {
+      "name": "property_type_text",
+      "kind": "string"
+    },
+    {
+      "name": "unit_count",
+      "kind": "integer"
+    }
+  ]
+}

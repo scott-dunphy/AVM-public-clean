@@ -1,0 +1,90 @@
+# Sample truth spec: self storage, rent roll given by unit type (summary rows).  FAKE data only.
+spec_version: 1
+name: storage_a
+loan_id: TK-STO-A
+
+property:
+  property_name: Sample Storage A
+  property_type: self_storage
+  address: 400 Sample Road
+  city: Testburg
+  state: ZZ
+  zip: "99904"
+  cbsa_code: "99901"
+  nra_sf: 45000
+  unit_count: 300
+  quality_score: 3
+  year_built: 2012
+
+analysis:
+  as_of: 2026-09-30
+  as_of_label: 2026Q3
+
+loan:
+  current_balance: 3300000
+  maturity_date: 2035-02-10
+  origination_date: 2025-02-10
+  loan_amount: 3400000
+
+unit_mix:
+  - {unit_type: cc_small, units: 200, occupied: 180, avg_sf: 75, in_place_monthly: 120, market_monthly: 130}
+  - {unit_type: du_large, units: 100, occupied: 88, avg_sf: 300, in_place_monthly: 200, market_monthly: 190}
+
+rent_roll:
+  - {suite_id: ST-CC, tenant_name: Test Tenant Various, area_sf: 15000, rent_psf: 120, rent_basis: unit_month, unit_type: cc_small, unit_count: 200, occupied_units: 180, market_rent: 130}
+  - {suite_id: ST-DU, tenant_name: Test Tenant Various, area_sf: 30000, rent_psf: 200, rent_basis: unit_month, unit_type: du_large, unit_count: 100, occupied_units: 88, market_rent: 190}
+
+operations:
+  lines:
+    - {code: base_rent, label: Rental Income, section: revenue}
+    - {code: concessions, label: Move-in Discounts, section: revenue}
+    - {code: other_income, label: Ancillary Income, section: revenue}
+    - {code: real_estate_taxes, label: Real Estate Taxes, section: opex, recoverable: false}
+    - {code: insurance, label: Insurance, section: opex, recoverable: false}
+    - {code: utilities, label: Utilities, section: opex, recoverable: false}
+    - {code: repairs_maintenance, label: Repairs and Maintenance, section: opex, recoverable: false}
+    - {code: payroll, label: Payroll, section: opex, recoverable: false}
+    - {code: management_fee, label: Management Fee, section: opex, recoverable: false}
+    - {code: marketing, label: Marketing, section: opex, recoverable: false}
+  quarters:
+    - period_end: 2025-12-31
+      occupancy_pct: 0.89
+      amounts: {base_rent: 116000, concessions: 2000, other_income: 6000, real_estate_taxes: 12000, insurance: 3000, utilities: 4000, repairs_maintenance: 3000, payroll: 12000, management_fee: 7200, marketing: 2500}
+    - period_end: 2026-03-31
+      occupancy_pct: 0.89
+      amounts: {base_rent: 117000, concessions: 2200, other_income: 6100, real_estate_taxes: 12000, insurance: 3000, utilities: 4200, repairs_maintenance: 2800, payroll: 12000, management_fee: 7250, marketing: 2600}
+    - period_end: 2026-06-30
+      occupancy_pct: 0.893
+      amounts: {base_rent: 118000, concessions: 2100, other_income: 6200, real_estate_taxes: 12000, insurance: 3000, utilities: 3900, repairs_maintenance: 3100, payroll: 12100, management_fee: 7300, marketing: 2500}
+    - period_end: 2026-09-30
+      occupancy_pct: 0.893
+      amounts: {base_rent: 118500, concessions: 2000, other_income: 6300, real_estate_taxes: 12000, insurance: 3000, utilities: 4100, repairs_maintenance: 3000, payroll: 12100, management_fee: 7350, marketing: 2400}
+  annual:
+    - period_start: 2025-01-01
+      period_end: 2025-12-31
+      occupancy_pct: 0.88
+      amounts: {base_rent: 458000, concessions: 8500, other_income: 23500, real_estate_taxes: 46000, insurance: 11500, utilities: 15800, repairs_maintenance: 12000, payroll: 47000, management_fee: 28400, marketing: 10200}
+
+osar:
+  statement_date: 2026-10-31
+  period_start: 2025-10-01
+  period_end: 2026-09-30
+  occupancy_pct: 0.893
+  dscr_noi: 1.60
+  dscr_ncf: 1.55
+  normalized: {management_fee: 29500, marketing: 9000}
+
+appraisal:
+  appraiser: Sample Appraisal Co (fictitious)
+  effective_date: 2025-01-15
+  value_as_is: 5100000
+  cap_rate: 0.06
+  discount_rate: 0.08
+  exit_cap_rate: 0.065
+  noi: 300000
+  noi_basis: in_place
+  vacancy_pct: 0.11
+  occupancy: 0.89
+  market_rent:
+    - {unit_type: cc_small, rent: 130, basis: unit_month}
+    - {unit_type: du_large, rent: 190, basis: unit_month}

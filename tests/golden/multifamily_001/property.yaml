@@ -1,0 +1,18 @@
+# Golden loan multifamily_001 (synthetic; C.3). Not a real property.
+loan_id: multifamily_001
+property_name: Golden Apartments One (synthetic)
+address: 200 Example Way
+city: Sampleton
+state: TX
+zip: "99901"
+cbsa_code: "99901"
+property_type: multifamily
+subtype: "Residential: Apartment"
+quality_score: 3
+nra_sf: 87000
+unit_count: 100
+year_built: 2005
+fiscal_year_end_month: 12
+recovery_structure: null
+capital_items: []
+origination: {loan_amount: 14000000, date: 2024-12-20}

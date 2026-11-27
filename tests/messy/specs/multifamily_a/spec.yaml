@@ -1,0 +1,107 @@
+# Sample truth spec: small multifamily, unit-level rent roll.  FAKE data only.
+spec_version: 1
+name: multifamily_a
+loan_id: TK-MF-A
+
+property:
+  property_name: Sample Apartments A
+  property_type: multifamily
+  subtype: "Residential: Apartment"
+  address: 200 Sample Avenue
+  city: Testville
+  state: ZZ
+  zip: "99902"
+  cbsa_code: "99901"
+  nra_sf: 14000
+  unit_count: 16
+  quality_score: 3
+  year_built: 2008
+
+analysis:
+  as_of: 2026-09-30
+  as_of_label: 2026Q3
+
+loan:
+  current_balance: 1900000
+  maturity_date: 2034-11-20
+  origination_date: 2024-11-20
+  loan_amount: 1950000
+
+unit_mix:
+  - {unit_type: 1br, units: 8, occupied: 7, avg_sf: 650, in_place_monthly: 1450, market_monthly: 1500}
+  - {unit_type: 2br, units: 8, occupied: 7, avg_sf: 1100, in_place_monthly: 1850, market_monthly: 1900}
+
+rent_roll:
+  - {suite_id: U101, tenant_name: Test Tenant 101, area_sf: 650, rent_psf: 1425, rent_basis: unit_month, lease_start: 2025-11-01, lease_exp: 2026-10-31, unit_type: 1br, unit_count: 1, occupied_units: 1, market_rent: 1500}
+  - {suite_id: U102, tenant_name: Test Tenant 102, area_sf: 650, rent_psf: 1450, rent_basis: unit_month, lease_start: 2026-01-01, lease_exp: 2026-12-31, unit_type: 1br, unit_count: 1, occupied_units: 1, market_rent: 1500}
+  - {suite_id: U103, tenant_name: Test Tenant 103, area_sf: 650, rent_psf: 1475, rent_basis: unit_month, lease_start: 2026-03-01, lease_exp: 2027-02-28, unit_type: 1br, unit_count: 1, occupied_units: 1, market_rent: 1500}
+  - {suite_id: U104, tenant_name: VACANT, area_sf: 650, rent_basis: unit_month, unit_type: 1br, unit_count: 1, occupied_units: 0, market_rent: 1500}
+  - {suite_id: U105, tenant_name: Test Tenant 105, area_sf: 650, rent_psf: 1440, rent_basis: unit_month, lease_start: 2026-05-01, lease_exp: 2027-04-30, unit_type: 1br, unit_count: 1, occupied_units: 1, market_rent: 1500}
+  - {suite_id: U106, tenant_name: Test Tenant 106, area_sf: 650, rent_psf: 1460, rent_basis: unit_month, lease_start: 2026-06-01, lease_exp: 2027-05-31, unit_type: 1br, unit_count: 1, occupied_units: 1, market_rent: 1500}
+  - {suite_id: U107, tenant_name: Test Tenant 107, area_sf: 650, rent_psf: 1450, rent_basis: unit_month, lease_start: 2026-08-01, lease_exp: 2027-07-31, unit_type: 1br, unit_count: 1, occupied_units: 1, market_rent: 1500}
+  - {suite_id: U108, tenant_name: Test Tenant 150, area_sf: 650, rent_psf: 1450, rent_basis: unit_month, lease_start: 2026-02-01, lease_exp: 2027-01-31, unit_type: 1br, unit_count: 1, occupied_units: 1, market_rent: 1500}
+  - {suite_id: U201, tenant_name: Test Tenant 201, area_sf: 1100, rent_psf: 1825, rent_basis: unit_month, lease_start: 2025-12-01, lease_exp: 2026-11-30, unit_type: 2br, unit_count: 1, occupied_units: 1, market_rent: 1900}
+  - {suite_id: U202, tenant_name: Test Tenant 202, area_sf: 1100, rent_psf: 1850, rent_basis: unit_month, lease_start: 2026-01-01, lease_exp: 2026-12-31, unit_type: 2br, unit_count: 1, occupied_units: 1, market_rent: 1900}
+  - {suite_id: U203, tenant_name: Test Tenant 203, area_sf: 1100, rent_psf: 1875, rent_basis: unit_month, lease_start: 2026-04-01, lease_exp: 2027-03-31, unit_type: 2br, unit_count: 1, occupied_units: 1, market_rent: 1900}
+  - {suite_id: U204, tenant_name: Test Tenant 204, area_sf: 1100, rent_psf: 1840, rent_basis: unit_month, lease_start: 2026-05-01, lease_exp: 2027-04-30, unit_type: 2br, unit_count: 1, occupied_units: 1, market_rent: 1900}
+  - {suite_id: U205, tenant_name: VACANT, area_sf: 1100, rent_basis: unit_month, unit_type: 2br, unit_count: 1, occupied_units: 0, market_rent: 1900}
+  - {suite_id: U206, tenant_name: Test Tenant 206, area_sf: 1100, rent_psf: 1860, rent_basis: unit_month, lease_start: 2026-07-01, lease_exp: 2027-06-30, unit_type: 2br, unit_count: 1, occupied_units: 1, market_rent: 1900}
+  - {suite_id: U207, tenant_name: Test Tenant 207, area_sf: 1100, rent_psf: 1850, rent_basis: unit_month, lease_start: 2026-09-01, lease_exp: 2027-08-31, unit_type: 2br, unit_count: 1, occupied_units: 1, market_rent: 1900}
+  - {suite_id: U208, tenant_name: Test Tenant 150, area_sf: 1100, rent_psf: 1850, rent_basis: unit_month, lease_start: 2026-02-01, lease_exp: 2027-01-31, unit_type: 2br, unit_count: 1, occupied_units: 1, market_rent: 1900}
+
+operations:
+  lines:
+    - {code: base_rent, label: Gross Potential Rent, section: revenue}
+    - {code: vacancy_loss, label: Vacancy Loss, section: revenue}
+    - {code: concessions, label: Concessions, section: revenue}
+    - {code: other_income, label: Other Income, section: revenue}
+    - {code: real_estate_taxes, label: Real Estate Taxes, section: opex, recoverable: false}
+    - {code: insurance, label: Insurance, section: opex, recoverable: false}
+    - {code: utilities, label: Utilities, section: opex, recoverable: false}
+    - {code: repairs_maintenance, label: Repairs and Maintenance, section: opex, recoverable: false}
+    - {code: payroll, label: Payroll, section: opex, recoverable: false}
+    - {code: management_fee, label: Management Fee, section: opex, recoverable: false}
+    - {code: marketing, label: Marketing, section: opex, recoverable: false}
+    - {code: reserves, label: Replacement Reserves, section: capital}
+  quarters:
+    - period_end: 2025-12-31
+      occupancy_pct: 0.875
+      amounts: {base_rent: 80000, vacancy_loss: 8000, concessions: 1000, other_income: 4000, real_estate_taxes: 9000, insurance: 3000, utilities: 5500, repairs_maintenance: 4500, payroll: 8000, management_fee: 2200, marketing: 800, reserves: 1000}
+    - period_end: 2026-03-31
+      occupancy_pct: 0.875
+      amounts: {base_rent: 80500, vacancy_loss: 7500, concessions: 1200, other_income: 4100, real_estate_taxes: 9000, insurance: 3000, utilities: 6000, repairs_maintenance: 4000, payroll: 8000, management_fee: 2250, marketing: 700, reserves: 1000}
+    - period_end: 2026-06-30
+      occupancy_pct: 0.875
+      amounts: {base_rent: 81000, vacancy_loss: 7000, concessions: 800, other_income: 4200, real_estate_taxes: 9000, insurance: 3000, utilities: 5000, repairs_maintenance: 5000, payroll: 8200, management_fee: 2300, marketing: 900, reserves: 1000}
+    - period_end: 2026-09-30
+      occupancy_pct: 0.875
+      amounts: {base_rent: 81500, vacancy_loss: 7200, concessions: 900, other_income: 4300, real_estate_taxes: 9000, insurance: 3000, utilities: 5800, repairs_maintenance: 4700, payroll: 8200, management_fee: 2350, marketing: 850, reserves: 1000}
+  annual:
+    - period_start: 2025-01-01
+      period_end: 2025-12-31
+      occupancy_pct: 0.87
+      amounts: {base_rent: 316000, vacancy_loss: 31000, concessions: 4500, other_income: 15800, real_estate_taxes: 35000, insurance: 11600, utilities: 22000, repairs_maintenance: 18500, payroll: 31500, management_fee: 8900, marketing: 3200, reserves: 4000}
+
+osar:
+  statement_date: 2026-10-31
+  period_start: 2025-10-01
+  period_end: 2026-09-30
+  occupancy_pct: 0.875
+  dscr_noi: 1.42
+  dscr_ncf: 1.38
+  normalized: {vacancy_loss: 32000, management_fee: 9600, reserves: 4000}
+
+appraisal:
+  appraiser: Sample Appraisal Co (fictitious)
+  effective_date: 2024-10-10
+  value_as_is: 2750000
+  cap_rate: 0.055
+  discount_rate: 0.0725
+  exit_cap_rate: 0.06
+  noi: 150000
+  noi_basis: in_place
+  vacancy_pct: 0.07
+  occupancy: 0.9375
+  market_rent:
+    - {unit_type: 1br, rent: 1500, basis: unit_month}
+    - {unit_type: 2br, rent: 1900, basis: unit_month}

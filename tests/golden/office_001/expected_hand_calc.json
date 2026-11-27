@@ -1,0 +1,205 @@
+{
+  "as_of": "2026-09-30",
+  "capital_item_month": 8.966666666666667,
+  "cohorts": [
+    {
+      "annual_rent": 600000.0,
+      "area": 20000.0,
+      "bucket": 3,
+      "cohort_id": "office|3",
+      "months_to_expiry": 30.0,
+      "unit_type": "office"
+    },
+    {
+      "annual_rent": 480000.0,
+      "area": 15000.0,
+      "bucket": 5,
+      "cohort_id": "office|5",
+      "months_to_expiry": 60.0,
+      "unit_type": "office"
+    },
+    {
+      "annual_rent": 150000.0,
+      "area": 5000.0,
+      "bucket": "BEYOND",
+      "cohort_id": "office|BEYOND",
+      "months_to_expiry": 147.0,
+      "unit_type": "office"
+    },
+    {
+      "annual_rent": 0.0,
+      "area": 10000.0,
+      "bucket": "VACANT",
+      "cohort_id": "office|VACANT",
+      "months_to_expiry": null,
+      "unit_type": "office"
+    }
+  ],
+  "fiscal_year_labels": {
+    "2024-10-01..2025-09-30": 2025,
+    "2025-10-01..2026-09-30": 2026
+  },
+  "grid": {
+    "analysis_start": "2026-10-01",
+    "annual": {
+      "horizon_months": 132,
+      "k": 11,
+      "m": 12,
+      "n": 10,
+      "period_1": [
+        "2026-10-01",
+        "2027-09-30"
+      ],
+      "period_k": [
+        "2036-10-01",
+        "2037-09-30"
+      ]
+    },
+    "quarterly": {
+      "k": 44,
+      "m": 3,
+      "n": 40
+    }
+  },
+  "growth_index_market_rent_annual": [
+    1.0,
+    1.03,
+    1.0609,
+    1.092727,
+    1.1255088100000001,
+    1.1592740743,
+    1.1940522965290001,
+    1.2298738654248702,
+    1.2667700813876164,
+    1.304773183829245,
+    1.3439163793441222
+  ],
+  "in_place": {
+    "cap_deduct": 150000.0,
+    "cap_rate": 0.065,
+    "cap_source": "library",
+    "credit_loss": 14820.0,
+    "fixed_opex": 640000,
+    "management_fee": 44015.4,
+    "noi_capitalized": 768440.0,
+    "noi_in_place": 783164.6,
+    "noi_ip_vs_t12": 0.01916167820519491,
+    "noi_t12": 768440.0,
+    "rev_components": {
+      "contract_rent": 1230000.0,
+      "other_income_base": 60000.0,
+      "recoveries": 192000.0
+    },
+    "rev_in_place": 1482000.0,
+    "value": 11672153.846153846,
+    "value_before_deduct": 11822153.846153846,
+    "value_rounded": 11672000.0
+  },
+  "indexing": {
+    "A": 1.0181243802938222,
+    "convention": "w0=(q0_end-d0).days/days(q0); w1=((as_of-q1_start).days+1)/days(q1)",
+    "value": 11199368.183232045,
+    "value_market": 11199368.183232045,
+    "w0": 0.5,
+    "w1": 1.0
+  },
+  "loan_id": "office_001",
+  "occupancy": 0.8,
+  "recovery": {
+    "efficiency": 0.4,
+    "occ_hist": 0.8,
+    "rec_opex_hist": 600000.0,
+    "recoveries_ip": 192000.0,
+    "reimb_hist": 192000.0,
+    "stop_0": 360000.0,
+    "structure": "base_year"
+  },
+  "restated": {
+    "general_admin": {
+      "base_amount": 41200.0,
+      "gap_months": 12.0,
+      "growth_key": "opex",
+      "rate": 0.03,
+      "statement_amount": 40000
+    },
+    "insurance": {
+      "base_amount": 51500.0,
+      "gap_months": 12.0,
+      "growth_key": "insurance->opex",
+      "rate": 0.03,
+      "statement_amount": 50000
+    },
+    "management_fee": {
+      "base_amount": 44866.8,
+      "gap_months": 12.0,
+      "growth_key": "opex",
+      "rate": 0.03,
+      "statement_amount": 43560
+    },
+    "parking": {
+      "base_amount": 61800.0,
+      "gap_months": 12.0,
+      "growth_key": "other_income->market_rent",
+      "rate": 0.03,
+      "statement_amount": 60000
+    },
+    "real_estate_taxes": {
+      "base_amount": 306000.0,
+      "gap_months": 12.0,
+      "growth_key": "tax",
+      "rate": 0.02,
+      "statement_amount": 300000
+    },
+    "repairs_maintenance": {
+      "base_amount": 103000.0,
+      "gap_months": 12.0,
+      "growth_key": "opex",
+      "rate": 0.03,
+      "statement_amount": 100000
+    },
+    "utilities": {
+      "base_amount": 154500.0,
+      "gap_months": 12.0,
+      "growth_key": "utilities->opex",
+      "rate": 0.03,
+      "statement_amount": 150000
+    }
+  },
+  "suites": [
+    {
+      "annual_rent": 600000.0,
+      "bucket": 3,
+      "months_to_expiry": 30.0,
+      "quantity": 20000,
+      "suite_id": "S100",
+      "vacant": false
+    },
+    {
+      "annual_rent": 480000.0,
+      "bucket": 5,
+      "months_to_expiry": 60.0,
+      "quantity": 15000,
+      "suite_id": "S200",
+      "vacant": false
+    },
+    {
+      "annual_rent": 150000.0,
+      "bucket": "BEYOND",
+      "months_to_expiry": 147.0,
+      "quantity": 5000,
+      "suite_id": "S300",
+      "vacant": false
+    },
+    {
+      "annual_rent": 0.0,
+      "quantity": 10000,
+      "suite_id": "S400",
+      "vacant": true
+    }
+  ],
+  "total_annual_rent": 1230000.0,
+  "vacant_split": {
+    "lease_up": 5000.0,
+    "structural": 5000.0
+  }
+}

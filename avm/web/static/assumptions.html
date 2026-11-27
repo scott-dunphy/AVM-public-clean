@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assumption library</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="brand">MetLife Investment Management<small>Collateral valuation</small></span>
+  <nav>
+    <a href="/valuate">Value a loan</a>
+    <a href="/valuations">Valuations</a>
+    <a href="/batches">Batches</a>
+    <a href="/flags">Flags</a>
+    <a href="/monitor">Loan monitor</a>
+    <a href="/assumptions" aria-current="page">Assumption library</a>
+    <a href="/rent-index">Rent growth</a>
+  </nav>
+</div></header>
+<main><div class="wrap">
+  <h1>Assumption library</h1>
+  <p class="lead">Low, base and high by property type and CBSA. Saving an edit writes a new version; earlier versions are kept unchanged and runs keep the revision they used.</p>
+  <div class="controls">
+    <label>Property type <select id="f-type"></select></label>
+    <label>CBSA <select id="f-cbsa"></select></label>
+    <label>Field <select id="f-field"></select></label>
+    <label>Library revision <select id="f-rev"></select></label>
+    <button type="button" id="new-row">New row</button>
+  </div>
+  <section class="panel" id="excel">
+    <h2>Excel</h2>
+    <p class="muted">Download the library (as of the revision chosen above) as an Excel template, edit it, and upload it. You see every change before saving. Saving adds one new library revision; earlier values are never overwritten, so the full history stays available below and in each row's History.</p>
+    <div class="upload-row">
+      <a id="xlsx-download" href="/api/assumptions/template.xlsx">Download Excel template</a>
+    </div>
+    <form id="xlsx-form" class="edit">
+      <label class="wide">Edited template (.xlsx) <input id="xlsx-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required></label>
+      <label>Your name <input id="xlsx-editor" required autocomplete="name"></label>
+      <label class="wide">Reason for the change <input id="xlsx-reason" required minlength="3"></label>
+      <div class="actions">
+        <button type="submit" id="xlsx-preview">Preview changes</button>
+        <button type="button" class="primary" id="xlsx-save" disabled>Save as new revision</button>
+      </div>
+    </form>
+    <div id="xlsx-result"></div>
+  </section>
+  <div id="status"></div>
+  <section id="editor" class="panel hidden" aria-live="polite"></section>
+  <section id="history" class="panel hidden"></section>
+  <div id="grid"></div>
+  <h2>Library revisions</h2>
+  <p class="muted">Every change to the library, newest first. Each revision can be viewed (choose it above) or downloaded as it stood.</p>
+  <div id="revisions"></div>
+</div></main>
+<footer><div class="wrap">{{FOOTER}}</div></footer>
+<script src="/static/app.js"></script>
+<script src="/static/assumptions.js"></script>
+<script src="/static/assumptions_excel.js"></script>
+</body>
+</html>

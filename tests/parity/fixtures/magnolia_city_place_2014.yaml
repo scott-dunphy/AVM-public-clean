@@ -1,0 +1,314 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source). Every figure below
+# is checked against the source by tests/parity/test_fixture_catalog.py.
+# As-is ARGUS run (first of the two printed runs: FY beginning 3/1/2014, primary rate 8.75%).
+id: magnolia_city_place_2014
+name: Magnolia City Place (Northgate Shopping Center), 655 Fieldstown Road, Gardendale AL
+source_url: https://www.sec.gov/Archives/edgar/data/891919/000119312515349412/d22203dex16c7.htm
+accession: 0001193125-15-349412
+source:
+  authority: SEC
+  file: sec_0001193125-15-349412_dex16c7.htm
+  sha256: d624e4868ecaf8e99db00a76a152cc7bc66a61f4f1f8dfabfb674a0efb43eeca
+  locator: >-
+    Report p.94-98 DCF assumption summary; ARGUS "Schedule Of Prospective Cash Flow" (as-is run,
+    FY beginning 3/1/2014, Page 1) and "Prospective Present Value" (Page 2, 8.00%-9.50% columns);
+    p.103 Conclusion of Income Capitalization Approach; Addendum G ARGUS Presentation Rent Roll
+    (Pages 1-3) and Input Assumptions (Pages 1-17)
+  form: SC 13E3/A
+  exhibit: Exhibit 16(c)(7)
+  appraiser: CBRE, Inc.
+  software: ARGUS Ver. 15.0.1.26
+property_type: retail
+valuation_date: 2014-02-20
+analysis_start: 2014-03-01
+fiscal_year_end_month: 2
+tier: B
+nra_sf: 185491
+published:
+  value: 13741401
+  value_basis: >-
+    As Is DCF: ARGUS Total Property Present Value at 8.75% (unrounded matrix cell) of the as-is run
+    (FY beginning 3/1/2014). The prospective as-stabilized run (PV as of 2/1/2015, 8.25%) is not used.
+  concluded_value: 13750000
+  discount_rate: 0.0875
+  discount_rate_decimals: 2
+  exit_cap: 0.0775
+  exit_cap_decimals: 2
+  selling_cost: 0.02
+  reversion_net: 25806186
+  hold_years: 10
+  timing: end
+  terminal_basis: forward
+  annual:
+    base_rent: [1006637, 1956900, 1954191, 1967968, 1921548, 2102861, 2122975, 2130246, 2123248, 2165431, 2065360]  # Scheduled Base Rental Revenue
+    recoveries: [341354, 575677, 586952, 599402, 551794, 625544, 642789, 657521, 669538, 687726, 675127]
+    potential_gross_revenue: [1347991, 2532577, 2541143, 2567370, 2473342, 2728405, 2765764, 2787767, 2792786, 2853157, 2740487]
+    vacancy: [60780, 132915, 128679, 130504, 113894, 114286, 141417, 142778, 132571, 145742, 16035]  # General Vacancy
+    credit_loss: [6078, 13291, 13307, 13498, 13684, 13841, 14142, 14278, 14245, 14574, 13094]
+    egi: [1281133, 2386371, 2399157, 2423368, 2345764, 2600278, 2610205, 2630711, 2645970, 2692841, 2711358]
+    opex: [617394, 675757, 690775, 706615, 718752, 744556, 760968, 778201, 795636, 814757, 833172]  # includes Replacement Reserve
+    noi: [663739, 1710614, 1708382, 1716753, 1627012, 1855722, 1849237, 1852510, 1850334, 1878084, 1878186]
+    ti: [614200, 0, 0, 10500, 387091, 11031, 22382, 0, 11879, 0, 164604]
+    lc: [208900, 0, 0, 9246, 173075, 7348, 23306, 0, 10208, 0, 118038]
+    capital_items: [7271960, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]  # Redevelopment Costs
+    capital: [8095060, 0, 0, 19746, 560166, 18379, 45688, 0, 22087, 0, 282642]
+    cash_flow: [-7431321, 1710614, 1708382, 1697007, 1066846, 1837343, 1803549, 1852510, 1828247, 1878084]
+  cross_check:
+    base_rental_revenue: [1006637, 1956900, 1959066, 1975427, 2093981, 2131420, 2129243, 2130246, 2136973, 2165431, 2230640]
+    absorption_turnover_vacancy: [0, 0, 4875, 4973, 136802, 26808, 0, 0, 10980, 0, 127676]
+    base_rent_abatements: [0, 0, 0, 2486, 35631, 1751, 6268, 0, 2745, 0, 37604]
+    pv_cash_flows_at_8_75: 2587387
+    pv_resale_at_8_75: 11154014
+    rounded_to_thousands_at_8_75: 13741000
+    total_cash_flow_undiscounted: 7951261
+  value_matrix:
+    - {discount_rate: 0.08, exit_cap: 0.0775, value: 14864117}
+    - {discount_rate: 0.0825, exit_cap: 0.0775, value: 14480926}
+    - {discount_rate: 0.085, exit_cap: 0.0775, value: 14106766}
+    - {discount_rate: 0.0875, exit_cap: 0.0775, value: 13741401}
+    - {discount_rate: 0.09, exit_cap: 0.0775, value: 13384601}
+    - {discount_rate: 0.0925, exit_cap: 0.0775, value: 13036145}
+    - {discount_rate: 0.095, exit_cap: 0.0775, value: 12695817}
+# Rent roll: ARGUS Presentation Rent Roll (as of Mar-2014, 22 lease records, as printed).
+# rent_psf = rate in effect at analysis start (3/2014) per the printed Detail Base Rent steps;
+# for leases starting later, the starting contract rate. Dates: first day of the printed start
+# month, last day of the printed expiration month.
+rent_roll:
+  - {suite_id: "301", tenant_name: Hobby Lobby, area_sf: 61137, rent_psf: 5.50, rent_basis: psf_year, lease_start: 2013-07-01, lease_exp: 2018-06-30, unit_type: anchor, recovery_type: net}
+  - {suite_id: "201", tenant_name: Publix, area_sf: 45600, rent_psf: 11.85, rent_basis: psf_year, lease_start: 2014-11-01, lease_exp: 2034-10-31, unit_type: anchor, recovery_type: net}
+  - {suite_id: "302", tenant_name: TJ Maxx, area_sf: 26918, rent_psf: 7.25, rent_basis: psf_year, lease_start: 2014-11-01, lease_exp: 2024-11-30, unit_type: junior_anchor, recovery_type: net}
+  - {suite_id: "200", tenant_name: Dollar Tree (08/13), area_sf: 20731, rent_psf: 5.85, rent_basis: psf_year, lease_start: 2003-04-01, lease_exp: 2014-03-31, unit_type: junior_anchor, recovery_type: net}
+  - {suite_id: "303", tenant_name: Petco, area_sf: 12000, rent_psf: 19.00, rent_basis: psf_year, lease_start: 2015-01-01, lease_exp: 2024-12-31, unit_type: junior_anchor, recovery_type: net}
+  - {suite_id: "207", tenant_name: Dollar Tree (04/14), area_sf: 12000, rent_psf: 5.85, rent_basis: psf_year, lease_start: 2014-04-01, lease_exp: 2018-04-30, unit_type: junior_anchor, recovery_type: net}
+  - {suite_id: "206", tenant_name: Shoe Show (04/14), area_sf: 5200, rent_psf: 9.85, rent_basis: psf_year, lease_start: 2014-04-01, lease_exp: 2024-08-31, unit_type: inline_large, recovery_type: net}
+  - {suite_id: "310", tenant_name: Shoe Show (08/13), area_sf: 4300, rent_psf: 9.00, rent_basis: psf_year, lease_start: 1988-08-01, lease_exp: 2014-03-31, unit_type: inline_large, recovery_type: net}
+  - {suite_id: "304", tenant_name: Aspen Dental, area_sf: 4000, rent_psf: 27.50, rent_basis: psf_year, lease_start: 2015-01-01, lease_exp: 2024-12-31, unit_type: inline_large, recovery_type: net}
+  - {suite_id: "203", tenant_name: CATO, area_sf: 3900, rent_psf: 11.00, rent_basis: psf_year, lease_start: 2013-07-01, lease_exp: 2017-01-31, unit_type: inline_large, recovery_type: net}
+  - {suite_id: "202", tenant_name: Palm Beach Tan, area_sf: 2920, rent_psf: 20.00, rent_basis: psf_year, lease_start: 2015-01-01, lease_exp: 2019-12-31, unit_type: inline_small, recovery_type: net}
+  - {suite_id: "401", tenant_name: Starbucks, area_sf: 1816, rent_psf: 40.00, rent_basis: psf_year, lease_start: 2014-09-01, lease_exp: 2024-08-31, unit_type: restaurant_outparcel, recovery_type: net}
+  - {suite_id: "204", tenant_name: Firehouse Subs, area_sf: 1800, rent_psf: 20.00, rent_basis: psf_year, lease_start: 2015-01-01, lease_exp: 2019-12-31, unit_type: inline_small, recovery_type: net}
+  - {suite_id: "106", tenant_name: Head Start, area_sf: 1500, rent_psf: 13.84, rent_basis: psf_year, lease_start: 2013-07-01, lease_exp: 2024-12-31, unit_type: inline_small, recovery_type: net, escalation_pct: 0.03}
+  - {suite_id: "101", tenant_name: Republic Finance (11/14), area_sf: 1500, rent_psf: 21.00, rent_basis: psf_year, lease_start: 2014-11-01, lease_exp: 2018-12-31, unit_type: inline_small, recovery_type: net}
+  - {suite_id: "102", tenant_name: H&R Block, area_sf: 1000, rent_psf: 9.00, rent_basis: psf_year, lease_start: 2010-05-01, lease_exp: 2025-04-30, unit_type: inline_small, recovery_type: net}
+  - {suite_id: "205", tenant_name: AccuQuest, area_sf: 1200, rent_psf: 21.00, rent_basis: psf_year, lease_start: 2014-08-01, lease_exp: 2019-07-31, unit_type: anchor, recovery_type: net}
+  - {suite_id: "105", tenant_name: Nail Model, area_sf: 1000, rent_psf: 21.13, rent_basis: psf_year, lease_start: 2008-04-01, lease_exp: 2019-12-31, unit_type: inline_small, recovery_type: net}
+  - {suite_id: "104", tenant_name: Gold Plus, area_sf: 1000, rent_psf: 20.00, rent_basis: psf_year, lease_start: 2015-01-01, lease_exp: 2019-12-31, unit_type: inline_small, recovery_type: net}
+  - {suite_id: "103", tenant_name: State Farm, area_sf: 1000, rent_psf: 20.00, rent_basis: psf_year, lease_start: 2015-01-01, lease_exp: 2019-12-31, unit_type: inline_small, recovery_type: net}
+  - {suite_id: "103-asis", tenant_name: Republic Finance (As Is), area_sf: 1000, rent_psf: 19.00, rent_basis: psf_year, lease_start: 2010-12-01, lease_exp: 2014-10-31, unit_type: inline_small, recovery_type: net}
+  - {suite_id: OP, tenant_name: Wells Fargo, area_sf: 1, rent_psf: 3850, rent_basis: total_month, lease_start: 2003-10-01, lease_exp: 2043-12-31, unit_type: bank, recovery_type: none}
+opex_year1:
+  real_estate_taxes: 185892
+  insurance: 37098
+  repairs_maintenance: 278237   # Common Area Maintenance
+  management_fee: 51245
+  other_opex: 37098             # Non-Reimbursables
+  reserves: 27824               # Replacement Reserve, inside Total Operating Expenses (above NOI)
+superseded_suites: ["200", "310", "103-asis"]   # Dollar Tree (08/13), Shoe Show (08/13), Republic Finance (As Is): relocated within the centre
+rent_check_waiver: >-
+  As-is redevelopment: most printed leases are signed leases starting in 2014-2015 (Publix, TJ Maxx,
+  Petco, ...), so year-1 base rent (1,006,637) is about half the rent roll's annualized contract rent.
+market:
+  anchor:
+    market_rent: 7.00
+    rent_basis: psf_year
+    market_rent_growth: [0.0, 0.0, 0.02]
+    renewal_prob: 0.75
+    downtime_months: 12
+    term_years: 10
+    free_rent_new_months: 3
+    free_rent_renewal_months: 0
+    ti_new_psf: 20.00
+    ti_renewal_psf: 0.00
+    lc_new_pct: 0.05
+    lc_renewal_pct: 0.025
+    recovery_type: net
+    rent_step: 10% in Yr 6
+    blended_downtime_months: 3
+    notes: ARGUS category "Anchor"; CBRE table blended down time 3 months.
+  junior_anchor:
+    market_rent: 10.00
+    rent_basis: psf_year
+    market_rent_growth: [0.0, 0.0, 0.02]
+    renewal_prob: 0.75
+    downtime_months: 9
+    term_years: 7
+    free_rent_new_months: 3
+    free_rent_renewal_months: 0
+    ti_new_psf: 15.00
+    ti_renewal_psf: 0.00
+    lc_new_pct: 0.05
+    lc_renewal_pct: 0.025
+    recovery_type: net
+    rent_step: 10% in Yr 6
+    blended_downtime_months: 2
+    notes: ARGUS category "Junior Anchor".
+  inline_large:
+    market_rent: 15.00
+    rent_basis: psf_year
+    market_rent_growth: [0.0, 0.0, 0.02]
+    renewal_prob: 0.75
+    downtime_months: 6
+    term_years: 5
+    free_rent_new_months: 2
+    free_rent_renewal_months: 0
+    ti_new_psf: 10.00
+    ti_renewal_psf: 0.00
+    lc_new_pct: 0.05
+    lc_renewal_pct: 0.025
+    recovery_type: net
+    blended_downtime_months: 2
+    notes: ARGUS category "In-Line - Large"; no rent changes.
+  inline_small:
+    market_rent: 18.00
+    rent_basis: psf_year
+    market_rent_growth: [0.0, 0.0, 0.02]
+    renewal_prob: 0.75
+    downtime_months: 6
+    term_years: 5
+    free_rent_new_months: 2
+    free_rent_renewal_months: 0
+    ti_new_psf: 10.00
+    ti_renewal_psf: 0.00
+    lc_new_pct: 0.05
+    lc_renewal_pct: 0.025
+    recovery_type: net
+    blended_downtime_months: 2
+    notes: ARGUS category "In-Line - Small"; no rent changes.
+  restaurant_outparcel:
+    market_rent: 40.00
+    rent_basis: psf_year
+    market_rent_growth: [0.0, 0.0, 0.02]
+    renewal_prob: 0.70
+    downtime_months: 6
+    term_years: 10
+    free_rent_new_months: 6
+    free_rent_renewal_months: 0
+    ti_new_psf: 20.00
+    ti_renewal_psf: 0.00
+    lc_new_pct: 0.05
+    lc_renewal_pct: 0.025
+    recovery_type: net
+    rent_step: 10% in Yr 6
+    blended_downtime_months: 2
+    notes: >-
+      ARGUS category "Restaurant Outparcel"; renewal probability 70 in the ARGUS input (the CBRE
+      summary table prints 75%; the fixture follows ARGUS, see errata).
+  bank:
+    market_rent: 45000.00
+    rent_basis: total_year
+    market_rent_growth: [0.0, 0.0, 0.02]
+    renewal_prob: 0.75
+    downtime_months: 12
+    term_years: 10
+    free_rent_new_months: 6
+    free_rent_renewal_months: 0
+    ti_new_psf: 0.00
+    ti_renewal_psf: 0.00
+    lc_new_pct: 0.05
+    lc_renewal_pct: 0.025
+    recovery_type: none
+    rent_step: 10% in Yr 6
+    notes: >-
+      ARGUS category "Bank" (Wells Fargo ground lease, 1 SF); ARGUS prints Market Rent 45,000.00
+      "$/SqFt/Yr" on 1 SF, i.e. $45,000/yr; Reimbursements None. Not in the CBRE summary table.
+assumptions:
+  income_growth: "0% in Yrs 2&3; 2% thereafter (ARGUS Market Rent inflation 0, 0, 2, 2, ...)"
+  expense_growth: 0.025
+  general_inflation: 0.025
+  real_estate_tax_growth: 0.025
+  general_vacancy: "10% of PGR (ARGUS primary rate); 0% for tenant group Publix & Hobby Lobby; reduced by absorption & turnover vacancy"
+  credit_loss: "1% of PGR (ARGUS primary rate); 0% for tenant group Publix & Hobby Lobby"
+  stabilized_credit_loss_cbre: 0.0055
+  management_fee_pct_egr: 0.04
+  insurance_psf: 0.20
+  cam_psf: 1.50
+  non_reimbursables_psf: 0.20
+  reserves_psf: 0.15
+  real_estate_taxes_year1: 185892
+  redevelopment_cost: "727,196 per month March-December 2014 (Year 1 total 7,271,960, uninflated)"
+  resale: "Capitalize NOI Adjusted for Full Occupancy; Cap Rate 7.75; Resale Adjustment(s): 2; Apply Rate to following year income: Yes"
+  current_occupancy: 0.6047
+  stabilized_occupancy: 0.9449
+  lease_up_period_months: 11
+evidence:
+  - {field: published.value, printed: "Total Property Present Value | | | | | | $ | 14,864,117 | | | $ | 14,480,926 | | | $ | 14,106,766 | | | $ | 13,741,401"}
+  - {field: published.discount_rate, printed: "Discount Rate - As Is | | 8.75%"}
+  - {field: published.exit_cap, printed: "Terminal Capitalization Rate | | 7.75%"}
+  - {field: published.selling_cost, printed: "Cost of Sale | | 2.00%"}
+  - {field: published.reversion_net, printed: "Property Resale @ 7.75% Cap | | | 25,806,186"}
+  - {field: published.concluded_value, printed: "Discounted Cash Flow Analysis | | $ | 13,750,000"}
+  - {field: published.hold_years, printed: "Terms of Analysis | | 10 Years"}
+  - {field: published.timing, printed: "Discount Method: Annually (Endpoint on Cash Flow & Resale)"}
+  - {field: valuation_date, printed: "Market Value As Is On | | | February 20, 2014"}
+  - {field: analysis_start, printed: "In Inflated Dollars for the Fiscal Year Beginning 3/1/2014"}
+  - {field: nra_sf, printed: "Property Size | | | 185,491 SqFt"}
+  - {field: assumptions.resale, printed: "Capitalize NOI Adjusted for Full Occupancy | Cap Rate: | | 7.75 | Resale Adjustment(s): | | 2 | Apply Rate to following year income: Yes"}
+  - {field: assumptions.expense_growth, printed: "Expense Growth | | 2.50%"}
+  - {field: assumptions.income_growth, printed: "0% in Yrs 2&3; | | | | | | | | | Income Growth | | 2% thereafter"}
+  - {field: assumptions.general_vacancy, printed: "General Vacancy | | | Method: | | Percent of Potential Gross Revenue | Primary Rate: | | 10"}
+  - {field: market, printed: "Market Rent ($/SF/Yr.) | | $7.00 | | $10.00 | | $15.00 | | $18.00 | | $40.00 | Concessions | | 3 Months | | 3 Months | | 2 Months | | 2 Months | | 6 Months"}
+  - {field: market, printed: "Tenant Improvements (New Tenants) | | $20.00 | | $15.00 | | $10.00 | | $10.00 | | $20.00 | Tenant Improvements (Renewals) | | $0.00 | | $0.00 | | $0.00 | | $0.00 | | $0.00 | Average Lease Term | | 10 Years | | 7 Years | | 5 Years | | 5 Years | | 10 Years | Renewal Probability | | 75% | | 75% | | 75% | | 75% | | 75%"}
+  - {field: market, printed: "New Leases | | 5.0% | | 5.0% | | 5.0% | | 5.0% | | 5.0% | Renewal Leases | | 2.5% | | 2.5% | | 2.5% | | 2.5% | | 2.5% | Down Time Before New Tenant Leases | | 12 Months | | 9 Months | | 6 Months | | 6 Months | | 6 Months | Blended Down Time Between Leases | | 3 Months | | 2 Months | | 2 Months | | 2 Months | | 2 Months"}
+  - {field: market.restaurant_outparcel, printed: "Leasing Assumptions Category: Restaurant Outparcel Lease Status: Speculative | | | | | | | | | | | | | | | New Market | | | Renewal Mkt | | | Unit of Measure | | Renewal Probability | | | | | | | 70"}
+  - {field: market.bank, printed: "Leasing Assumptions Category: Bank Lease Status: Speculative | | | | | | | | | | | | | | | New Market | | | Renewal Mkt | | | Unit of Measure | | Renewal Probability | | | | | | | 75 | | | | Percent | | Market Rent | | | 45,000.00"}
+  - {field: rent_roll, printed: "Presentation Rent Roll & Current Term Tenant Summary As of Mar-2014 for 185,491 Square Feet"}
+  - {field: rent_roll, printed: "Total Occupied SqFt | | | 94,569"}
+errata:
+  - >-
+    Body RENT ROLL ANALYSIS table (report p.82) conflicts with the ARGUS rent roll on several dates:
+    Hobby Lobby start Jul-03 (ARGUS Jul-2013); Publix expiration Dec-34 (ARGUS Oct-2034, 240 months);
+    CATO start Nov-06 (ARGUS Jul-2013); Head Start Aug-99 to Jul-17 (ARGUS Jul-2013 to Dec-2024);
+    H&R Block expiration Apr-15 (ARGUS Apr-2025). It also shows post-step rents (Head Start 19.05,
+    H&R Block 21.00, Nail Model 23.01, Wells Fargo $46,200/yr). The fixture follows ARGUS.
+  - AccuQuest (Suite 205, 1,200 SF in-line space) is assigned ARGUS market category "Anchor"; kept as printed (unit_type anchor).
+  - Restaurant Outparcel renewal probability is 70 in the ARGUS input but 75% in the CBRE DCF summary table; the fixture follows ARGUS.
+  - >-
+    The ARGUS Presentation Rent Roll prints start-of-term rates for leases with detail steps
+    (Dollar Tree 200 $4.83, Shoe Show 310 $8.00, Nail Model $0.00, Wells Fargo $42,000/yr with the
+    Oct-2013 change overflowing as "*******"), not the rates in effect at Mar-2014.
+unconfirmed:
+  - Gross resale price and the two "Resale Adjustment(s)" are not printed; only the net Property Resale (25,806,186) and the 2.00% Cost of Sale are. The capitalized full-occupancy-adjusted Year 11 NOI cannot be confirmed.
+  - Individual tenant renewal probabilities and free rent are not printed per lease (category defaults apply); free_rent_months left null.
+notes:
+  - >-
+    Valuation scenarios: As Is (Feb 20, 2014; DCF 13,750,000 at 8.75%) and Prospective As Complete &
+    Stabilized (Feb 1, 2015; DCF 23,100,000 at 8.25%). This fixture is the as-is run.
+  - >-
+    Terminal: reversion_net path. Year 11 NOI 1,878,186 / 7.75% x (1 - 2%) = 23,749,965, far below the
+    printed net resale 25,806,186, because ARGUS capitalizes Year 11 NOI "Adjusted for Full Occupancy"
+    (Year 11 carries 127,676 absorption & turnover vacancy and 37,604 abatements) with 2 unprinted resale
+    adjustments. The printed PV of the resale at 8.75% (11,154,014) equals 25,806,186 / 1.0875^10.
+  - >-
+    annual.base_rent is ARGUS "Scheduled Base Rental Revenue" (Base Rental Revenue less Absorption &
+    Turnover Vacancy and Base Rent Abatements), so base_rent + recoveries = potential_gross_revenue.
+    The pre-deduction row and the two deductions are in published.cross_check.
+  - annual.vacancy is ARGUS General Vacancy only; absorption & turnover vacancy is already netted in base_rent.
+  - Year 1 capital includes Redevelopment Costs 7,271,960 (capital_items), TI 614,200 and LC 208,900; Year 1 cash flow is negative.
+  - Replacement Reserve is inside Total Operating Expenses (above NOI), so it is in annual.opex and opex_year1.reserves, not in capital.
+  - >-
+    Rent roll: 22 ARGUS lease records as printed, including three relocation leases marked "ReAbsorb"
+    on expiry (Dollar Tree (08/13) Suite 200 and Shoe Show (08/13) Suite 310 expiring Mar-2014,
+    Republic Finance (As Is) Suite 103 expiring Oct-2014; suite_id "103-asis" distinguishes it from
+    State Farm's later lease of Suite 103). Rows less these three total 185,492 SF vs ARGUS Property
+    Size 185,491 (Wells Fargo 1 SF). No VACANT rows are printed; at Mar-2014 ARGUS reports 94,569 SF
+    occupied and 90,922 SF available (future-start leases). GLA as is 156,671 SF; upon completion 173,576 SF.
+  - >-
+    Rent steps (ARGUS Detail Base Rent): TJ Maxx 7.25, 7.75 from month 61 (Nov-2019); Dollar Tree 200
+    4.83 (4/03), 5.35 (5/08), 5.85 (5/13); Shoe Show 310 8 (8/88), 7 (4/91), 8 (10/92), 6.5 (9/93),
+    6.5 (9/95), 9 (9/98), 9 (9/06); Head Start 13.84 (8/12), 19.05 (11/14), then 3% annual from 11/15
+    (escalation_pct 0.03 applies from 11/15 only); H&R Block 9 (5/10), 21 (11/14); Nail Model 21.13
+    (6/13), 22.18 (6/14), 23.01 (11/14); Wells Fargo $3,500/mo (10/03), $3,850/mo (10/13).
+  - >-
+    Recoveries: most new leases use reimbursement category "TI+(CM+10%)" (pro rata taxes and insurance,
+    CAM and management fee at 110%); Head Start "TI+(CM+15%)"; Hobby Lobby and CATO "Net"; Publix,
+    TJ Maxx, Dollar Tree, Shoe Show, Republic Finance and Nail Model have tenant-specific net categories
+    (some with CAM caps/minimums such as 0.46, 0.75, 1.6 $/SF/yr); Wells Fargo pays no reimbursement.
+    The schema's recovery_type cannot express the admin markups or caps.
+  - >-
+    Contract leasing costs (ARGUS Leasing Cost): TJ Maxx TI $300,000; Petco $15.00/SF TI; Aspen Dental,
+    Palm Beach Tan, Firehouse Subs, AccuQuest, Gold Plus, State Farm, Republic Finance (11/14) $10.00/SF
+    TI; 5.0%/2.5% LC for those with LC category. The schema has no per-lease TI/LC columns.
+  - >-
+    Market rent growth list is [Yr 2, Yr 3, Yr 4 on] = 0%, 0%, 2%. Market rent abatements: Anchor and
+    Junior Anchor 3/0 months, In-Line 2/0, Restaurant and Bank 6/0. "10% in Yr 6" = rent step of 10%
+    in lease year 6.

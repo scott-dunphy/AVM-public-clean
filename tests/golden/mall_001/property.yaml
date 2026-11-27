@@ -1,0 +1,19 @@
+# Golden loan mall_001 (synthetic; C.3). Not a real property.
+loan_id: mall_001
+property_name: Golden Mall One (synthetic)
+address: 600 Example Way
+city: Sampleton
+state: TX
+zip: "99901"
+cbsa_code: "99901"
+property_type: mall
+subtype: "Retail: Mall"
+quality_score: 3
+nra_sf: 200000
+anchor_owned_sf: 150000
+year_built: 1988
+year_renovated: 2016
+fiscal_year_end_month: 12
+recovery_structure: net
+capital_items: []
+origination: {loan_amount: 25000000, date: 2024-10-30}

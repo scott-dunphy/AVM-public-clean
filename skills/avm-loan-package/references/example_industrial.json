@@ -1,0 +1,413 @@
+{
+  "format": "avm.loan_package.v1",
+  "loan_id": "S28",
+  "as_of": "2026-09-30",
+  "prepared_by": "claude-chat",
+  "documents": [
+    {
+      "file_name": "S28_appraisal_report.pdf",
+      "kind": "appraisal",
+      "sha256": "bc005ce7aef52393c84507fd07af88b748330eddcebb70846faec64a494d4508"
+    },
+    {
+      "file_name": "S28_operating_statement_quarterly.pdf",
+      "kind": "operating_statement",
+      "sha256": "d8a755d2ced525ae7ad7ff7a33a0929c90f00bd72a739a2cb04b7d4ada9c13c0"
+    },
+    {
+      "file_name": "S28_rent_roll.xlsx",
+      "kind": "rent_roll",
+      "sha256": "380bc21a59eb0aeaadea7ca09aaa84d2c4e8bb59310444e3a9336d6726b8007e"
+    }
+  ],
+  "property": {
+    "loan_id": "S28",
+    "property_name": "Loan S28",
+    "address": "[PLACEHOLDER]",
+    "city": "[PLACEHOLDER]",
+    "state": "XX",
+    "zip": "00000",
+    "cbsa_code": null,
+    "property_type": "industrial",
+    "subtype": null,
+    "quality_score": 3,
+    "nra_sf": 210000,
+    "unit_count": null,
+    "year_built": null,
+    "fiscal_year_end_month": 12,
+    "recovery_structure": null,
+    "capital_items": [],
+    "origination": {
+      "loan_amount": 15200000,
+      "date": "2023-02-28"
+    }
+  },
+  "rent_roll": [
+    {
+      "suite_id": "100",
+      "tenant_name": "Mockup Media Inc",
+      "area_sf": 26150,
+      "rent_psf": 8.74,
+      "rent_basis": "psf_year",
+      "lease_start": "2021-01-01",
+      "lease_exp": "2031-12-31",
+      "unit_type": "warehouse",
+      "recovery_type": "net"
+    },
+    {
+      "suite_id": "110",
+      "tenant_name": "Invented Cafe LLC",
+      "area_sf": 56300,
+      "rent_psf": 9.18,
+      "rent_basis": "psf_year",
+      "lease_start": "2018-07-01",
+      "lease_exp": "2028-06-30",
+      "unit_type": "warehouse",
+      "recovery_type": "net"
+    },
+    {
+      "suite_id": "120",
+      "tenant_name": "Sample Analytics LLC",
+      "area_sf": 38850,
+      "rent_psf": 9.07,
+      "rent_basis": "psf_year",
+      "lease_start": "2022-04-01",
+      "lease_exp": "2032-03-31",
+      "unit_type": "warehouse",
+      "recovery_type": "net"
+    },
+    {
+      "suite_id": "130",
+      "tenant_name": "VACANT",
+      "area_sf": 31400,
+      "rent_basis": "psf_year",
+      "unit_type": "warehouse"
+    },
+    {
+      "suite_id": "140",
+      "tenant_name": "Placeholder Dental LLC",
+      "area_sf": 57300,
+      "rent_psf": 8.42,
+      "rent_basis": "psf_year",
+      "lease_start": "2023-10-01",
+      "lease_exp": "2033-09-30",
+      "unit_type": "warehouse",
+      "recovery_type": "net"
+    }
+  ],
+  "operations": [
+    {
+      "period_start": "2025-10-01",
+      "period_end": "2026-09-30",
+      "period_type": "actual",
+      "line_code": "base_rent",
+      "line_label": "Base Rent",
+      "section": "revenue",
+      "amount": 1580277,
+      "occupancy_pct": 0.8505
+    },
+    {
+      "period_start": "2025-10-01",
+      "period_end": "2026-09-30",
+      "period_type": "actual",
+      "line_code": "expense_reimbursement",
+      "line_label": "Expense Reimbursements",
+      "section": "revenue",
+      "amount": 678325,
+      "occupancy_pct": 0.8505
+    },
+    {
+      "period_start": "2025-10-01",
+      "period_end": "2026-09-30",
+      "period_type": "actual",
+      "line_code": "other_income",
+      "line_label": "Other Income",
+      "section": "revenue",
+      "amount": 0,
+      "occupancy_pct": 0.8505
+    },
+    {
+      "period_start": "2025-10-01",
+      "period_end": "2026-09-30",
+      "period_type": "actual",
+      "line_code": "vacancy_loss",
+      "line_label": "Vacancy and Credit Loss",
+      "section": "revenue",
+      "amount": 33879,
+      "occupancy_pct": 0.8505
+    },
+    {
+      "period_start": "2025-10-01",
+      "period_end": "2026-09-30",
+      "period_type": "actual",
+      "line_code": "egi",
+      "line_label": "Effective Gross Income",
+      "section": "subtotal",
+      "amount": 2224722,
+      "occupancy_pct": 0.8505
+    },
+    {
+      "period_start": "2025-10-01",
+      "period_end": "2026-09-30",
+      "period_type": "actual",
+      "line_code": "real_estate_taxes",
+      "line_label": "Real Estate Taxes",
+      "section": "opex",
+      "amount": 242769,
+      "occupancy_pct": 0.8505
+    },
+    {
+      "period_start": "2025-10-01",
+      "period_end": "2026-09-30",
+      "period_type": "actual",
+      "line_code": "insurance",
+      "line_label": "Insurance",
+      "section": "opex",
+      "amount": 57122,
+      "occupancy_pct": 0.8505
+    },
+    {
+      "period_start": "2025-10-01",
+      "period_end": "2026-09-30",
+      "period_type": "actual",
+      "line_code": "utilities",
+      "line_label": "Utilities",
+      "section": "opex",
+      "amount": 128377,
+      "occupancy_pct": 0.8505
+    },
+    {
+      "period_start": "2025-10-01",
+      "period_end": "2026-09-30",
+      "period_type": "actual",
+      "line_code": "repairs_maintenance",
+      "line_label": "Repairs and Maintenance",
+      "section": "opex",
+      "amount": 121384,
+      "occupancy_pct": 0.8505
+    },
+    {
+      "period_start": "2025-10-01",
+      "period_end": "2026-09-30",
+      "period_type": "actual",
+      "line_code": "general_admin",
+      "line_label": "General and Administrative",
+      "section": "opex",
+      "amount": 35701,
+      "occupancy_pct": 0.8505
+    },
+    {
+      "period_start": "2025-10-01",
+      "period_end": "2026-09-30",
+      "period_type": "actual",
+      "line_code": "management_fee",
+      "line_label": "Management Fees",
+      "section": "opex",
+      "amount": 77865,
+      "occupancy_pct": 0.8505
+    },
+    {
+      "period_start": "2025-10-01",
+      "period_end": "2026-09-30",
+      "period_type": "actual",
+      "line_code": "total_opex",
+      "line_label": "Total Operating Expenses",
+      "section": "subtotal",
+      "amount": 663218,
+      "occupancy_pct": 0.8505
+    },
+    {
+      "period_start": "2025-10-01",
+      "period_end": "2026-09-30",
+      "period_type": "actual",
+      "line_code": "noi",
+      "line_label": "Net Operating Income",
+      "section": "subtotal",
+      "amount": 1561504,
+      "occupancy_pct": 0.8505
+    }
+  ],
+  "appraisal": {
+    "effective_date": {
+      "value": "2023-02-28",
+      "page": 1,
+      "quote": "Effective Date of Value: February 28, 2023"
+    },
+    "appraiser": {
+      "value": "Example Valuation Advisors",
+      "page": 1,
+      "quote": "Prepared by Example Valuation Advisors (fictional) - FOR TESTING ONLY"
+    },
+    "value_as_is": {
+      "value": 23400000,
+      "page": 1,
+      "quote": "Final reconciled As Is Market Value: $23,400,000."
+    },
+    "cap_rate": {
+      "value": 0.06,
+      "page": 1,
+      "quote": "Overall Capitalization Rate 6.00%"
+    },
+    "discount_rate": {
+      "value": 0.0725,
+      "page": 1,
+      "quote": "Discount Rate 7.25%"
+    },
+    "exit_cap_rate": {
+      "value": 0.065,
+      "page": 1,
+      "quote": "Terminal Capitalization Rate 6.50%"
+    },
+    "noi": {
+      "value": 1404250,
+      "page": 1,
+      "quote": "Net Operating Income $1,404,250"
+    },
+    "egi": {
+      "value": 2000868,
+      "page": 1,
+      "quote": "Effective Gross Income $2,000,868"
+    },
+    "base_rent": {
+      "value": 1421267,
+      "page": 1,
+      "quote": "Base Rental Revenue $1,421,267"
+    },
+    "recoveries": {
+      "value": 610071,
+      "page": 1,
+      "quote": "Expense Reimbursements $610,071"
+    },
+    "other_income": {
+      "value": 0,
+      "page": 1,
+      "quote": "Other Income $0"
+    },
+    "vacancy_pct": {
+      "value": 0.015,
+      "page": 1,
+      "quote": "Less: Vacancy & Collection Loss (1.5%) ($30,470)"
+    },
+    "total_opex": {
+      "value": 596617,
+      "page": 1,
+      "quote": "Total Operating Expenses ($596,617)"
+    },
+    "occupancy": {
+      "value": 0.93,
+      "page": 1,
+      "quote": "Occupancy at Inspection: 93.0%"
+    },
+    "nra_sf": {
+      "value": 210000,
+      "page": 1,
+      "quote": "Net Rentable Area: 210,000 SF"
+    },
+    "noi_basis": "stabilized",
+    "file_name": "S28_appraisal_report.pdf",
+    "market_rent": [],
+    "market_leasing": [
+      {
+        "profile_id": "P1",
+        "label": "Warehouse",
+        "scope": "space_type",
+        "space_type": "warehouse",
+        "basis": "dcf_input",
+        "page": 14,
+        "quote": "Warehouse column, New and Renewal rows",
+        "terms": [
+          {
+            "name": "market_rent",
+            "value": 7.25,
+            "unit": "usd_psf_year",
+            "page": 14,
+            "quote": "Warehouse market rent $7.25/SF NNN"
+          },
+          {
+            "name": "renewal_probability",
+            "value": 0.65,
+            "unit": "rate",
+            "page": 14,
+            "quote": "Renewal Probability 65%"
+          },
+          {
+            "name": "downtime_months",
+            "value": 6,
+            "unit": "months",
+            "page": 14,
+            "quote": "Downtime 6 months"
+          },
+          {
+            "name": "lc_new",
+            "value": 0.04,
+            "unit": "rate",
+            "from_year": 1,
+            "to_year": 5,
+            "page": 14,
+            "quote": "LC (New) 4% years 1 to 5"
+          },
+          {
+            "name": "lc_new",
+            "value": 2.0,
+            "unit": "usd_psf",
+            "from_year": 6,
+            "to_year": 10,
+            "page": 14,
+            "quote": "LC (New) $2.00/SF years 6 to 10"
+          }
+        ]
+      },
+      {
+        "profile_id": "P2",
+        "label": "Office build-out",
+        "scope": "space_type",
+        "space_type": "office",
+        "basis": "dcf_input",
+        "page": 15,
+        "quote": "Office column, New and Renewal rows",
+        "terms": [
+          {
+            "name": "market_rent",
+            "value": 14.0,
+            "unit": "usd_psf_year",
+            "page": 15,
+            "quote": "Office market rent $14.00/SF NNN"
+          },
+          {
+            "name": "term_new_months",
+            "value": 60,
+            "unit": "months",
+            "page": 15,
+            "quote": "Lease term 5 years"
+          }
+        ]
+      }
+    ],
+    "mla_assignments": [
+      {
+        "profile_id": "P1",
+        "suite_ids": [
+          "100",
+          "110",
+          "120",
+          "130"
+        ],
+        "at_expiry": "renew",
+        "page": 16,
+        "quote": "Assumption about subsequent terms: Warehouse"
+      },
+      {
+        "profile_id": "P2",
+        "suite_ids": [
+          "140"
+        ],
+        "at_expiry": "market",
+        "page": 16,
+        "quote": "Assumption about subsequent terms: Office"
+      }
+    ]
+  },
+  "notes": [
+    "Synthetic example (fictional property)."
+  ]
+}

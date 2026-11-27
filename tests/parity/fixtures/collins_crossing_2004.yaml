@@ -1,0 +1,129 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source). Every figure below
+# is checked against the source text by tests/parity/test_fixture_catalog.py.
+id: collins_crossing_2004
+name: Collins Crossing Building, 1500 & 1600 Greenville Avenue, Richardson TX (298,766 SF)
+source_url: https://www.sec.gov/Archives/edgar/data/1031316/000117152004000315/collins.txt
+accession: 0001171520-04-000315
+source:
+  authority: SEC
+  file: sec_0001171520-04-000315_collins.txt
+  sha256: f3dbb721bd517454e14ee03ec24dbceb75c4cbf967c8ba9c36a1a4064e142a1f
+  locator: >-
+    Income Approach IX-19..IX-22 (DCF assumptions 1-8); IX-23 "SCHEDULE OF PROSPECTIVE CASH FLOW -
+    COLLINS CROSSING ... Fiscal Year Beginning 7/1/2004" (Years 1-10); IX-24 "PROSPECTIVE PRESENT
+    VALUE ... Discounted Monthly over a 10-Year Period" (8.00%-12.00%); IX-26 Property Summary Report;
+    IX-27 DCF value summary
+  form: S-4
+  exhibit: EX-99.2
+  appraiser: Bryan E. Humphries & Associates
+  software: ARGUS 8.6.02
+property_type: office
+valuation_date: 2004-07-08
+analysis_start: 2004-07-01
+fiscal_year_end_month: 6
+tier: A
+nra_sf: 298766
+published:
+  value: 47398048
+  value_basis: >-
+    Total Property Present Value at 10.50% discount, 9.75% resale cap, discounted monthly
+    (unrounded ARGUS matrix cell). The appraiser selected a 10.5%-11.0% range; 10.50% is the end
+    whose rounded DCF value ($47,400,000) is closest to the $47,100,000 Income Approach
+    conclusion. The ARGUS Property Summary prints the 10.00% cell ($48,858,625), outside the
+    selected range; kept in value_matrix.
+  concluded_value: 47400000
+  discount_rate: 0.105
+  discount_rate_decimals: 1
+  exit_cap: 0.0975
+  exit_cap_decimals: 2
+  selling_cost: 0.02
+  reversion_net: 56515605
+  hold_years: 10
+  timing: monthly
+  terminal_basis: final_year
+  annual:
+    base_rent: [6764226, 7170802, 7021773, 7065340, 7108185, 7153631, 8518608, 9050412, 9367176, 9695029]
+    recoveries: [741715, 809365, 904397, 1193594, 1451615, 1597567, 209879, 203535, 352188, 500522]
+    other_income: [14186, 14683, 16151, 17766, 19542, 20226, 20934, 21667, 22425, 23210]
+    potential_gross_revenue: [7520127, 7803741, 7942321, 8276700, 8573143, 8771424, 7289623, 9275614, 9741789, 10216307]
+    vacancy: [0, 0, 79423, 82767, 85793, 87714, 262483, 278268, 292254, 306563]
+    egi: [7520127, 7803741, 7862898, 8193933, 8487350, 8683710, 7027140, 8997346, 9449535, 9909744]
+    opex: [2664105, 2757960, 3012120, 3299675, 3613863, 3737327, 3809319, 3994372, 4138293, 4287018]
+    noi: [4856022, 5045781, 4850778, 4894258, 4873487, 4946383, 3217821, 5002974, 5311242, 5622726]
+    ti: [0, 537495, 0, 0, 20664, 0, 3339312, 793183, 0, 0]
+    lc: [0, 192153, 0, 0, 3989, 0, 1193797, 283561, 0, 0]
+    reserves: [44815, 46384, 51022, 56124, 61736, 63897, 66134, 68448, 70844, 73324]
+    capital: [44815, 776032, 51022, 56124, 86389, 63897, 4599243, 1145192, 70844, 73324]
+    cash_flow: [4811207, 4269749, 4799756, 4838134, 4787098, 4882486, -1381422, 3857782, 5240398, 5549402]
+  cross_check:
+    absorption_turnover_vacancy: [0, 191109, 0, 0, 6199, 0, 1459798, 0, 0, 2454]   # deducted from Base Rental Revenue
+    scheduled_base_rent: [6764226, 6979693, 7021773, 7065340, 7101986, 7153631, 7058810, 9050412, 9367176, 9692575]
+    pv_reversion_at_10_50: 20823110
+    pv_cash_flows_at_10_50: 26574938
+    total_cash_flow: 41654590
+    argus_summary_value_at_10_00: 48858625
+    dcf_value_say_at_11_00: 46000000
+    income_approach_value: 47100000
+  value_matrix:
+    - {discount_rate: 0.08, exit_cap: 0.0975, value: 55397706}
+    - {discount_rate: 0.085, exit_cap: 0.0975, value: 53651000}
+    - {discount_rate: 0.09, exit_cap: 0.0975, value: 51981498}
+    - {discount_rate: 0.095, exit_cap: 0.0975, value: 50385276}
+    - {discount_rate: 0.10, exit_cap: 0.0975, value: 48858625}
+    - {discount_rate: 0.105, exit_cap: 0.0975, value: 47398048}
+    - {discount_rate: 0.11, exit_cap: 0.0975, value: 46000239}
+    - {discount_rate: 0.115, exit_cap: 0.0975, value: 44662074}
+    - {discount_rate: 0.12, exit_cap: 0.0975, value: 43380604}
+opex_year1:
+  management_fee: 225604
+  payroll: 328643
+  real_estate_taxes: 759435      # "Property Tax"
+  insurance: 95605
+  utilities: 627409
+  repairs_maintenance: 298766    # "Maintenance/Repairs"
+  janitorial: 239013
+  general_admin: 89630
+assumptions:
+  market_rent_psf_year: 20.00
+  market_rent_psf_year_cafe: 9.00
+  market_rent_growth: "3.5% Year 2; 10% Years 3, 4 and 5; 3.5% thereafter"
+  expense_growth: 0.035
+  mgmt_fee_pct_egi: 0.03
+  general_vacancy: "0.00% for 2 years, 1.00% for 4 years, 3.00% thereafter (Property Summary)"
+  renewal_prob: "75% (Inet, Macromedia); 50% (La Cuisine Cafe)"
+  downtime_months: 6
+  ti_new_psf: 15.00
+  ti_renewal_psf: 7.50
+  lc_new_pct: 0.065
+  lc_renewal_pct: 0.02
+  lease_term_years: 5
+  ancillary_income_year1: 14186
+  reserves_year1: 44815
+  reserves_growth: 0.035
+  discount_rate_range: "10.5% to 11.0%"
+evidence:
+  - {field: published.value, printed: "Total Property Present Value $48,858,625 $47,398,048 $46,000,239 $44,662,074 $43,380,604"}
+  - {field: published.discount_rate, printed: "a discount rate range of 10.5% to 11.0% is used to estimate the present value of the cash flows"}
+  - {field: published.exit_cap, printed: "reversionary capitalization rate for the Subject Property at 9.75%"}
+  - {field: published.selling_cost, printed: "Commission/Closing Cost: 2.00%"}
+  - {field: published.reversion_net, printed: "Net Cash Flow from Sale: $56,515,605"}
+  - {field: published.concluded_value, printed: "Say, $46,000,000 $47,400,000"}
+  - {field: published.hold_years, printed: "Analysis Period: July 1, 2004 to June 30, 2014; 10 years"}
+  - {field: published.timing, printed: "Discounted Monthly over a 10-Year Period"}
+  - {field: published.timing, printed: "Discount Method: Monthly"}
+  - {field: published.terminal_basis, printed: "The reversion sale price is calculated based on the 10th year NOI divided by the appropriate reversion capitalization rate."}
+  - {field: published.cross_check.argus_summary_value_at_10_00, printed: "Unleveraged Present Value: $48,858,625 at 10.00%"}
+  - {field: published.cross_check.income_approach_value, printed: "Leased Fee \"As Is\" Market Value............. $47,100,000"}
+  - {field: assumptions.ancillary_income_year1, printed: "the first year ancillary income is calculated at $14,186"}
+  - {field: assumptions.reserves_year1, printed: "A deduction of $44,815 is applied to the first year of the cash flow for replacement reserves."}
+  - {field: nra_sf, printed: "Property Size: 298,766 Square Feet"}
+  - {field: valuation_date, printed: "Subject Property as of July 8, 2004, is:"}
+  - {field: analysis_start, printed: "In Inflated Dollars for the Fiscal Year Beginning 7/1/2004"}
+errata:
+  - "The narrative (assumption 3) puts general vacancy at 3% in Years 7-10; the Property Summary prints \"3.00% for 6 years\" then 0% thereafter (the cash flow applies 3% in Years 7-10, so the 6-year span runs past the 10-year projection)."
+notes:
+  - "Discounting is monthly per the report (\"Discounted Monthly over a 10-Year Period\"; Property Summary \"Discount Method: Monthly\"). Only annual cash flows are printed, so the plain monthly replay spreads each year evenly (about +0.2% vs the printed cell)."
+  - "Resale capitalizes the Year 10 (final-year) NOI 5,622,726 at 9.75% less 2% (56,515,605); Year 11 is not projected. Fixture uses the printed net resale."
+  - "Discount rate choice: the report selects 10.5%-11.0% and prints DCF values $47,400,000 (10.5%) and $46,000,000 (11.0%), reconciling the Income Approach at $47,100,000. The fixture uses 10.50%. The ARGUS Property Summary's 10.00% value lies outside the selected range."
+  - "Absorption & Turnover Vacancy (deducted inside base rent) is kept under cross_check; annual.vacancy is General Vacancy only. other_income = Ancilliary Income."
+  - "Tier A (kernel replay) only."

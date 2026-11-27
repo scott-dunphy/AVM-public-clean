@@ -1,0 +1,7 @@
+loan_id,property_name,property_type,servicer,as_of,current_balance,maturity_date,include
+office_001,Golden Office One (synthetic),office,golden_servicer,,6900000,2034-09-15,true
+multifamily_001,Golden Apartments One (synthetic),multifamily,golden_servicer,,14000000,2034-11-20,true
+storage_001,Golden Storage One (synthetic),self_storage,golden_servicer,,3300000,2035-02-10,true
+seniors_001,Golden Seniors One (synthetic),seniors,golden_servicer,,17500000,2034-07-31,true
+datacenter_002,Golden Data Center Two (synthetic),data_center,golden_servicer,,42000000,2035-05-15,true
+mall_001,Golden Mall One (synthetic),mall,golden_servicer,,25000000,2034-09-30,true

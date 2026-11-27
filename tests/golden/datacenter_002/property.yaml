@@ -1,0 +1,17 @@
+# Golden loan datacenter_002 (synthetic; C.3). Not a real property.
+loan_id: datacenter_002
+property_name: Golden Data Center Two (synthetic)
+address: 500 Example Way
+city: Sampleton
+state: TX
+zip: "99901"
+cbsa_code: "99901"
+property_type: data_center
+subtype: "Other: Data Center"
+quality_score: 3
+nra_sf: 120000
+year_built: 2019
+fiscal_year_end_month: 12
+recovery_structure: net
+capital_items: []
+origination: {loan_amount: 42000000, date: 2025-06-15}

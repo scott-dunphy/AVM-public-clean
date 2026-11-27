@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Value a loan</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="brand">MetLife Investment Management<small>Collateral valuation</small></span>
+  <nav>
+    <a href="/valuate" aria-current="page">Value a loan</a>
+    <a href="/valuations">Valuations</a>
+    <a href="/batches">Batches</a>
+    <a href="/flags">Flags</a>
+    <a href="/monitor">Loan monitor</a>
+    <a href="/assumptions">Assumption library</a>
+  </nav>
+</div></header>
+<main><div class="wrap">
+  <h1>Value a loan</h1>
+  <p class="lead">Upload the loan's documents, then value it at the as-of date.</p>
+
+  <section class="panel step" aria-labelledby="l-h">
+    <h2 id="l-h"><span class="num">1</span>Loan and date</h2>
+    <div class="controls">
+      <label>Loan ID <input id="loan" list="loan-list" autocomplete="off" spellcheck="false" maxlength="64"
+        placeholder="e.g. 324235"></label>
+      <datalist id="loan-list"></datalist>
+      <label>As-of date <input id="asof" type="date" required></label>
+    </div>
+    <p id="loan-note" class="muted" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel step" aria-labelledby="d-h">
+    <h2 id="d-h"><span class="num">2</span>Documents</h2>
+    <p class="muted">Appraisal (PDF), operating statements (PDF or Excel; full-year and year-to-date are combined
+      into the latest 12 months) and rent roll (Excel or CSV).</p>
+    <form id="u-form" class="controls" autocomplete="off">
+      <label>Add files <input id="u-files" type="file" multiple accept=".pdf,.xlsx,.xls,.csv,.docx,.txt,.png,.jpg"></label>
+      <span class="muted">Files upload as soon as you choose them.</span>
+    </form>
+    <div id="u-status" role="status" aria-live="polite"></div>
+    <div id="u-list"></div>
+    <details class="options" id="pkg-box">
+      <summary>Or use JSON files made with the Claude skill (MetIQ off)</summary>
+      <p class="muted">JSON files made with the Claude skill avm-loan-package. A document JSON is one document's read
+        (appraisal, rent roll or operating statement): upload the document above first, then its JSON, and use
+        "Read from JSON files and value". A loan package (one JSON for the whole loan) replaces the loan's inputs
+        straight away. Either way no document is read by MetIQ.</p>
+      <div class="controls">
+        <label>JSON files <input id="pkg-file" type="file" multiple accept=".json,application/json"></label>
+      </div>
+      <div id="json-list"></div>
+    </details>
+  </section>
+
+  <section class="panel step" id="terms-sec" aria-labelledby="t-h" hidden>
+    <h2 id="t-h"><span class="num">2b</span>Loan terms</h2>
+    <details class="options" id="t-box"><summary>Show loan terms (optional; collapsed while not in use)</summary>
+    <p class="muted">Terms that are not in the documents: the note rate, dates, amortization and day count. Upload the
+      template or type them here. Nothing here is read by MetIQ. Preview runs the schedule only; it saves nothing and
+      does not value the loan. <a href="/api/loan-terms/template.xlsx">Download the loan terms template</a>.</p>
+    <div class="controls">
+      <label>Upload template <input id="t-file" type="file" accept=".xlsx"></label>
+      <button type="button" id="t-store" class="hidden">Store this loan's terms from the template</button>
+    </div>
+    <div id="t-up-status" role="status" aria-live="polite"></div>
+    <div id="t-fields" class="controls"></div>
+    <div class="controls">
+      <label>Reviewed by <input id="t-reviewer" type="text" maxlength="80" autocomplete="off"></label>
+      <button type="button" id="t-save">Save this loan's terms</button>
+      <button type="button" id="t-preview">Preview schedule</button>
+    </div>
+    <div id="t-out" role="status" aria-live="polite"></div>
+    </details>
+  </section>
+
+  <section class="panel step" aria-labelledby="v-h">
+    <h2 id="v-h"><span class="num">3</span>Value</h2>
+    <div class="controls">
+      <label title="Market rent: a matched profile's rent grows by the rent index (type x CBSA) when one is on file, else by library market rent growth. A space-type average always grows by library growth. Leasing terms: each suite takes its matched profile's renewal probability, downtime, term, TI, LC and free rent; a suite with no profile takes the space-type average. Saved setting: the value the loan's folder settings give.">Use the appraisal for
+        <select id="v-use" name="v-use">
+          <option value="default" selected>Saved setting</option>
+          <option value="none">Nothing (library)</option>
+          <option value="mr">Market rent only</option>
+          <option value="lt">Leasing terms only</option>
+          <option value="both">Market rent and leasing terms</option>
+        </select>
+      </label>
+      <span class="muted">Market rent: a matched profile's rent grows by the rent index when one is on file, else by library market rent growth; a space-type average always grows by library growth.</span>
+    </div>
+    <fieldset class="radio-group" id="v-mm-box" title="By suite: each suite uses its own matched appraisal profile. Average: one appraisal average per space type. The other mode is always valued as a cross-check. For this run only. Hidden when nothing from the appraisal is used.">
+      <legend>MLA mode</legend>
+      <label><input type="radio" name="v-mm" value="by_suite"> By suite</label>
+      <label><input type="radio" name="v-mm" value="average"> Average</label>
+      <label><input type="radio" name="v-mm" value="default" checked> Saved setting</label>
+    </fieldset>
+    <div class="controls">
+      <button id="pr-run" class="primary" type="button" disabled>Read documents and value</button>
+      <button id="s-run" type="button" disabled>Value with inputs on file</button>
+      <button id="jr-run" type="button" disabled title="Every read from the document JSONs; MetIQ off">Read from JSON files and value</button>
+    </div>
+    <details class="options">
+      <summary>Options</summary>
+      <div class="controls">
+        <label>Appraisal date <input id="p-appdate" type="date"></label>
+        <span class="muted">Only used when the appraisal states no valuation date.</span>
+      </div>
+      <div class="controls">
+        <button id="p-run" type="button" disabled>Read documents only</button>
+        <span class="muted">Prepares the inputs without valuing, to review them first.</span>
+      </div>
+    </details>
+    <div id="s-status" role="status" aria-live="polite"></div>
+  </section>
+
+  <section id="result" class="hidden" aria-labelledby="r-h">
+    <h2 id="r-h">Result</h2>
+    <div id="s-result" aria-live="polite"></div>
+    <div id="p-result"></div>
+  </section>
+</div></main>
+<footer><div class="wrap">{{FOOTER}}</div></footer>
+<script src="/static/app.js"></script>
+<script src="/static/valuate.js"></script>
+</body>
+</html>

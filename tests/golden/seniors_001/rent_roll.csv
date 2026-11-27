@@ -1,0 +1,4 @@
+suite_id,tenant_name,area_sf,rent_psf,rent_basis,lease_start,lease_exp,unit_type,unit_count,occupied_units,market_rent,capacity_kw,recovery_type,escalation_pct,free_rent_months,renewal_prob
+SN-IL,VARIOUS,24000,3500,unit_month,,,il,40,36,3600,,,,,
+SN-AL,VARIOUS,48000,5500,unit_month,,,al,60,51,5600,,,,,
+SN-MC,VARIOUS,9000,7500,unit_month,,,mc,20,17,7600,,,,,

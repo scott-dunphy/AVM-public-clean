@@ -1,0 +1,184 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source). Tier B, one property of the
+# Duff & Phelps CCPT portfolio appraisal. Figures are checked against the source by test_fixture_catalog.py.
+id: ccpt_rite_aid_bangor_2013
+name: Rite Aid, 713 Broadway, Bangor, ME (PT1014), 13,100 SF
+source_url: https://www.sec.gov/Archives/edgar/data/1289272/000114420414022223/v374525_ex99ciii.htm
+accession: 0001144204-14-022223
+source:
+  authority: SEC
+  file: sec_0001144204-14-022223_ex99ciii.htm
+  sha256: 0d21eec9525fbf2a4179cfc97b5e431188d684d3addfab4c3eb8694a8db448ac
+  locator: 'Addenda, PT1014 Rite Aid - Bangor, ME: Lease Summary / Valuation Summary, Discounted Cash Flow Assumptions
+    - Scenario 1, Schedule of Prospective Cash Flow - Scenario 1, Discounted Cash Flow Analysis - Scenario 1'
+  form: SC TO-T/A
+  exhibit: Exhibit (c)(iii)
+  appraiser: Duff & Phelps, LLC
+  software: Argus Valuation - DCF 15.0.1.26
+property_type: retail
+valuation_date: '2013-12-31'
+analysis_start: '2014-01-01'
+fiscal_year_end_month: 12
+tier: B
+published:
+  value: 3962564
+  value_basis: Total Property Present Value at 9.00% (Scenario 1, in-place lease) in the Discounted Cash Flow Analysis
+  concluded_value: 3960000
+  discount_rate: 0.09
+  discount_rate_decimals: 2
+  exit_cap: 0.0825
+  exit_cap_decimals: 2
+  selling_cost: 0.02
+  hold_years: 10
+  timing: end
+  terminal_basis: forward
+  annual:
+    base_rent: [354715, 354715, 354715, 354715, 354288, 353860, 353860, 353860, 353860, 359758, 371553]
+    vacancy: [0, 0, 0, 0, 58977, 0, 0, 0, 0, 0, 0]
+    recoveries: [68052, 70094, 72196, 74362, 63828, 78891, 81258, 83696, 86207, 88792, 91456]
+    potential_gross_revenue: [422767, 424809, 426911, 429077, 359139, 432751, 435118, 437556, 440067, 448550, 463009]
+    egi: [422767, 424809, 426911, 429077, 359139, 432751, 435118, 437556, 440067, 448550, 463009]
+    opex: [68052, 70094, 72196, 74362, 76593, 78891, 81258, 83696, 86207, 88792, 91456]
+    noi: [354715, 354715, 354715, 354715, 282546, 353860, 353860, 353860, 353860, 359758, 371553]
+    ti: [0, 0, 0, 0, 36860, 0, 0, 0, 0, 0, 0]
+    lc: [0, 0, 0, 0, 54406, 0, 0, 0, 0, 0, 0]
+    capital_items: [0, 0, 0, 0, 85200, 0, 0, 0, 0, 0, 0]
+    reserves: [2620, 2699, 2780, 2863, 0, 3037, 3128, 3222, 3319, 3419, 3521]
+    capital: [2620, 2699, 2780, 2863, 176466, 3037, 3128, 3222, 3319, 3419, 3521]
+    cash_flow: [352095, 352016, 351935, 351852, 106080, 350823, 350732, 350638, 350541, 356339]
+  cross_check:
+    printed_resale_net: 4413599
+    pv_of_cash_flows: 2098212
+    pv_of_resale: 1864352
+    scenario_2_present_value: 4050379
+    scenario_2_rounded: 4050000
+    scenario_2_discount_rate: 0.085
+    scenario_2_exit_cap: 0.0825
+    letter_midpoint_value: 4010000
+rent_roll:
+- suite_id: '1'
+  tenant_name: Rite Aid
+  area_sf: 13100
+  rent_psf: 27.08
+  rent_basis: psf_year
+  lease_exp: '2018-06-30'
+  unit_type: retail
+  market_rent: 24.0
+  recovery_type: net
+  renewal_prob: 0.75
+nra_sf: 13100
+opex_year1:
+  other_opex: 22925
+  real_estate_taxes: 45127
+market:
+  retail:
+    market_rent: 24.0
+    rent_basis: psf_year
+    market_rent_growth: 0.03
+    renewal_prob: 0.75
+    downtime_months: 9.0
+    term_years: 10.0
+    free_rent_new_months: 0.0
+    free_rent_renewal_months: 0.0
+    ti_new_psf: 10.0
+    ti_renewal_psf: 0.0
+    lc_new_pct: 0.06
+    lc_renewal_pct: 0.0
+    recovery_type: net
+    reimbursement_method: NN
+    rent_escalations: 5% After 5 Years
+    notes: 'Free rent is printed as ''Rent Abatements: 0'' (used for new and renewal). Reimbursement footnote: Tenant
+      pays all Operating & RE Taxes, Landlord pays CapEx.'
+assumptions:
+  general_inflation: 0.03
+  market_rent_growth: 0.03
+  expense_growth: 0.03
+  real_estate_tax_growth: 0.03
+  general_vacancy: 0.0
+  credit_loss: 0.0
+  reserves_psf_year: 0.2
+  reversionary_sales_cost: 0.02
+  reversion_year: 11
+  cash_flow_start_date: '2014-01-01'
+  calendar_or_fiscal: Fiscal
+  management_fee: none printed (single-tenant net lease; expenses passed through)
+  dcf_software: Argus Valuation - DCF 15.0.1.26
+  total_year1_capex_leasing_costs: 2620
+  expense_recovery: 'NN: per Lease Summary'
+evidence:
+- field: published.value
+  printed: Total Property Present Value $3,962,564 Rounded $3,960,000
+- field: published.concluded_value
+  printed: Present Value $3,962,564 Rounded $3,960,000
+- field: published.discount_rate
+  printed: Flow @ 9.00% Year 1 Dec-14 $352,095
+- field: published.exit_cap
+  printed: Property Resale @ 8.25% 4,413,599
+- field: published.selling_cost
+  printed: 'Reversionary Sales Cost: 2.00%'
+- field: published.cross_check.printed_resale_net
+  printed: Property Resale @ 8.25% 4,413,599
+- field: published.hold_years
+  printed: 'Investment Holding Period (Yrs): 10 Reversion Year (Yrs): 11'
+- field: published.cross_check.pv_of_resale
+  printed: Property Resale @ 8.25% 4,413,599 1,864,352
+- field: published.cross_check.scenario_2_present_value
+  printed: Total Property Present Value $4,050,379
+- field: published.cross_check.scenario_2_discount_rate
+  printed: Flow @ 8.50% Year 1 Dec-14 $334,361
+- field: published.cross_check.letter_midpoint_value
+  printed: 713 Broadway Bangor ME $3,880,000 $4,010,000 $4,150,000
+- field: nra_sf
+  printed: 'Net Rentable Area (sf): 13,100'
+- field: valuation_date
+  printed: 'Date of Value- “As Is”: December 31, 2013'
+- field: analysis_start
+  printed: 'Cash Flow Start Date: 1/1/2014'
+- field: market.retail.market_rent
+  printed: 'Retail Market Rent $/sf: $24.00'
+- field: market.retail.renewal_prob
+  printed: 'Renewal Probability: 75.0%'
+- field: market.retail.downtime_months
+  printed: 'Downtime (months): 9'
+- field: market.retail.ti_new_psf
+  printed: 'Tenant Improvements-New $/sf: $10.00'
+- field: market.retail.lc_new_pct
+  printed: 'Leasing Commissions-New: 6.0%'
+- field: rent_roll[0].rent_psf
+  printed: 'Current Rent $/sf: $27.08'
+- field: rent_roll[0].lease_exp
+  printed: 'Lease Expiration: June 30, 2018'
+- field: assumptions.general_vacancy
+  printed: 'General Vacancy: 0.00%'
+- field: assumptions.expense_growth
+  printed: 'Expenses: 3.00% Real Estate Taxes: 3.00%'
+- field: assumptions.reserves_psf_year
+  printed: Reserves for Replacement ($/psf/year) $0.20
+errata: []
+unconfirmed: []
+notes:
+- 'Portfolio report: Duff & Phelps restricted appraisal of 39 CCPT net-leased properties as of 2013-12-31; this
+  fixture is one property''s Mid-Point DCF from the Addenda.'
+- 'The schedule header reads ''for the Fiscal Year Begining December 31, 2013'' while the DCF assumptions print
+  ''Cash Flow Start Date: 1/1/2014''; analysis_start follows the latter. Years end in December.'
+- 'Discounting is annual end-of-year: each Year n cash flow and the resale (at the end of the hold) carry the factor
+  (1 + r)^-n in the printed Discounted Cash Flow Analysis.'
+- 'Resale: Year 11 NOI capitalized at the terminal rate less 2% sales cost.'
+- Only figures printed in the hidden text layer of the filing's page images are transcribed (the HTML carries each
+  page as an image plus white 1pt text); blank table cells do not appear in that text.
+- 'Rent roll is the single lease from the Lease Summary: tenant Rite Aid, S&P rating B-, current rent $27.08/sf,
+  expiration June 30, 2018, expense recovery NN; occupancy 100%. Lease start is not printed.'
+- Absorption & Turnover Vacancy prints only its non-blank cells (58,977); the years are placed by Base Rental Revenue
+  - Scheduled Base Rental Revenue.
+- 'Rows printed with blank cells (ti: 36,860, lc: 54,406, capital_items: 85,200, reserves: 2,620, 2,699, 2,780,
+  2,863, 3,037, 3,128, 3,222, 3,319, 3,419, 3,521) are placed in the year where Total Leasing & Capital Costs requires
+  them; every year''s components then add to the printed total.'
+- 'The report values this property under two printed DCF scenarios: Scenario 1 (the in-place lease, transcribed
+  here) and Scenario 2 (the lease terms under negotiation described in the Lease Summary). Scenario 2''s present
+  value, rates and rounded value are kept in published.cross_check. The letter''s Mid-Point value for the property
+  is neither scenario''s rounded value (published.cross_check.letter_midpoint_value); the report does not print
+  how the two are combined.'
+- 'Lease Summary comment as printed (columns interleaved in the text): Currently negotiating lease extension to
+  6/30/2028 at Landlord pays CapEx $26,604/mo. ($24.37/sf) to 6/30/2018, $28,599/mo. Occupancy: 100% ($26.20/sf)
+  to 6/30/2023, and $30,744/mo. ($28.16/sf) to 6/30/2028. These terms are utilized in our second scenario with the
+  new rent assumed to begin 7/1/2014.'
+- 'opex_year1 maps printed lines: CAM -> other_opex, RE Tax -> real_estate_taxes (CAM has no canonical code; other_opex).'

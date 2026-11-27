@@ -1,0 +1,94 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source). Every figure below
+# is checked against the source text by tests/parity/test_fixture_catalog.py.
+id: cascade_apartments_2004
+name: Cascade Apartments, 3441 SW Burlingame Road, Topeka KS (86 units)
+source_url: https://www.sec.gov/Archives/edgar/data/1072761/000107276105000007/sir1_sctoi041505exh4.txt
+accession: 0001072761-05-000007
+source:
+  authority: SEC
+  file: sec_0001072761-05-000007_exh4.txt
+  sha256: 9f7cd6487daca2557c46bccc9f790c086806b12f86171e3da74d3df0f0282edc
+  locator: >-
+    "Summary of Discounted Cash Flow Assumptions" table; "SCHEDULE OF PROSPECTIVE CASH FLOW ...
+    Fiscal Year Beginning 5/1/2004" (Years 1-11); "PROSPECTIVE PRESENT VALUE ... Discounted
+    Annually (Endpoint on Cash Flow & Resale) over a 10-Year Period" (11.00% column)
+  form: SC TO-I
+  exhibit: Exhibit 4
+  appraiser: Cushman & Wakefield of Colorado, Inc.
+  software: ARGUS Ver. 11.0.04
+property_type: multifamily
+valuation_date: 2004-04-16
+analysis_start: 2004-05-01
+fiscal_year_end_month: 4
+tier: A
+unit_count: 86
+published:
+  value: 2650076
+  value_basis: Total Property Present Value at 11.00% discount, 10.25% resale cap (unrounded matrix cell)
+  concluded_value: 2700000
+  discount_rate: 0.11
+  discount_rate_decimals: 2
+  exit_cap: 0.1025
+  exit_cap_decimals: 2
+  selling_cost: 0.02
+  hold_years: 10
+  timing: end
+  terminal_basis: forward
+  annual:
+    egi: [598097, 605025, 628934, 641637, 654598, 667826, 681320, 695088, 709135, 723469, 738092]
+    opex: [312188, 321268, 331193, 340821, 350732, 360932, 371434, 382243, 393371, 404822, 416615]
+    noi: [285909, 283757, 297741, 300816, 303866, 306894, 309886, 312845, 315764, 318647, 321477]
+    reserves: [21500, 22145, 22809, 23494, 24198, 24924, 25672, 26442, 27236, 28053, 28894]
+    capital_items: [66250, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    capital: [87750, 22145, 22809, 23494, 24198, 24924, 25672, 26442, 27236, 28053, 28894]
+    cash_flow: [198159, 261612, 274932, 277322, 279668, 281970, 284214, 286403, 288528, 290594]
+  cross_check:
+    reversion_net_printed: 3073634   # "Property Resale @ 10.25% Cap", Year 11 NOI / 10.25% less 2%
+    pv_reversion_at_11_00: 1082486
+    pv_cash_flows_at_11_00: 1567590
+    total_cash_flow: 2723402
+  value_matrix:
+    - {discount_rate: 0.105, exit_cap: 0.1025, value: 2735169}
+    - {discount_rate: 0.1075, exit_cap: 0.1025, value: 2692164}
+    - {discount_rate: 0.11, exit_cap: 0.1025, value: 2650076}
+    - {discount_rate: 0.1125, exit_cap: 0.1025, value: 2608881}
+    - {discount_rate: 0.115, exit_cap: 0.1025, value: 2568557}
+opex_year1:
+  management_fee: 29905
+  payroll: 111800
+  general_admin: 10750
+  marketing: 3440
+  repairs_maintenance: 34400
+  utilities: 44033
+  insurance: 25800
+  real_estate_taxes: 52060
+assumptions:
+  general_vacancy: 0.07
+  credit_loss: 0.005
+  mgmt_fee_pct_egi: 0.05
+  reserves_per_unit: 250
+  revenue_growth: "0.00%, 2.00% thereafter"
+  expense_growth: 0.03
+  tax_growth: 0.03
+evidence:
+  - {field: published.value, printed: "Total Property Present Value $2,650,076"}
+  - {field: published.discount_rate, printed: "Internal Rate of Return 11.00%"}
+  - {field: published.exit_cap, printed: "Terminal Cap Rate 10.25%"}
+  - {field: published.selling_cost, printed: "Reversionary Sales Costs 2.00%"}
+  - {field: published.concluded_value, printed: "Value Indicated by the Discounted Cash Flow Method: $2,700,000"}
+  - {field: published.hold_years, printed: "Holding Period 10 Years"}
+  - {field: published.cross_check.reversion_net_printed, printed: "Property Resale @ 10.25% Cap 3,073,634"}
+  - {field: assumptions.general_vacancy, printed: "Vacancy Rate 7.00%"}
+  - {field: assumptions.credit_loss, printed: "Collection Loss Rate 0.50%"}
+  - {field: assumptions.mgmt_fee_pct_egi, printed: "Management Fee Rate 5.00%"}
+  - {field: valuation_date, printed: "Date of Value: April 16, 2004"}
+  - {field: analysis_start, printed: "Year Beginning 5/1/2004"}
+errata:
+  - PV table, 11.25% column prints the resale PV as 1,082,486, identical to the 11.00% column; the 11.25% total (2,608,881) implies about 1,058,405 (the figure printed under 11.50%), so the 11.25% and 11.50% resale cells look shifted.
+  - PV table, 10.50% column prints Year 2 as "214.256" and Year 10 as "107 ,069" (typesetting).
+  - Year 7 "Expenses per Unit" prints as "4,319,00".
+  - Summary of Salient Facts prints Sales Comparison "Per Unit" as "$32.558".
+notes:
+  - Analysis starts 5/1/2004 (fiscal years ending April); the date of value is April 16, 2004.
+  - The report prints the forward (Year 11) NOI and the resale; the fixture is routed through forward NOI + exit cap + 2% sale cost, with the printed resale kept under cross_check.
+  - No unit-level rent roll is printed; this is a Tier A (kernel replay) fixture only.

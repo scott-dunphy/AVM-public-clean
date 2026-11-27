@@ -1,0 +1,189 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source). Tier B, one property of the
+# Duff & Phelps CCPT portfolio appraisal. Figures are checked against the source by test_fixture_catalog.py.
+id: ccpt_conns_austin_anderson_ln_2013
+name: Conn’s, 2531 West Anderson Ln., Austin, TX (PT1039), 24,960 SF
+source_url: https://www.sec.gov/Archives/edgar/data/1289272/000114420414022223/v374525_ex99ciii.htm
+accession: 0001144204-14-022223
+source:
+  authority: SEC
+  file: sec_0001144204-14-022223_ex99ciii.htm
+  sha256: 0d21eec9525fbf2a4179cfc97b5e431188d684d3addfab4c3eb8694a8db448ac
+  locator: 'Addenda, PT1039 Conn’s - Austin, TX: Lease Summary / Valuation Summary, Discounted Cash Flow Assumptions
+    - Scenario 1, Schedule of Prospective Cash Flow - Scenario 1, Discounted Cash Flow Analysis - Scenario 1'
+  form: SC TO-T/A
+  exhibit: Exhibit (c)(iii)
+  appraiser: Duff & Phelps, LLC
+  software: Argus Valuation - DCF 15.0.1.26
+property_type: retail
+valuation_date: '2013-12-31'
+analysis_start: '2014-01-01'
+fiscal_year_end_month: 12
+tier: B
+published:
+  value: 3982654
+  value_basis: Total Property Present Value at 9.50% (Scenario 1, in-place lease) in the Discounted Cash Flow Analysis
+  concluded_value: 3980000
+  discount_rate: 0.095
+  discount_rate_decimals: 2
+  exit_cap: 0.0875
+  exit_cap_decimals: 2
+  selling_cost: 0.02
+  hold_years: 10
+  timing: end
+  terminal_basis: forward
+  annual:
+    base_rent: [393774, 401495, 401495, 391669, 381843, 381843, 381843, 381843, 385025, 400935, 400935]
+    vacancy: [0, 0, 0, 127281, 0, 0, 0, 0, 0, 0, 0]
+    recoveries: [106443, 109636, 112925, 77542, 119802, 123397, 127098, 130912, 134839, 138883, 143050]
+    potential_gross_revenue: [500217, 511131, 514420, 341930, 501645, 505240, 508941, 512755, 519864, 539818, 543985]
+    egi: [500217, 511131, 514420, 341930, 501645, 505240, 508941, 512755, 519864, 539818, 543985]
+    opex: [106443, 109636, 112925, 116313, 119802, 123397, 127098, 130912, 134839, 138883, 143050]
+    noi: [393774, 401495, 401495, 225617, 381843, 381843, 381843, 381843, 385025, 400935, 400935]
+    ti: [0, 0, 0, 122735, 0, 0, 0, 0, 0, 0, 0]
+    lc: [0, 0, 0, 70450, 0, 0, 0, 0, 0, 0, 0]
+    reserves: [4992, 5142, 5296, 5455, 5619, 5787, 5961, 6140, 6324, 6513, 6709]
+    capital: [4992, 5142, 5296, 198640, 5619, 5787, 5961, 6140, 6324, 6513, 6709]
+    cash_flow: [388782, 396353, 396199, 26977, 376224, 376056, 375882, 375703, 378701, 394422]
+  cross_check:
+    printed_resale_net: 4490472
+    pv_of_cash_flows: 2170685
+    pv_of_resale: 1811969
+    scenario_2_present_value: 3651341
+    scenario_2_rounded: 3650000
+    scenario_2_discount_rate: 0.09
+    scenario_2_exit_cap: 0.0875
+    letter_midpoint_value: 3820000
+rent_roll:
+- suite_id: '1'
+  tenant_name: Conn’s
+  area_sf: 24960
+  rent_psf: 15.47
+  rent_basis: psf_year
+  lease_exp: '2017-06-30'
+  unit_type: retail
+  market_rent: 14.0
+  recovery_type: net
+  renewal_prob: 0.7
+nra_sf: 24960
+opex_year1:
+  other_opex: 43680
+  real_estate_taxes: 62763
+market:
+  retail:
+    market_rent: 14.0
+    rent_basis: psf_year
+    market_rent_growth: 0.03
+    renewal_prob: 0.7
+    downtime_months: 12.0
+    term_years: 10.0
+    free_rent_new_months: 0.0
+    free_rent_renewal_months: 0.0
+    ti_new_psf: 15.0
+    ti_renewal_psf: 0.0
+    lc_new_pct: 0.06
+    lc_renewal_pct: 0.0
+    recovery_type: net
+    reimbursement_method: NN
+    rent_escalations: 5% After 5 Years
+    notes: 'Free rent is printed as ''Rent Abatements: 0'' (used for new and renewal). Reimbursement footnote: Tenant
+      pays all Operating & RE Taxes, Landlord pays CapEx.'
+assumptions:
+  general_inflation: 0.03
+  market_rent_growth: 0.03
+  expense_growth: 0.03
+  real_estate_tax_growth: 0.03
+  general_vacancy: 0.0
+  credit_loss: 0.0
+  reserves_psf_year: 0.2
+  reversionary_sales_cost: 0.02
+  reversion_year: 11
+  cash_flow_start_date: '2014-01-01'
+  calendar_or_fiscal: Fiscal
+  management_fee: none printed (single-tenant net lease; expenses passed through)
+  dcf_software: Argus Valuation - DCF 15.0.1.26
+  total_year1_capex_leasing_costs: 4992
+  discount_rate_spread_over_oar: 0.01
+  expense_recovery: 'NNN: per Lease Summary'
+evidence:
+- field: published.value
+  printed: Total Property Present Value $3,982,654 Rounded $3,980,000
+- field: published.concluded_value
+  printed: Present Value $3,982,654 Rounded $3,980,000
+- field: published.discount_rate
+  printed: Flow @ 9.50% Year 1 Dec-14 $388,782
+- field: published.exit_cap
+  printed: Property Resale @ 8.75% 4,490,472
+- field: published.selling_cost
+  printed: 'Reversionary Sales Cost: 2.00%'
+- field: published.cross_check.printed_resale_net
+  printed: Property Resale @ 8.75% 4,490,472
+- field: published.hold_years
+  printed: 'Investment Holding Period (Yrs): 10 Reversion Year (Yrs): 11'
+- field: published.cross_check.pv_of_resale
+  printed: Property Resale @ 8.75% 4,490,472 1,811,969
+- field: published.cross_check.scenario_2_present_value
+  printed: Total Property Present Value $3,651,341
+- field: published.cross_check.scenario_2_discount_rate
+  printed: Flow @ 9.00% Year 1 Dec-14 $388,782
+- field: published.cross_check.letter_midpoint_value
+  printed: 2531 West Anderson Ln. Austin TX $3,690,000 $3,820,000 $3,960,000
+- field: nra_sf
+  printed: 'Net Rentable Area (sf): 24,960'
+- field: valuation_date
+  printed: 'Date of Value- “As Is”: December 31, 2013'
+- field: analysis_start
+  printed: 'Cash Flow Start Date: 1/1/2014'
+- field: market.retail.market_rent
+  printed: 'Retail Market Rent $/sf: $14.00'
+- field: market.retail.renewal_prob
+  printed: 'Renewal Probability: 70.0%'
+- field: market.retail.downtime_months
+  printed: 'Downtime (months): 12'
+- field: market.retail.ti_new_psf
+  printed: 'Tenant Improvements-New $/sf: $15.00'
+- field: market.retail.lc_new_pct
+  printed: 'Leasing Commissions-New: 6.0%'
+- field: rent_roll[0].rent_psf
+  printed: 'Current Rent $/sf: $15.47'
+- field: rent_roll[0].lease_exp
+  printed: 'Lease Expiration: June 30, 2017'
+- field: assumptions.general_vacancy
+  printed: 'General Vacancy: 0.00%'
+- field: assumptions.expense_growth
+  printed: 'Expenses: 3.00% Real Estate Taxes: 3.00%'
+- field: assumptions.reserves_psf_year
+  printed: Reserves for Replacement ($/psf/year) $0.20
+errata: []
+unconfirmed: []
+notes:
+- 'Portfolio report: Duff & Phelps restricted appraisal of 39 CCPT net-leased properties as of 2013-12-31; this
+  fixture is one property''s Mid-Point DCF from the Addenda.'
+- 'The schedule header reads ''for the Fiscal Year Begining December 31, 2013'' while the DCF assumptions print
+  ''Cash Flow Start Date: 1/1/2014''; analysis_start follows the latter. Years end in December.'
+- 'Discounting is annual end-of-year: each Year n cash flow and the resale (at the end of the hold) carry the factor
+  (1 + r)^-n in the printed Discounted Cash Flow Analysis.'
+- 'Resale: Year 11 NOI capitalized at the terminal rate less 2% sales cost.'
+- Only figures printed in the hidden text layer of the filing's page images are transcribed (the HTML carries each
+  page as an image plus white 1pt text); blank table cells do not appear in that text.
+- Two Conn's properties are in Austin, TX (PT1038 11101 Pecan Park Blvd. and PT1039 2531 West Anderson Ln.); the
+  id carries the street to keep them apart.
+- 'Rent roll is the single lease from the Lease Summary: tenant Conn’s, S&P rating Not Rated, current rent $15.47/sf,
+  expiration June 30, 2017, expense recovery NNN; occupancy 100%. Lease start is not printed.'
+- 'Lease Summary prints one rent bump: July 1, 2014 to $16.09/sf (not an annual escalation, so escalation_pct is
+  not set).'
+- Absorption & Turnover Vacancy prints only its non-blank cells (127,281); the years are placed by Base Rental Revenue
+  - Scheduled Base Rental Revenue.
+- The 'Cap Expenditures' row prints blank in every year, so its label runs into the 'Reserve' row in the text; the
+  full row of figures is the Reserve row.
+- 'Rows printed with blank cells (ti: 122,735, lc: 70,450) are placed in the year where Total Leasing & Capital
+  Costs requires them; every year''s components then add to the printed total.'
+- 'The report values this property under two printed DCF scenarios: Scenario 1 (the in-place lease, transcribed
+  here) and Scenario 2 (the lease terms under negotiation described in the Lease Summary). Scenario 2''s present
+  value, rates and rounded value are kept in published.cross_check. The letter''s Mid-Point value for the property
+  is neither scenario''s rounded value (published.cross_check.letter_midpoint_value); the report does not print
+  how the two are combined.'
+- 'Lease Summary comment as printed (columns interleaved in the text): CCPT in talks with Ross Dress For Less to
+  take over the and CapEx space with a new 10-year lease at $14.00/sf. These terms Occupancy: 100% are utilized
+  in our second scenario with the new rent assumed to begin 7/1/2014. Conn’s will reimburse CCPT for 70% of the
+  leasing costs for Ross.'
+- 'opex_year1 maps printed lines: CAM -> other_opex, RE Tax -> real_estate_taxes (CAM has no canonical code; other_opex).'

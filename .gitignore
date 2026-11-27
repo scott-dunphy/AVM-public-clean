@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+build/
+dist/
+
+# IDE
+.idea/
+
+# Local secrets (API keys)
+.env
+.env.*
+!.env.example
+
+# NCREIF data: tracked at the user's request (2026-11-23); licence for redistribution unconfirmed (H.1).
+# NCREIF data is committed to the private repos (user, 2026-11-25)
+
+# Batch outputs and confidential inputs
+avm_data/batches/*/output/
+avm_data/batches/*/output.tmp/
+avm_data/batches/*/rent_roll/
+avm_data/batches/*/operations/
+avm_data/batches/*/osar/
+avm_data/batches/*/standardized/
+avm_data/properties/*/origination/*.pdf
+!avm_data/batches/_example/**
+
+# Messy corpus generator output (avm.testkit; regenerated on demand)
+avm_data/corpus/
+
+# synthetic20 run output (generated; scripts stay tracked)
+synthetic20/*
+!synthetic20/*.py
+!synthetic20/*.sh
+
+# Local app store state
+avm_data/*.sqlite
+
+# Synthetic folder-batch test documents (scripts/make_synthetic_portfolio.py)
+test_folders/
+
+# Never commit credentials
+credentials.json

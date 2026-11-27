@@ -1,0 +1,166 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source). Tier B, one property of the
+# Duff & Phelps CCPT portfolio appraisal. Figures are checked against the source by test_fixture_catalog.py.
+id: ccpt_conns_hurst_2013
+name: Conn's, 747 NE Loop 820, Hurst, TX (PT1037), 25,230 SF
+source_url: https://www.sec.gov/Archives/edgar/data/1289272/000114420414022223/v374525_ex99ciii.htm
+accession: 0001144204-14-022223
+source:
+  authority: SEC
+  file: sec_0001144204-14-022223_ex99ciii.htm
+  sha256: 0d21eec9525fbf2a4179cfc97b5e431188d684d3addfab4c3eb8694a8db448ac
+  locator: 'Addenda, PT1037 Conn''s - Hurst, TX: Lease Summary / Valuation Summary, Discounted Cash Flow Assumptions,
+    Schedule of Prospective Cash Flow, Discounted Cash Flow Analysis'
+  form: SC TO-T/A
+  exhibit: Exhibit (c)(iii)
+  appraiser: Duff & Phelps, LLC
+  software: Argus Valuation - DCF 15.0.1.26
+property_type: retail
+valuation_date: '2013-12-31'
+analysis_start: '2014-01-01'
+fiscal_year_end_month: 12
+tier: B
+published:
+  value: 2614498
+  value_basis: Total Property Present Value at 8.50% in the Discounted Cash Flow Analysis
+  concluded_value: 2610000
+  discount_rate: 0.085
+  discount_rate_decimals: 2
+  exit_cap: 0.0825
+  exit_cap_decimals: 2
+  selling_cost: 0.02
+  hold_years: 10
+  timing: end
+  terminal_basis: forward
+  annual:
+    base_rent: [211800, 211800, 213450, 218400, 218400, 219975, 224700, 224700, 226425, 231600, 231600]
+    recoveries: [91138, 93873, 96688, 99590, 102577, 105654, 108824, 112089, 115451, 118915, 122482]
+    potential_gross_revenue: [302938, 305673, 310138, 317990, 320977, 325629, 333524, 336789, 341876, 350515, 354082]
+    egi: [302938, 305673, 310138, 317990, 320977, 325629, 333524, 336789, 341876, 350515, 354082]
+    opex: [91139, 93873, 96688, 99590, 102577, 105655, 108824, 112089, 115451, 118915, 122482]
+    noi: [211799, 211800, 213450, 218400, 218400, 219974, 224700, 224700, 226425, 231600, 231600]
+    reserves: [5046, 5197, 5353, 5514, 5679, 5850, 6025, 6206, 6392, 6584, 6781]
+    capital: [5046, 5197, 5353, 5514, 5679, 5850, 6025, 6206, 6392, 6584, 6781]
+    cash_flow: [206753, 206603, 208097, 212886, 212721, 214124, 218675, 218494, 220033, 225016]
+  cross_check:
+    printed_resale_net: 2751127
+    pv_of_cash_flows: 1397714
+    pv_of_resale: 1216783
+    letter_midpoint_value: 2610000
+rent_roll:
+- suite_id: '1'
+  tenant_name: Conn's
+  area_sf: 25230
+  rent_psf: 8.39
+  rent_basis: psf_year
+  lease_exp: '2019-09-30'
+  unit_type: retail
+  market_rent: 10.0
+  recovery_type: net
+  renewal_prob: 0.7
+nra_sf: 25230
+opex_year1:
+  other_opex: 44153
+  real_estate_taxes: 46986
+market:
+  retail:
+    market_rent: 10.0
+    rent_basis: psf_year
+    market_rent_growth: 0.03
+    renewal_prob: 0.7
+    downtime_months: 12.0
+    term_years: 10.0
+    free_rent_new_months: 0.0
+    free_rent_renewal_months: 0.0
+    ti_new_psf: 15.0
+    ti_renewal_psf: 0.0
+    lc_new_pct: 0.06
+    lc_renewal_pct: 0.0
+    recovery_type: net
+    reimbursement_method: NN
+    rent_escalations: 5% After 5 Years
+    notes: 'Free rent is printed as ''Rent Abatements: 0'' (used for new and renewal). Reimbursement footnote: Tenant
+      pays all Operating & RE Taxes, Landlord pays CapEx.'
+assumptions:
+  general_inflation: 0.03
+  market_rent_growth: 0.03
+  expense_growth: 0.03
+  real_estate_tax_growth: 0.03
+  general_vacancy: 0.0
+  credit_loss: 0.0
+  reserves_psf_year: 0.2
+  reversionary_sales_cost: 0.02
+  reversion_year: 11
+  cash_flow_start_date: '2014-01-01'
+  calendar_or_fiscal: Fiscal
+  management_fee: none printed (single-tenant net lease; expenses passed through)
+  dcf_software: Argus Valuation - DCF 15.0.1.26
+  total_year1_capex_leasing_costs: 5046
+  discount_rate_spread_over_oar: 0.005
+  expense_recovery: 'NNN: per Lease Summary'
+evidence:
+- field: published.value
+  printed: Total Property Present Value $2,614,498 Rounded $2,610,000
+- field: published.concluded_value
+  printed: Present Value $2,614,498 Rounded $2,610,000
+- field: published.discount_rate
+  printed: Flow @ 8.50% Year 1 Dec-14 $206,753
+- field: published.exit_cap
+  printed: Property Resale @ 8.25% 2,751,127
+- field: published.selling_cost
+  printed: 'Reversionary Sales Cost: 2.00%'
+- field: published.cross_check.printed_resale_net
+  printed: Property Resale @ 8.25% 2,751,127
+- field: published.hold_years
+  printed: 'Investment Holding Period (Yrs): 10 Reversion Year (Yrs): 11'
+- field: published.cross_check.pv_of_resale
+  printed: Property Resale @ 8.25% 2,751,127 1,216,783
+- field: published.cross_check.letter_midpoint_value
+  printed: 747 NE Loop 820 Hurst TX $2,490,000 $2,610,000 $2,750,000
+- field: nra_sf
+  printed: 'Net Rentable Area (sf): 25,230'
+- field: valuation_date
+  printed: 'Date of Value- "As Is": December 31, 2013'
+- field: analysis_start
+  printed: 'Cash Flow Start Date: 1/1/2014'
+- field: market.retail.market_rent
+  printed: 'Retail Market Rent $/sf: $10.00'
+- field: market.retail.renewal_prob
+  printed: 'Renewal Probability: 70.0%'
+- field: market.retail.downtime_months
+  printed: 'Downtime (months): 12'
+- field: market.retail.ti_new_psf
+  printed: 'Tenant Improvements-New $/sf: $15.00'
+- field: market.retail.lc_new_pct
+  printed: 'Leasing Commissions-New: 6.0%'
+- field: rent_roll[0].rent_psf
+  printed: 'Current Rent $/sf: $8.39'
+- field: rent_roll[0].lease_exp
+  printed: 'Lease Expiration: September 30, 2019'
+- field: assumptions.general_vacancy
+  printed: 'General Vacancy: 0.00%'
+- field: assumptions.expense_growth
+  printed: 'Expenses: 3.00% Real Estate Taxes: 3.00%'
+- field: assumptions.reserves_psf_year
+  printed: Reserves for Replacement ($/psf/year) $0.20
+errata:
+- Year 1 CAM reimbursement prints 44,152 against CAM expense 44,153 (a $1 rounding difference in a full pass-through).
+unconfirmed: []
+notes:
+- 'Portfolio report: Duff & Phelps restricted appraisal of 39 CCPT net-leased properties as of 2013-12-31; this
+  fixture is one property''s Mid-Point DCF from the Addenda.'
+- 'The schedule header reads ''for the Fiscal Year Begining December 31, 2013'' while the DCF assumptions print
+  ''Cash Flow Start Date: 1/1/2014''; analysis_start follows the latter. Years end in December.'
+- 'Discounting is annual end-of-year: each Year n cash flow and the resale (at the end of the hold) carry the factor
+  (1 + r)^-n in the printed Discounted Cash Flow Analysis.'
+- 'Resale: Year 11 NOI capitalized at the terminal rate less 2% sales cost.'
+- Only figures printed in the hidden text layer of the filing's page images are transcribed (the HTML carries each
+  page as an image plus white 1pt text); blank table cells do not appear in that text.
+- 'Rent roll is the single lease from the Lease Summary: tenant Conn''s, S&P rating Not Rated, current rent $8.39/sf,
+  expiration September 30, 2019, expense recovery NNN; occupancy 100%. Lease start is not printed.'
+- 'Lease Summary prints one rent bump: October 1, 2016 to $8.66/sf (not an annual escalation, so escalation_pct
+  is not set).'
+- 'DCF assumptions note: The tenant has multiple extension options and based on our analysis we have assumed the
+  first option at $8.91/sf is exercised since it is deemed to be below market'
+- The 'Cap Expenditures' row prints blank in every year, so its label runs into the 'Reserve' row in the text; the
+  full row of figures is the Reserve row.
+- 'opex_year1 maps printed lines: CAM -> other_opex, RE Tax -> real_estate_taxes (CAM has no canonical code; other_opex).'

@@ -1,0 +1,96 @@
+# Transcribed by WP8a, 2026-11-19, from the primary filing (see source). Every figure below
+# is checked against the cited PDF pages by tests/parity/test_fixture_catalog.py.
+# Same appraisal as kent_gsa_2011 (Tier B); this fixture replays the printed 13-year cash flow.
+id: cedar_springs_4211_2011
+name: 4211 Cedar Springs Road (GSA Leased Building), Dallas TX, 39,329 SF
+source_url: https://www.sec.gov/Archives/edgar/data/728478/000109690611002287/ex16e.pdf
+accession: 0001096906-11-002287
+source:
+  authority: SEC
+  file: sec_0001096906-11-002287_ex16e.pdf
+  sha256: a6a123d4ef40f3a383bdf58591dcc98a82ac0782339c352ab9f5069aa6744b45
+  pages: [4, 73, 82, 144, 145, 152, 153, 154, 155]
+  locator: >-
+    PDF p.73 (report p.68) DCF general assumptions; p.144-145 ARGUS Schedule Of Prospective Cash
+    Flow (Years 1-14); p.152-153 Prospective Property Resale; p.154 Prospective Present Value
+    (8.25% column); p.155 Property Summary Report
+  form: SC 13E3/A
+  exhibit: Exhibit 16(e)
+  appraiser: Integra Realty Resources - DFW, LLP
+  software: ARGUS Ver. 14.0.2
+property_type: office
+valuation_date: 2011-03-02
+analysis_start: 2011-03-01
+fiscal_year_end_month: 2
+tier: A
+nra_sf: 39329
+published:
+  value: 4567684
+  value_basis: Total Property Present Value at 8.25% (unrounded ARGUS matrix cell; equals Unleveraged Present Value)
+  concluded_value: 4600000
+  discount_rate: 0.0825
+  discount_rate_decimals: 2
+  exit_cap: 0.0825
+  exit_cap_decimals: 2
+  selling_cost: 0.02
+  reversion_net: 5319607
+  hold_years: 13
+  timing: end
+  terminal_basis: forward
+  annual:
+    base_rent: [746464, 746464, 746464, 746464, 746464, 746464, 725948, 623365, 623365, 623365, 623365, 651326, 987665, 987665]
+    recoveries: [0, 278, 2028, 4194, 6426, 8724, 11092, 13530, 16042, 18629, 21293, 21839, 3757, 24519]
+    other_income: [14000, 20000, 26000, 33000, 39000, 46000, 53000, 60000, 68000, 75000, 83000, 0, 0, 0]
+    egi: [760464, 766742, 774492, 783658, 791890, 801188, 790040, 696895, 707407, 716994, 727658, 578922, 744506, 883162]
+    opex: [302966, 311376, 320093, 329119, 338365, 347926, 356921, 362837, 373296, 384017, 395093, 399953, 418029, 435338]
+    noi: [457498, 455366, 454399, 454539, 453525, 453262, 433119, 334058, 334111, 332977, 332565, 178969, 326477, 447824]
+    ti: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1121475, 0]
+    lc: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 231074, 0]
+    capital: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1352549, 0]
+    cash_flow: [457498, 455366, 454399, 454539, 453525, 453262, 433119, 334058, 334111, 332977, 332565, 178969, -1026072]
+  cross_check:
+    gross_resale: 5428170          # Year 14 NOI 447,824 / 8.25%
+    resale_costs: 108563           # 2% of gross
+    pv_reversion_at_8_25: 1898090
+    pv_cash_flows_at_8_25: 2669594
+  value_matrix:
+    - {discount_rate: 0.0775, exit_cap: 0.0825, value: 4734767}
+    - {discount_rate: 0.08, exit_cap: 0.0825, value: 4650121}
+    - {discount_rate: 0.0825, exit_cap: 0.0825, value: 4567684}
+    - {discount_rate: 0.085, exit_cap: 0.0825, value: 4487386}
+    - {discount_rate: 0.0875, exit_cap: 0.0825, value: 4409161}
+opex_year1:
+  real_estate_taxes: 68063
+  utilities: 81804
+  repairs_maintenance: 39329
+  other_opex: 5506          # Roads and Grounds
+  janitorial: 58207
+  general_admin: 5113
+  management_fee: 31179
+  insurance: 7866
+  reserves: 5899            # ARGUS prints reserves inside Total Operating Expenses (above NOI)
+assumptions:
+  market_rent_growth: {year_2: 0.015, year_3: 0.025, year_4_on: 0.03}
+  expense_growth: 0.03
+  general_vacancy: "0% to 2022; 14% in 2023 and after"
+  reserves_psf: 0.15
+evidence:
+  - {field: published.value, printed: "Unleveraged Present Value: $4,567,684 at 8.25%", page: 155}
+  - {field: published.discount_rate, printed: "Unleveraged Discount Rate: 8.25%", page: 155}
+  - {field: published.exit_cap, printed: "Reversion Capitalization Rate 8.25%", page: 73}
+  - {field: published.selling_cost, printed: "Selling Expenses 2.0%", page: 73}
+  - {field: published.reversion_net, printed: "Net Cash Flow from Sale: $5,319,607", page: 155}
+  - {field: published.hold_years, printed: "Holding Period (Yrs) 13", page: 73}
+  - {field: published.concluded_value, printed: "Discounted Cash Flow $4,600,000", page: 82}
+  - {field: published.cross_check.resale_costs, printed: "Commission/Closing Cost: $108,563", page: 155}
+  - {field: published.cross_check.gross_resale, printed: "Gross Proceeds from Sale $5,428,170", page: 153}
+  - {field: nra_sf, printed: "Property Size: 39,329 Square Feet", page: 155}
+  - {field: analysis_start, printed: "Reporting Period: March 1, 2011 to February 28, 2024; 13 years", page: 155}
+  - {field: valuation_date, printed: "Fair Value As Is Fee Simple March 2, 2011 $4,600,000", page: 4}
+errata:
+  - p.73 says "Reserves Deducted Below NOI? Yes", but the ARGUS cash flow (p.144-145) deducts reserves inside Total Operating Expenses, above NOI. The fixture follows the printed cash flow.
+  - p.150 (Sources & Uses) labels the cash flow before debt service "Net Operating Gains".
+notes:
+  - ARGUS property type is "Office & Retail"; the report treats the building as a single-tenant GSA office, so property_type is office.
+  - Resale capitalizes Year 14 NOI (447,824) at 8.25% less 2%; the fixture is routed through the printed net resale (reversion_net), as the plan specifies for this fixture.
+  - "Year 13 cash flow is negative (GSA lease expiry, TI 1,121,475 and LC 231,074)."

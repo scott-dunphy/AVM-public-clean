@@ -1,0 +1,68 @@
+{
+  "format": "avm.document_read.v1",
+  "kind": "rent_roll",
+  "source": {
+    "file_name": "fake_rent_roll.xlsx",
+    "sha256": "910ac184f44c8d7f24286b1e3089bd2612409ca73ec5f1ffc0b30a01961aa64e"
+  },
+  "as_of_date": "2025-12-31",
+  "property_type": "office",
+  "prepared_by": "claude",
+  "notes": [
+    "Example only, from the app's test documents."
+  ],
+  "read": {
+    "rows": [
+      {
+        "row_no": 4,
+        "status": "occupied",
+        "suite_id": "100",
+        "tenant_name": "Fakeco Alpha LLC",
+        "unit_type": "",
+        "recovery_type": "Net",
+        "space_type": "",
+        "recovery_structure": "net",
+        "area_sf": "5000.0",
+        "rent_monthly": "",
+        "rent_annual": "125000.0",
+        "rent_psf_year": "25.0",
+        "market_rent_monthly": "",
+        "market_rent_psf_year": "",
+        "renewal_prob": "",
+        "lease_start": "2025-01-01",
+        "lease_exp": "2030-12-31",
+        "unit_count": "",
+        "occupied_units": "",
+        "non_revenue_units": "",
+        "other_charges_monthly": "",
+        "vacant_market_rent_monthly": ""
+      },
+      {
+        "row_no": 5,
+        "status": "occupied",
+        "suite_id": "200",
+        "tenant_name": "Fakeco Beta Inc",
+        "unit_type": "",
+        "recovery_type": "Total-Expense Ratio",
+        "space_type": "",
+        "recovery_structure": "net",
+        "area_sf": "3000.0",
+        "rent_monthly": "",
+        "rent_annual": "75000.0",
+        "rent_psf_year": "25.0",
+        "market_rent_monthly": "",
+        "market_rent_psf_year": "",
+        "renewal_prob": "",
+        "lease_start": "2025-06-01",
+        "lease_exp": "2029-05-31",
+        "unit_count": "",
+        "occupied_units": "",
+        "non_revenue_units": "",
+        "other_charges_monthly": "",
+        "vacant_market_rent_monthly": ""
+      }
+    ],
+    "stated": [],
+    "tie_out": []
+  }
+}
