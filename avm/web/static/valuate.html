@@ -82,20 +82,21 @@
     <div class="controls">
       <label title="Market rent: a matched profile's rent grows by the rent index (type x CBSA) when one is on file, else by library market rent growth. A space-type average always grows by library growth. Leasing terms: each suite takes its matched profile's renewal probability, downtime, term, TI, LC and free rent; a suite with no profile takes the space-type average. Saved setting: the value the loan's folder settings give.">Use the appraisal for
         <select id="v-use" name="v-use">
-          <option value="default" selected>Saved setting</option>
+          <option value="default">Saved setting</option>
           <option value="none">Nothing (library)</option>
-          <option value="mr">Market rent only</option>
+          <option value="mr" selected>Market rent only</option>
           <option value="lt">Leasing terms only</option>
           <option value="both">Market rent and leasing terms</option>
         </select>
       </label>
+      <label>Run label <input id="v-label" maxlength="80" placeholder="optional, e.g. MLA average test 2"></label>
       <span class="muted">Market rent: a matched profile's rent grows by the rent index when one is on file, else by library market rent growth; a space-type average always grows by library growth.</span>
     </div>
     <fieldset class="radio-group" id="v-mm-box" title="By suite: each suite uses its own matched appraisal profile. Average: one appraisal average per space type. The other mode is always valued as a cross-check. For this run only. Hidden when nothing from the appraisal is used.">
       <legend>MLA mode</legend>
-      <label><input type="radio" name="v-mm" value="by_suite"> By suite</label>
+      <label><input type="radio" name="v-mm" value="by_suite" checked> By suite</label>
       <label><input type="radio" name="v-mm" value="average"> Average</label>
-      <label><input type="radio" name="v-mm" value="default" checked> Saved setting</label>
+      <label><input type="radio" name="v-mm" value="default"> Saved setting</label>
     </fieldset>
     <div class="controls">
       <button id="pr-run" class="primary" type="button" disabled>Read documents and value</button>

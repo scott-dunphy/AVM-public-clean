@@ -251,8 +251,7 @@ class LoanPackage(Contract):
 
     @model_validator(mode="after")
     def _same_loan(self) -> "LoanPackage":
-        if self.property.loan_id != self.loan_id:
-            raise ValueError(f"property.loan_id {self.property.loan_id!r} is not the package loan_id {self.loan_id!r}")
+        # a different property.loan_id is not refused (2026-11-27, user): the import names it and writes under one id
         return self
 
 
@@ -560,7 +559,7 @@ class ImportResult:
 def import_package(root: Path | str, batch: str, data: bytes | str, *,
                    approve_extract: Callable[..., Any] | None = None, today: date | None = None,
                    servicer: str = "package", batch_files: bool = True,
-                   source_file: dict[str, Any] | None = None) -> ImportResult:
+                   source_file: dict[str, Any] | None = None, loan_id: str | None = None) -> ImportResult:
     """Write a loan package as the prepare step's canonical files (rent roll, operations, property.yaml, appraisal
     extract, loans.csv row, manifest when new) and a ``prepare/{loan}/report.json`` naming the package as the source.
 
@@ -584,12 +583,22 @@ def import_package(root: Path | str, batch: str, data: bytes | str, *,
     root = Path(root).resolve()
     raw = data.encode() if isinstance(data, str) else data
     pkg = parse_package(raw)
+    # the loan the upload is for (the app's loan id, or the package's own when none is given).  The package's loan ids
+    # are not refused when they differ (2026-11-27, user): the files are written under the loan id used and each
+    # difference is a warning.  The package file itself is kept as uploaded.
+    notes: list[str] = []
+    if loan_id is not None and loan_id != pkg.loan_id:
+        notes.append(f"the package is for loan {pkg.loan_id!r}; it is imported as loan {loan_id!r}")
+        pkg = pkg.model_copy(update={"loan_id": loan_id})
     loan_id = pkg.loan_id
+    if pkg.property.loan_id != loan_id:
+        notes.append(f"the package's property loan id {pkg.property.loan_id!r} is imported as {loan_id!r}")
+        pkg = pkg.model_copy(update={"property": pkg.property.model_copy(update={"loan_id": loan_id})})
     _check_ids(batch, loan_id)
     today = today or date.today()
     sha = hashlib.sha256(raw).hexdigest()
     plan = Plan(root)
-    warnings: list[str] = []
+    warnings: list[str] = list(notes)
     rep_dir = f"batches/{batch}/prepare/{loan_id}"
 
     pkg_rel = f"{rep_dir}/loan_package.json"

@@ -1155,6 +1155,9 @@ def create_app(
         mr_toggle = body.get("market_rent_from_appraisal")  # the Value a Loan page's On/Off; absent = the batch's
         if mr_toggle is not None and not isinstance(mr_toggle, bool):
             raise HTTPException(400, "market_rent_from_appraisal must be true or false")
+        label_text = body.get("label")  # optional name of this run (2026-11-27): kept as written, never parsed
+        if label_text is not None and (not isinstance(label_text, str) or len(label_text) > 80):
+            raise HTTPException(400, "label must be text of 80 characters or fewer")
         lt_toggle = body.get("leasing_terms_from_appraisal")  # null / absent = the batch's (or the Config default)
         if lt_toggle is not None and not isinstance(lt_toggle, bool):
             raise HTTPException(400, "leasing_terms_from_appraisal must be true or false")
@@ -1174,6 +1177,23 @@ def create_app(
             raise HTTPException(422, str(e)) from None
         out = _loan_result(o, rev, as_of)
         out["basis"] = _basis(o.result, _market_rent_setting(root, label, src, mr_toggle))
+        # the run's own record (2026-11-27): the label, the input version it valued and the settings asked for
+        from avm.store import input_versions
+
+        act = input_versions.active_version(db, loan_id)
+        meta = getattr(o.result, "meta", None)
+        run_meta = {
+            "label": (label_text or "").strip() or None,
+            "as_of": as_of.isoformat(),
+            "input_version": None if act is None else {"seq": act["seq"], "package_sha256": act["package_sha256"],
+                                                       "created_at": act["created_at"]},
+            "settings": {"market_rent_from_appraisal": mr_toggle, "leasing_terms_from_appraisal": lt_toggle,
+                         "mla_mode": mla_mode},
+            "input_hash": getattr(meta, "input_hash", None),
+        }
+        from avm.ingest.collateral import atomic_write
+
+        atomic_write(out_dir / "run.json", (json.dumps(run_meta, indent=2) + "\n").encode())
         files = {}
         for ext, key in (("xlsx", "workbook_url"), ("json", "json_url")):
             doc = f"batches/{label}/single/{loan_id}/{run_name}/bridge/{loan_id}.{ext}"
@@ -1321,16 +1341,48 @@ def create_app(
         return {"loan_id": loan_id, "kind": dr.kind, "source_file": dr.source.file_name, "document": doc,
                 "kept_as": rel}
 
+    async def _import_version(loan_id: str, raw: bytes) -> tuple[str, dict[str, Any], dict[str, Any]]:
+        """Import a loan package as the loan's inputs and keep it as a version of them (2026-11-27): the bytes are kept
+        under ``properties/{loan}/versions/{sha256}.json`` and the version is time-stamped and made active.  Returns
+        ``(batch label, the import's report, the version)``."""
+        from starlette.concurrency import run_in_threadpool
+
+        from avm.cli.offline import approve_extract, import_loan_package
+        from avm.ingest.collateral import PrepareError, PrepareRefused, atomic_write
+        from avm.ingest.package import PackageError
+        from avm.store import input_versions
+
+        label = loan_batch(loan_id)  # the loan the upload is for; a package naming another loan id is imported as this one
+        if FolderBatchRepo(db).get(label) is not None:  # same refusal as /prepare: a folder batch reads its own folder
+            raise HTTPException(409, f"{loan_id} is in folder batch {label}: import its package on the Batches page "
+                                     "(the folder batch keeps its documents, as-of date and read approval)")
+        try:
+            res = await run_in_threadpool(import_loan_package, root, label, raw, approve_extract=approve_extract,
+                                          loan_id=loan_id)
+        except PackageError as e:
+            raise HTTPException(422, str(e)) from None
+        except PrepareRefused as e:
+            raise HTTPException(409, str(e)) from None
+        except PrepareError as e:
+            raise HTTPException(400, str(e)) from None
+        import hashlib
+
+        sha = hashlib.sha256(raw).hexdigest()
+        keep = root / input_versions.key_for(loan_id, sha)
+        keep.parent.mkdir(parents=True, exist_ok=True)
+        if not keep.is_file():
+            atomic_write(keep, raw)
+        rep = json.loads((root / res.report_path).read_text())
+        ver = input_versions.record_version(db, loan_id, sha, label, rep.get("as_of"))
+        return label, rep, ver
+
     @app.post("/api/loans/{loan_id}/package", status_code=201)
     async def api_import_package(loan_id: str, request: Request):
         """Import a loan package (``avm.loan_package.v1`` JSON, made by the Claude chat skill ``avm-loan-package``)
         in place of the documents.  Body: the package itself.  Writes the same input files as the prepare step
-        into the loan's batch; no document is read.  A hand-edited file is never overwritten (409)."""
-        from starlette.concurrency import run_in_threadpool
-
-        from avm.cli.offline import approve_extract, import_loan_package
-        from avm.ingest.collateral import PrepareError, PrepareRefused
-        from avm.ingest.package import MAX_PACKAGE_BYTES, PackageError
+        into the loan's batch; no document is read.  The package is kept as a time-stamped version of the loan's
+        inputs and becomes the active one.  A hand-edited file is never overwritten (409)."""
+        from avm.ingest.package import MAX_PACKAGE_BYTES
 
         try:
             loan_prefix(loan_id)
@@ -1344,29 +1396,44 @@ def create_app(
             chunks.append(chunk)
         raw = b"".join(chunks)
         try:
-            declared = json.loads(raw).get("loan_id")
-        except (ValueError, UnicodeDecodeError, AttributeError):
+            if not isinstance(json.loads(raw), dict):
+                raise ValueError("not an object")
+        except (ValueError, UnicodeDecodeError):
             raise HTTPException(422, "body must be a loan package (JSON object)") from None
-        if declared != loan_id:
-            raise HTTPException(422, f"the package is for loan {declared!r}, not {loan_id!r}")
-        label = loan_batch(loan_id)
-        if FolderBatchRepo(db).get(label) is not None:  # same refusal as /prepare: a folder batch reads its own folder
-            raise HTTPException(409, f"{loan_id} is in folder batch {label}: import its package on the Batches page "
-                                     "(the folder batch keeps its documents, as-of date and read approval)")
-        try:
-            res = await run_in_threadpool(import_loan_package, root, label, raw, approve_extract=approve_extract)
-        except PackageError as e:
-            raise HTTPException(422, str(e)) from None
-        except PrepareRefused as e:
-            raise HTTPException(409, str(e)) from None
-        except PrepareError as e:
-            raise HTTPException(400, str(e)) from None
-        rep = json.loads((root / res.report_path).read_text())
+        label, rep, ver = await _import_version(loan_id, raw)
         return {"loan_id": loan_id, "batch": label, "as_of": rep["as_of"], "written": rep["written"],
                 "warnings": rep["warnings"], "placeholders": [], "notes": rep["notes"], "mappings": [],
                 "read": rep["read"], "statement_period": None, "appraisal_approval": rep["appraisal_approval"],
                 "checks": [], "report_url": f"/files/{label}/prepare/{loan_id}/report.json", "workbook_url": None,
-                "source": rep["source"]}
+                "source": rep["source"], "version": ver}
+
+    @app.get("/api/loans/{loan_id}/versions")
+    def api_loan_versions(loan_id: str):
+        """Every kept version of a loan's inputs, newest first (2026-11-27)."""
+        from avm.store import input_versions
+
+        _check_loan(loan_id)
+        return {"loan_id": loan_id, "versions": input_versions.versions(db, loan_id)}
+
+    @app.post("/api/loans/{loan_id}/versions/{seq}/activate")
+    async def api_activate_version(loan_id: str, seq: int):
+        """Make a kept version the loan's inputs again: its package is imported as the loan was (no document is read),
+        and it becomes the active version (2026-11-27)."""
+        from avm.store import input_versions
+
+        _check_loan(loan_id)
+        ver = input_versions.version(db, loan_id, seq)
+        if ver is None:
+            raise HTTPException(404, f"{loan_id} has no version {seq}")
+        kept = root / input_versions.key_for(loan_id, ver["package_sha256"])
+        if not kept.is_file():
+            raise HTTPException(409, f"version {seq} of {loan_id} is no longer on file: its package was removed")
+        from starlette.concurrency import run_in_threadpool
+
+        raw = await run_in_threadpool(kept.read_bytes)
+        label, rep, active = await _import_version(loan_id, raw)
+        return {"loan_id": loan_id, "batch": label, "version": active, "as_of": rep["as_of"],
+                "warnings": rep["warnings"]}
 
     @app.post("/api/runs/batch", status_code=201)
     async def api_run_batch(request: Request):

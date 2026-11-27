@@ -159,6 +159,9 @@ def prepare_loan_inputs(root: Path, batch: str, loan_id: str, *, as_of: date, ai
     result = prepare_loan(root, batch, loan_id, as_of=as_of, ai=reader,
                           approve_extract=approve, today=today, appraisal_date=appraisal_date,
                           batch_files=batch_files, only=only)
+    from avm.store import input_versions
+
+    input_versions.clear_active(db, loan_id)  # the inputs now come from documents, not a kept package version (2026-11-27)
     from dataclasses import asdict
 
     from avm.ingest.collateral import PrepWarning, atomic_write

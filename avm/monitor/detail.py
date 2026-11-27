@@ -268,11 +268,23 @@ def _single_runs(store: DocumentStore, loan_id: str, geo: Any = None) -> list[di
                     "n_flags": len(j.get("flags") or []),
                     "workbook_url": f"/files/{parts[1]}/single/{loan_id}/{parts[4]}/{loan_id}.xlsx",
                     "cbsa_code": ((j.get("inputs") or {}).get("property") or {}).get("cbsa_code"),
-                    "basis": (b := _safe_basis(j, geo)), "basis_note": None if b else UNREADABLE_NOTE})
+                    "basis": (b := _safe_basis(j, geo)), "basis_note": None if b else UNREADABLE_NOTE,
+                    **_run_record(store, "/".join(parts[:5]))})
     return out
 
 
 UNREADABLE_NOTE = "This run's bridge JSON could not be read, so its assumptions are not shown."
+
+
+def _run_record(store: DocumentStore, run_key: str) -> dict[str, Any]:
+    """A single run's own record (``run.json``, 2026-11-27): its label, the input version it valued and the settings
+    asked for.  Empty fields for a run written before the record existed."""
+    try:
+        rec = json.loads(read_bytes(store, f"{run_key}/run.json"))
+    except (OSError, ValueError):
+        rec = {}
+    iv = rec.get("input_version") or {}
+    return {"label": rec.get("label"), "input_version_seq": iv.get("seq"), "settings": rec.get("settings")}
 
 
 def _safe_basis(j: dict[str, Any], geo: Any) -> dict[str, Any] | None:

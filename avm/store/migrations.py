@@ -659,7 +659,31 @@ M16 = Migration(
     ),
 )
 
-MIGRATIONS: tuple[Migration, ...] = (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16)
+M17 = Migration(
+    17,
+    "loan input versions",
+    (
+        # 2026-11-27 (user, Fable design): each imported loan package is kept as a version of the loan's inputs; the
+        # active pointer names the version the loan's inputs currently are.  Versions are never edited or deleted.
+        """CREATE TABLE loan_input_versions (
+            loan_id         TEXT NOT NULL,
+            seq             INTEGER NOT NULL,
+            package_sha256  TEXT NOT NULL,
+            batch           TEXT NOT NULL,
+            as_of           TEXT,
+            created_at      TEXT NOT NULL,
+            PRIMARY KEY (loan_id, seq),
+            UNIQUE (loan_id, package_sha256)
+        )""",
+        """CREATE TABLE loan_active_version (
+            loan_id         TEXT PRIMARY KEY,
+            package_sha256  TEXT NOT NULL,
+            activated_at    TEXT NOT NULL
+        )""",
+    ) + _immutable("loan_input_versions"),
+)
+
+MIGRATIONS: tuple[Migration, ...] = (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M17)
 """Append-only. Versions must be 1..n in order."""
 
 _LEDGER = """CREATE TABLE IF NOT EXISTS schema_migrations (

@@ -204,7 +204,9 @@ def test_loan_package_upload_then_value(setup):
     assert run.status_code == 201, run.text
     assert run.json()["value_reconciled"]
     # wrong loan, not a package, bad package: refused, nothing new written
-    assert c.post(f"/api/loans/{LOAN}/package", json={**pkg, "loan_id": "OTHER"}).status_code == 422
+    other = c.post(f"/api/loans/{LOAN}/package", json={**pkg, "loan_id": "OTHER"})  # 2026-11-27: a warning, not a refusal
+    assert other.status_code == 201 and other.json()["loan_id"] == LOAN
+    assert any("OTHER" in str(w) for w in other.json()["warnings"])
     assert c.post(f"/api/loans/{LOAN}/package", content=b"not json", headers=JSON).status_code == 422
     bad = json.loads(json.dumps(pkg))
     bad["rent_roll"] = []
@@ -246,3 +248,53 @@ def test_valuate_page_clears_terms_on_loan_change_and_sends_only_set_fields(clie
     assert "readTerms(true)" in js and "readTerms(false)" in js
     for field in ("index", "spread", "index_floor", "all_in_floor", "rate_cap"):
         assert f'["{field}"' in js
+
+
+def test_each_package_is_a_time_stamped_version_and_an_old_one_can_be_activated(setup):
+    """2026-11-27 (user, Fable design): every package import is kept as a version of the loan's inputs; an identical
+    package reuses its version; activating an old version imports it again (no document is read)."""
+    import json
+
+    from tests.ingest.test_package import _package
+
+    c, root, _ = setup
+    first = _package(loan_id=LOAN)
+    first["property"]["loan_id"] = LOAN
+    second = json.loads(json.dumps(first))
+    second["rent_roll"][0]["tenant_name"] = "Second Tenant LLC"  # a different package, so a different sha
+
+    v1 = c.post(f"/api/loans/{LOAN}/package", json=first).json()["version"]
+    v2 = c.post(f"/api/loans/{LOAN}/package", json=second).json()["version"]
+    assert (v1["seq"], v2["seq"]) == (1, 2) and v2["active"] and v2["created_at"]
+    again = c.post(f"/api/loans/{LOAN}/package", json=second).json()["version"]  # identical package: same version
+    assert again["seq"] == 2
+
+    listed = c.get(f"/api/loans/{LOAN}/versions").json()["versions"]
+    assert [(v["seq"], v["active"]) for v in listed] == [(2, True), (1, False)]
+
+    batch = c.post(f"/api/loans/{LOAN}/versions/1/activate", json={})
+    assert batch.status_code == 200, batch.text
+    assert batch.json()["version"]["seq"] == 1 and batch.json()["version"]["active"]
+    rr = root / "batches" / batch.json()["batch"] / "rent_roll" / f"{LOAN}.csv"
+    assert "Second Tenant LLC" not in rr.read_text() and "Second Tenant LLC" not in rr.read_text()
+    assert c.post(f"/api/loans/{LOAN}/versions/9/activate", json={}).status_code == 404
+
+
+def test_single_run_records_its_label_version_and_settings(setup):
+    import json
+
+    from tests.ingest.test_package import _package
+
+    c, root, _ = setup
+    pkg = _package(loan_id=LOAN)
+    pkg["property"]["loan_id"] = LOAN
+    c.post(f"/api/loans/{LOAN}/package", json=pkg)
+    run = c.post("/api/runs/single", json={"loan_id": LOAN, "as_of": "2026-09-30", "label": "MLA average, test 2",
+                                           "market_rent_from_appraisal": True, "leasing_terms_from_appraisal": False,
+                                           "mla_mode": "average"})
+    assert run.status_code == 201, run.text
+    rows = c.get(f"/api/monitor/loans/{LOAN}/valuations").json()["runs"]
+    mine = next(r for r in rows if r.get("label") == "MLA average, test 2")
+    assert mine["input_version_seq"] == 1 and mine["settings"]["mla_mode"] == "average"
+    assert mine["settings"]["market_rent_from_appraisal"] is True
+    assert c.post("/api/runs/single", json={"loan_id": LOAN, "as_of": "2026-09-30", "label": "x" * 81}).status_code == 400

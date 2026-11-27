@@ -176,3 +176,18 @@ def test_profile_market_rents_have_a_basis_entry_keyed_lp(root):
     assert b.base_value == pytest.approx(28.00) and b.base_date == d0
     assert b.growth_factor == pytest.approx(growth_factor(lib_a.market_rent_growth, d0, analysis_start_for(man.as_of)), rel=1e-5)
     assert b.series_source == "library market_rent_growth" and b.locator == "page 154"
+
+
+def test_matched_suite_whose_profile_has_no_usable_rent_takes_the_space_type_average(root):
+    """2026-11-27 (user): a matched profile with no usable market rent (a text rent left out, or none printed) takes
+    its space type's appraisal average, not the library row, and V-IN-55 says which suites and why."""
+    cfg = Config()
+    lib_a, series, d0, man = _lib_and_series(root, cfg)
+    prop = parse_stored(json.loads((FIX / "appraisal_mla_v2.json").read_text()))
+    prop = prop.model_copy(update={"terms": tuple(t for t in prop.terms
+                                                  if not (t.profile_id == "P1" and t.name == "market_rent"))})
+    profiles, info, suites, warns = leasing_terms_for(_Env(root, cfg, "by_suite"), prop, lib_a, _rent_roll_rows(), d0,
+                                                      man.as_of, True, loan_id=LOAN, property_type="office")[:4]
+    assert suites["101"] == "avg:office"
+    assert suites["102"] == "P2"  # a profile with its rent is untouched
+    assert any(c == "V-IN-59" and "101" in m and "no usable market rent" in m for c, m in warns)

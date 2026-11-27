@@ -644,6 +644,81 @@
     return el("details", { class: "fold", open }, el("summary", {}, title), ...body);
   }
 
+  // ------------------------------------------------------------ input versions and comparing two valuations (2026-11-27)
+  async function versionsPanel(box) {
+    box.appendChild(el("h3", {}, "Input versions"));
+    const holder = el("div", {});
+    box.appendChild(holder);
+    holder.appendChild(el("p", { class: "muted", text: "Loading the input versions…" }));
+    let d2;
+    try { d2 = await api(`/api/loans/${encodeURIComponent(loanId)}/versions`); } catch (e) { showError(holder, e); return; }
+    clear(holder);
+    if (!d2.versions.length) {
+      holder.appendChild(el("p", { class: "muted" }, "No input versions yet: each loan package imported is kept here."));
+      return;
+    }
+    holder.appendChild(el("p", { class: "muted" }, "Each loan package imported is kept as a version, time-stamped. Activate one to make it the loan's inputs again, then value the loan."));
+    holder.appendChild(table([
+      { key: "seq", label: "Version", num: true, fmt: (v) => `v${v}` },
+      { key: "created_at", label: "Imported (UTC)", cls: "nowrap", fmt: (v) => (v || "").slice(0, 16).replace("T", " ") },
+      { key: "as_of", label: "As of", cls: "nowrap" },
+      { key: "active", label: "", fmt: (v) => (v ? "active" : "") },
+      { key: "seq", label: "", fmt: (v, r) => (r.active ? "" : el("button", { type: "button", onclick: () => activateVersion(v, holder) }, "Activate")) },
+    ], d2.versions, { kind: "summary" }));
+  }
+
+  async function activateVersion(seq, holder) {
+    try {
+      await api(`/api/loans/${encodeURIComponent(loanId)}/versions/${seq}/activate`, { json: {} });
+      window.location.reload();
+    } catch (e) { showError(holder, e); }
+  }
+
+  function comparePanel(runs) {
+    const box = el("div", { class: "compare" });
+    box.appendChild(el("h3", {}, "Compare two valuations"));
+    if (runs.length < 2) { box.appendChild(el("p", { class: "muted" }, "Two valuations to compare.")); return box; }
+    const label = (r) => `${(r.run_at || "").slice(0, 16).replace("T", " ")} · ${r.label || r.source} · ${money(r.value_reconciled)}`;
+    const pick = (name, idx) => {
+      const s2 = el("select", { name }, ...runs.map((r, i) => el("option", { value: String(i) }, label(r))));
+      s2.selectedIndex = idx;
+      return s2;
+    };
+    const a = pick("cmp-a", 0), b = pick("cmp-b", 1);
+    const out = el("div", {});
+    const show = () => { clear(out); out.appendChild(compareTable(runs[Number(a.value)], runs[Number(b.value)])); };
+    a.addEventListener("change", show);
+    b.addEventListener("change", show);
+    show();
+    box.appendChild(el("p", { class: "controls" }, "A ", a, " B ", b));
+    box.appendChild(out);
+    return box;
+  }
+
+  function compareTable(A, B) {
+    const opt = (f, v) => (v === null || v === undefined ? "" : f(v));
+    const figs = [
+      ["Input version", (r) => (r.input_version_seq ? `v${r.input_version_seq}` : ""), (v) => v],
+      ["Label", (r) => r.label || "", (v) => v],
+      ["Reconciled value", (r) => r.value_reconciled, money],
+      ["DCF", (r) => r.value_dcf, money],
+      ["Direct cap", (r) => r.value_cap, money],
+      ["Indexed", (r) => r.value_indexed, money],
+      ["NOI used", (r) => r.noi_t12 ?? r.noi_in_place, money],
+      ["Cap rate", (r) => r.cap_rate, (v) => pct(v, 2)],
+      ["Discount rate", (r) => r.discount_rate, (v) => pct(v, 2)],
+      ["Exit cap", (r) => r.exit_cap_rate, (v) => pct(v, 2)],
+      ["MLA mode", (r) => (r.settings && r.settings.mla_mode) || "", (v) => v],
+      ["Market rent from appraisal", (r) => (r.settings ? String(r.settings.market_rent_from_appraisal ?? "") : ""), (v) => v],
+    ];
+    const rows = figs.map(([name, get, f]) => ({ figure: name, a: opt(f, get(A)), b: opt(f, get(B)) }));
+    return table([
+      { key: "figure", label: "Figure", cls: "mid" },
+      { key: "a", label: "A", num: true },
+      { key: "b", label: "B", num: true },
+    ], rows, { kind: "summary", label: "Two valuations side by side" });
+  }
+
   // ------------------------------------------------------------ valuations
   async function valuations() {
     const box = document.getElementById("tab-valuations");
@@ -675,6 +750,8 @@
     box.appendChild(el("h3", {}, "What each valuation used"));
     box.appendChild(el("p", { class: "muted" }, "Each run as it was valued: the CBSA, every approach's value and key assumptions, the market rents, and every assumption with its source and library level. Newest first."));
     d.runs.forEach((r, i) => box.appendChild(runBasis(r, i === 0)));
+    box.appendChild(comparePanel(d.runs));
+    versionsPanel(box);  // its own list loads after this page's; it appends its heading now
     box.appendChild(el("h3", {}, "Every valuation run"));
     box.appendChild(table([
       { key: "run_at", label: "Run (UTC)", cls: "nowrap", fmt: (v) => (v || "").slice(0, 16).replace("T", " ") },
@@ -691,6 +768,8 @@
       { key: "cap_rate", label: "Cap rate", num: true, fmt: (v) => pct(v, 2) },
       { key: "discount_rate", label: "Discount", num: true, fmt: (v) => pct(v, 2) },
       { key: "exit_cap_rate", label: "Exit cap", num: true, fmt: (v) => pct(v, 2) },
+      { key: "label", label: "Label", cls: "mid", fmt: (v) => v || "" },
+      { key: "input_version_seq", label: "Inputs", num: true, fmt: (v) => (v ? `v${v}` : "") },
       { key: "n_flags", label: "Flags", num: true },
       { key: "link", label: "", fmt: (v, r) => r.workbook_url ? el("a", { href: r.workbook_url }, "xlsx") : r.run_url ? el("a", { href: r.run_url }, "run") : "" },
     ], d.runs, { kind: "grid", label: "Valuation runs (scrolls sideways)" }));

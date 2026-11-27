@@ -254,6 +254,22 @@ def leasing_terms_for(env: "BatchEnv", mla_doc, assumptions: Assumptions, rr_row
                         rent_index_vintage=vintage,
                         unadjusted_reason=("date of value after the analysis start; not grown"
                                            if ex_d0 > a0 else None))
+    if rent_on:
+        # a matched suite whose profile has no usable market rent (a text rent left out, or none printed) takes its
+        # space type's appraisal average, not the library row (2026-11-27, user: the average is the first fallback)
+        ut_of = {sid: ut for sid, _t, ut in suites}
+        no_rent: list[str] = []
+        for sid, pid in list(suite_profile.items()):
+            if pid.startswith("avg:") or pid in rent:
+                continue
+            avg_pid = f"avg:{ut_of.get(sid)}"
+            if avg_pid in rent:
+                suite_profile[sid] = avg_pid
+                status[sid] = "space_type_average"
+                no_rent.append(sid)
+        if no_rent:
+            warns.append(("V-IN-59", f"suites whose matched appraisal profile has no usable market rent: {', '.join(no_rent)}; "
+                                     "the appraisal average for their space type used"))
     lc_skipped: list[str] = []
     profiles = M.build_leasing_profiles(prop, assumptions.unit_types, source_file=None, rent_psf_by_profile=rent,
                                         rent_growth=g_lib, ti_growth=t_g, rent_growth_by_profile=rent_g,

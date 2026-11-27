@@ -551,6 +551,12 @@ def v_in_58(ctx: InputContext, p):
     return _mla_hits(ctx, "V-IN-58")
 
 
+@rule("V-IN-59", W, "input", "Suite matched to an appraisal MLA profile whose market rent is not usable (a text rent left "
+      "out, or none printed): the appraisal average for its space type is used (the library when the appraisal has none)")
+def v_in_59(ctx: InputContext, p):
+    return _mla_hits(ctx, "V-IN-59")
+
+
 @rule("V-IN-54", W, "input", "Market-rent override for a unit type was ignored: unit-kernel market rent comes from the "
       "rent roll, the indexed appraisal or the library (no override layer, 2026-11-25; multifamily, self storage, seniors)")
 def v_in_54(ctx: InputContext, p):

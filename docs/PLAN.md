@@ -816,6 +816,7 @@ Severity: **fail** = the value is not used; loan stops (`FAILED_INPUT` / `FAILED
 | V-IN-56 | warn | Appraisal MLA v2: suites matched to a profile by inference (not by printed suite or tenant), or one profile spanning several suites (added 2026-11-26) |
 | V-IN-57 | warn | Appraisal MLA v2: leasing terms recorded but not modelled (vacant TI and LC, free rent, option renewals, stepped terms, per-profile overage breakpoints) and at-expiry outcomes the engine does not model (option, reabsorb, none) (added 2026-11-26) |
 | V-IN-58 | warn | Appraisal MLA v2: value by profile (`by_suite`) and by appraisal average differ by more than `mla.mla_mode_crosscheck_warn_pct` (5%); the other mode is always run as a cross-check (added 2026-11-26) |
+| V-IN-59 | warn | Appraisal MLA: a suite's matched profile has no usable market rent (text left out, or none printed); the space type's appraisal average is used (added 2026-11-27) |
 | V-APP-05 | warn (index + bridge) | The appraisal states no valuation date and none was supplied at prepare (the as-of date stands in): index approach and bridge dropped (added 2026-11-20) |
 | V-APP-01 | fail (index + bridge) | `appraisal_extract.json` absent or `status != reviewed`, or `appraisal_sha256` does not match the PDF |
 | V-AI-01 | fail | Any value with `ai_extracted = true` whose mapping is not `approved` or whose extract is not `reviewed` |

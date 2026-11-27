@@ -232,7 +232,7 @@ def test_ncreif_folder_holds_no_credentials():
     """Every NCREIF file may be committed to the private repositories (user decision, 2026-11-25; the .gitignore
     exclusion was removed).  What must never be committed is a credential: no file named like one, and no file in the
     folder that holds a password, token, API key, secret, bearer header or private-key block.  The licence stays
-    unconfirmed for anything beyond the private repositories (``LICENSE_STATUS.md``)."""
+    unconfirmed for anything beyond the private repositories (its status note was deleted 2026-11-27)."""
     folder = REPO / "avm_data" / "reference" / "ncreif"
     files = [p for p in folder.rglob("*") if p.is_file()]
     assert files, "the NCREIF folder should hold its README and licence note"

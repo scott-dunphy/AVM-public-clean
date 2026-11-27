@@ -210,7 +210,7 @@ def input_trigger(code: str, b: InputContext, tmp: Path) -> InputContext:
         case "V-IN-51": return _ctx(b, market_basis_warnings=[BasisFlag("V-IN-51", "office", "office: appraisal market rent not used: no MLA read on file for this appraisal; the next source applies", "origination/appraisal_mla.json")])
         case "V-IN-52": return _ctx(b, market_basis_warnings=[BasisFlag("V-IN-52", "office", "office: uploaded CBSA 12060 ends 2026Q1 before the analysis start: 6.0 months extended", "reference/rent_index/2026Q4.csv")])
         case "V-IN-53": return _ctx(b, market_basis_warnings=[BasisFlag("V-IN-53", "office", "office: growth factor 2.400000 is outside the band 0.60 to 2.00: used anyway", "reference/rent_index/2026Q4.csv")])
-        case "V-IN-55" | "V-IN-56" | "V-IN-57" | "V-IN-58":
+        case "V-IN-55" | "V-IN-56" | "V-IN-57" | "V-IN-58" | "V-IN-59":
             return _ctx(b, market_basis_warnings=[BasisFlag(code, "office", f"{code} test message", "origination/appraisal_mla.json")])
         case "V-APP-01": return _ctx(b, extract=ex.model_copy(update={"status": ReviewStatus.DRAFT}))
         case "V-IN-46": return _ctx(b, assumptions=_resolved(b, "discount_rate", as_of=date(2026, 12, 31)))

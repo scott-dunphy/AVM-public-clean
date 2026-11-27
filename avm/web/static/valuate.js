@@ -365,7 +365,9 @@
 
   async function value() {
     say(`Valuing ${loanIn.value} at ${asof.value}...`);
-    const d = await api("/api/runs/single", { json: { loan_id: loanIn.value, as_of: asof.value, ...mrRunValue() } });
+    const name = (document.getElementById("v-label").value || "").trim();  // optional run label (2026-11-27)
+    const d = await api("/api/runs/single", { json: { loan_id: loanIn.value, as_of: asof.value, ...mrRunValue(),
+      ...(name ? { label: name } : {}) } });
     renderLoan(d);
   }
 
@@ -394,9 +396,7 @@
     if (file.size > MAX_PACKAGE_BYTES) throw new Error("The package is larger than 5 MB.");
     let pkg;
     try { pkg = JSON.parse(text); } catch (e) { throw new Error("The file is not JSON."); }
-    if (!pkg || pkg.loan_id !== loanIn.value) {
-      throw new Error(`The package is for loan ${pkg && pkg.loan_id ? pkg.loan_id : "(none)"}, not ${loanIn.value}.`);
-    }
+    if (!pkg || typeof pkg !== "object") throw new Error("The file is not a loan package.");
     say(`Importing the loan package for ${loanIn.value}...`);
     const d = await api(`/api/loans/${encodeURIComponent(loanIn.value)}/package`, { json: pkg });
     if (!asof.value && d.as_of) asof.value = d.as_of;

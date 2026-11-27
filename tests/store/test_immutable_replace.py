@@ -102,7 +102,7 @@ def test_plain_insert_still_adds_new_versions(db_at_v3):
 
 def test_fresh_database_has_guards(tmp_path):
     db = Database(tmp_path / "fresh" / "app.sqlite")
-    assert current_version(db) == MIGRATIONS[-1].version == 16
+    assert current_version(db) == MIGRATIONS[-1].version == 17
     with db.write() as con:
         con.execute("INSERT INTO library_revisions (revision, created_at, editor, kind) "
                     "VALUES (1, '2026-11-01T00:00:00', 'seed', 'import')")

@@ -308,7 +308,7 @@ def test_only_library_routes_accept_writes(app):
                       "/api/loans/{loan_id}/document-json",
                       "/api/loans/{loan_id}/documents", "/api/loans/{loan_id}/loan-schedule/preview",
                       "/api/loans/{loan_id}/loan-terms", "/api/loans/{loan_id}/loan-terms/upload",
-                      "/api/loans/{loan_id}/package", "/api/loans/{loan_id}/prepare",
+                      "/api/loans/{loan_id}/package", "/api/loans/{loan_id}/prepare", "/api/loans/{loan_id}/versions/{seq}/activate",
                       "/api/rent-index/upload",
                       "/api/runs/batch", "/api/runs/single"]
 

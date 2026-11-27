@@ -89,7 +89,6 @@ def test_hand_edited_file_is_never_overwritten(tmp_path):
 
 @pytest.mark.parametrize("bad, match", [
     ({"format": "something.else"}, "not a loan package"),
-    ({"loan_id": "other_002"}, "property.loan_id"),
     ({"rent_roll": []}, "does not validate"),
     ({"operations": [{"period_start": "2026-01-01", "period_end": "2025-01-01", "period_type": "actual",
                       "line_code": "noi", "line_label": "NOI", "section": "subtotal", "amount": 1}]}, "does not validate"),
@@ -561,3 +560,13 @@ def test_package_profile_assignment_must_name_a_profile():
     with pytest.raises(ValueError, match="not a market_leasing profile"):
         PackageAppraisal.model_validate({**_package()["appraisal"],
                                          "mla_assignments": [MarketLeasingAssignment(profile_id="P9").model_dump()]})
+
+
+def test_a_package_for_another_loan_id_is_imported_as_the_loan_asked_for(tmp_path):
+    """2026-11-27 (user): a loan-id or property-id mismatch is a warning, not a refusal; the files use the loan asked for."""
+    pkg = _package(loan_id="other_002")
+    res = import_package(tmp_path, "b1", json.dumps(pkg), approve_extract=_approve, today=date(2026, 11, 21),
+                         loan_id="office_001")
+    assert res.loan_id == "office_001"
+    assert (tmp_path / "batches/b1/rent_roll/office_001.csv").is_file()
+    assert any("other_002" in w and "office_001" in w for w in res.warnings)
