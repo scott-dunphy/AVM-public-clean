@@ -249,7 +249,8 @@ def build_engine_input(
     if manifest is not None:
         settings = settings.model_copy(update={"frequency": manifest.frequency, "hold_years": manifest.hold_years,
                                                "discount_timing": manifest.discount_timing,
-                                               "recoveries_t12_ratio": manifest.recoveries_t12_ratio})
+                                               "recoveries_t12_ratio": manifest.recoveries_t12_ratio,
+                                               "cap_noi_source": manifest.cap_noi_source or settings.cap_noi_source})
     a_start = analysis_start_for(as_of)
     grid = Grid.build(settings.frequency, settings.hold_years, a_start)
     unit_kernel = facts.kernel is Kernel.UNIT
@@ -533,7 +534,7 @@ def build_engine_input(
         tenants=() if parts.recovery.structure_basis == "t12_ratio" else tenants_all,
         assumptions=parts.assumptions, opex_lines=parts.opex_lines,
         other_income_lines=income_lines, base_period=base_period, recovery=parts.recovery, capital_items=parts.capital_items,
-        cap_noi=cap_t12(ops_rows, ops_provs, osar_rows, osar_provs, sel, as_of),
+        cap_noi=cap_t12(ops_rows, ops_provs, osar_rows, osar_provs, sel, as_of, source=settings.cap_noi_source),
         origination=origination, ncreif=series, weights=parts.weights, confidence=confidence, confidence_deductions=used,
         overrides=ovs.entries, loan=loan, input_flags=tuple(flags),
     )

@@ -15,7 +15,7 @@ def _rows(n: int) -> list[dict]:
 
 
 def test_migration_13_creates_the_two_tables(db):
-    assert MIGRATIONS[-1].version == 17  # migration 17 (loan input versions) follows migration 16 (folder batch leasing terms and MLA mode)
+    assert MIGRATIONS[-1].version == 18  # migration 18 (final transaction memo kind) follows migration 17 (loan input versions), which follows migration 16 (folder batch leasing terms and MLA mode)
     with db.read() as con:
         names = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
     assert {"loan_terms", "loan_schedule"} <= names

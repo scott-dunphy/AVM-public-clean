@@ -129,16 +129,30 @@ def parse_stored(doc: Mapping[str, Any]) -> MlaProposalV2 | None:
         return None
 
 
-def load_mla(path: Path, pdf: Path | None = None, extract_sha: str | None = None) -> MlaProposalV2 | None:
+def ftm_read_current(doc: dict, ftm_pdf: Path | None, extract_sha: str | None) -> bool:
+    """Whether an MLA file taken from the final transaction memo belongs to the loan now (2026-11-27): a read of the
+    FTM PDF must match that PDF's sha256; a read from a loan package (``source_file`` ``loan package``) must match the
+    loan's appraisal extract (the package carries no PDF)."""
+    if doc.get("source_file") == "loan package":  # no appraisal extract on file: the package's FTM read is the one
+        return extract_sha is None or doc.get("appraisal_sha256") == extract_sha
+    return ftm_pdf is not None and ftm_pdf.exists() and doc.get("appraisal_sha256") == file_sha256(ftm_pdf)
+
+
+def load_mla(path: Path, pdf: Path | None = None, extract_sha: str | None = None,
+             ftm_pdf: Path | None = None) -> MlaProposalV2 | None:
     """The appraisal's MLA as read, or ``None`` when there is none for this appraisal (missing, failed, another
-    appraisal's read, or not validating)."""
+    appraisal's read, or not validating).  A read taken from the final transaction memo (``source_kind``, 2026-11-27)
+    is checked against ``ftm_pdf``."""
     try:
         doc = json.loads(path.read_text())
     except (OSError, ValueError):
         return None
     if not isinstance(doc, dict) or not doc.get("read") or not doc.get("found"):
         return None
-    if pdf is not None and pdf.exists():
+    if doc.get("source_kind") == "final_transaction_memo":
+        if not ftm_read_current(doc, ftm_pdf, extract_sha):
+            return None
+    elif pdf is not None and pdf.exists():
         if doc.get("appraisal_sha256") != file_sha256(pdf):
             return None
     elif not extract_sha or doc.get("appraisal_sha256") != extract_sha:

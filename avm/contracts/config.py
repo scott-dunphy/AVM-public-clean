@@ -158,6 +158,7 @@ DEFAULT_WEIGHTS: dict[PropertyType, dict[Approach, float]] = {
     PropertyType.MULTIFAMILY: _w(0.35, 0.45, 0.20),
     PropertyType.SELF_STORAGE: _w(0.40, 0.40, 0.20),
     PropertyType.SENIORS: _w(0.40, 0.40, 0.20),
+    PropertyType.HOTEL: _w(0.55, 0.45, 0.00),  # no NCREIF hotel index (user, 2026-11-27): index weight 0
     PropertyType.OTHER: _w(0.45, 0.35, 0.20),  # H.2 #16: treated like a net-leased type
 }
 """Base weights dcf/cap/index by type (B.14 table)."""
@@ -191,6 +192,10 @@ class Settings(Contract):
     expenses excluding the management fee (per occupied share), on every fixed expense line, instead of the modeled
     recovery structure and calibration (rent-roll terms, stops, tenant by tenant, taxes on their own).  Leased kernels
     only."""
+    cap_noi_source: Literal["osar", "operating_statement"] = additive_field(default="operating_statement")
+    """NOI the direct cap capitalizes (user, 2026-11-27): ``osar`` = the most recent OSAR trailing 12 months NOI,
+    ``operating_statement`` = the latest operating statement trailing 12 months (the engine's base period when it is
+    the latest).  Per run from the Value a Loan page (manifest ``cap_noi_source``)."""
     hold_extension_noi_drop: float | None = additive_field(default=None, ge=0.0, le=1.0)
     """Run setting (2026-11-24, user): when the forward year's NOI (the year after the hold, the one capitalized at
     exit) is more than this share below the final hold year's NOI, the hold is extended by one year, so a big

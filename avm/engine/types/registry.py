@@ -11,6 +11,7 @@ from __future__ import annotations
 from avm.contracts import PropertyType, PropertyTypeModule
 from avm.engine.types import (
     data_center,
+    hotel,
     industrial,
     mall,
     multifamily,
@@ -52,7 +53,7 @@ def all_modules() -> tuple[PropertyTypeModule, ...]:
     return tuple(_REGISTRY.values())
 
 
-for _m in (office.MODULE, multifamily.MODULE, storage.MODULE, seniors.MODULE, industrial.MODULE,
+for _m in (office.MODULE, multifamily.MODULE, storage.MODULE, seniors.MODULE, hotel.MODULE, industrial.MODULE,
            retail.MODULE, mall.MODULE, data_center.MODULE, other.MODULE):  # fmt: skip
     register(_m)
 

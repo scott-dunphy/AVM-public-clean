@@ -7,6 +7,7 @@
         "multifamily",
         "self_storage",
         "seniors",
+        "hotel",
         "industrial",
         "retail",
         "mall",
@@ -52,6 +53,7 @@
     "kind": {
       "enum": [
         "appraisal",
+        "final_transaction_memo",
         "rent_roll",
         "operating_statement"
       ],

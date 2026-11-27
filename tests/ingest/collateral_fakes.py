@@ -242,7 +242,8 @@ def fake_classification(req: dict) -> dict:
     name = payload["file_name"].lower()
     text = " ".join(pg["text"] for pg in payload["pages"]).lower()
     kind = "other"
-    for k, words in (("appraisal", ("apprais", "market value")), ("rent_roll", ("rent_roll", "rent roll", "tenant",
+    for k, words in (("final_transaction_memo", ("final transaction", "ftm_memo", "_ftm")),
+                     ("appraisal", ("apprais", "market value")), ("rent_roll", ("rent_roll", "rent roll", "tenant",
                      "resident", "unit mix")), ("operating_statement", ("operat", "income", "t12", "t-12"))):
         if any(w in name for w in words):
             kind = k

@@ -22,8 +22,7 @@ def test_all_eight_types_registered():
     # H.2 #16 fallback for "other" (mixed use enters the dominant type)
     assert registry.get(PropertyType.OTHER).kernel == "leased"
     assert set(registry.registered()) == set(PropertyType)
-    with pytest.raises(KeyError):
-        registry.get("hotel")
+    assert registry.get("hotel").key is PropertyType.HOTEL
 
 
 def test_ncreif_strings_exact():

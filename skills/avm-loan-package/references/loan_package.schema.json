@@ -855,6 +855,7 @@
         "kind": {
           "enum": [
             "appraisal",
+            "final_transaction_memo",
             "operating_statement",
             "rent_roll",
             "other"
@@ -883,6 +884,36 @@
       "title": "PackageDocument",
       "type": "object"
     },
+    "PackageFtm": {
+      "additionalProperties": false,
+      "description": "The final transaction memo (FTM, 2026-11-27): its market leasing assumptions, the back-up for the appraisal's\nwhen the package has no appraisal or none of its leasing rows.  Same rows as the appraisal's (``market_leasing``,\n``mla_assignments``); its market rents are the underwriter's.",
+      "properties": {
+        "file_name": {
+          "default": "",
+          "maxLength": 200,
+          "title": "File Name",
+          "type": "string"
+        },
+        "market_leasing": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MarketLeasingFigure"
+          },
+          "title": "Market Leasing",
+          "type": "array"
+        },
+        "mla_assignments": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MarketLeasingAssignment"
+          },
+          "title": "Mla Assignments",
+          "type": "array"
+        }
+      },
+      "title": "PackageFtm",
+      "type": "object"
+    },
     "PeriodType": {
       "description": "Operations ``period_type`` (C.2).",
       "enum": [
@@ -901,6 +932,7 @@
         "multifamily",
         "self_storage",
         "seniors",
+        "hotel",
         "industrial",
         "retail",
         "mall",
@@ -1736,6 +1768,17 @@
       "anyOf": [
         {
           "$ref": "#/$defs/PackageAppraisal"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "final_transaction_memo": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PackageFtm"
         },
         {
           "type": "null"

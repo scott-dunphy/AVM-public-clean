@@ -1811,14 +1811,23 @@ def mla_legacy_entries(prop: dict[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
-def appraisal_mla_doc(got: dict[str, Any], app_sha: str, rel_pdf: str) -> dict[str, Any]:
+def _mla_usable(got: dict[str, Any] | None) -> bool:
+    """A read that carries profiles or terms (the MLA fallback is taken only from such a read; 2026-11-27)."""
+    prop = (got or {}).get("proposal") or {}
+    return bool(prop.get("profiles") or prop.get("terms"))
+
+
+def appraisal_mla_doc(got: dict[str, Any], app_sha: str, rel_pdf: str, *, source_kind: str = "appraisal") -> dict[str, Any]:
     """``origination/appraisal_mla.json`` (``avm.appraisal_mla.v2``, 2026-11-26): the appraisal's market leasing
     assumptions as MetIQ read them, or a stored v1-v3 read adapted: profiles (one per MLA column or category, or a
     narrative conclusion), their terms (by lease year when stepped) and the tenants or suites tied to them.  As
     stated, never checked.  Read by ``avm.ingest.mla.load_mla``; the profiles set the leasing terms only when the
     toggles say so (2026-11-26)."""
     prop = got.get("proposal") or {}
+    # ``appraisal_sha256`` is the sha of the document the MLAs were read from (the appraisal, or the final transaction
+    # memo when ``source_kind`` says so; 2026-11-27)
     return {"format": "avm.appraisal_mla.v2", "appraisal_sha256": app_sha, "source_file": rel_pdf,
+            "source_kind": source_kind,
             "ai_run_id": got.get("ai_run_id"), **({"given": got["given"]} if got.get("given") else {}),
             "read": True, "found": bool(prop.get("found")), "note": prop.get("note") or "",
             "profiles": list(prop.get("profiles") or ()), "terms": list(prop.get("terms") or ()),
@@ -2184,17 +2193,42 @@ def prepare_loan(
     # of rolled leases by unit type (2026-11-23), so a new read changes the valuation. A failed read warns.
     mla_hist = None
     mla_match_hist = None
-    if app_sha is not None and ai is not None and callable(getattr(ai, "appraisal_mla", None)):
+    # 2026-11-27 (user): the final transaction memo (FTM) backs up the appraisal's market leasing assumptions when the
+    # appraisal is missing or its MLAs cannot be read (its market rents are the key input; the FTM almost always has them)
+    ftm_key = by_kind.get("final_transaction_memo")
+    if (app_sha is not None or ftm_key is not None) and ai is not None and callable(getattr(ai, "appraisal_mla", None)):
         mla_rel = f"properties/{loan_id}/origination/appraisal_mla.json"
         got_mla, mla_why = None, "no market leasing assumptions were given for it"
-        try:
-            mla_pdf, mla_pages = read_pdf(by_kind["appraisal"])
-            got_mla = ai.appraisal_mla(pages=mla_pages, sha=app_sha, pdf=mla_pdf)
-        except Exception as e:  # noqa: BLE001 - the MLA read never stops a prepare (PrepareRefused from read_pdf too)
-            mla_why = f"not read ({type(e).__name__}: {e})"
-            warnings.append(PrepWarning("APP-MLA-UNREAD", f"the appraisal's market leasing assumptions were not read "
-                                        f"({type(e).__name__}: {e})", app_file))
-        if got_mla is None:
+        source = ("appraisal", app_sha, app_file, rel_pdf)
+        if app_sha is not None:
+            try:
+                mla_pdf, mla_pages = read_pdf(by_kind["appraisal"])
+                got_mla = ai.appraisal_mla(pages=mla_pages, sha=app_sha, pdf=mla_pdf)
+            except Exception as e:  # noqa: BLE001 - the MLA read never stops a prepare (PrepareRefused from read_pdf too)
+                mla_why = f"not read ({type(e).__name__}: {e})"
+                warnings.append(PrepWarning("APP-MLA-UNREAD", f"the appraisal's market leasing assumptions were not read "
+                                            f"({type(e).__name__}: {e})", app_file))
+        if not _mla_usable(got_mla) and ftm_key is not None:
+            ftm_name = ftm_key.name
+            ftm_rel = f"properties/{loan_id}/origination/ftm/final_transaction_memo.pdf"
+            try:
+                ftm_pdf, ftm_pages = read_pdf(ftm_key)
+                ftm_sha = file_sha256(ftm_key)
+                got_ftm = ai.appraisal_mla(pages=ftm_pages, sha=ftm_sha, pdf=ftm_pdf, document="final_transaction_memo")
+            except Exception as e:  # noqa: BLE001 - a failed FTM read warns; the appraisal's result stands
+                got_ftm = None
+                warnings.append(PrepWarning("FTM-MLA-UNREAD", f"the final transaction memo's market leasing assumptions "
+                                            f"were not read ({type(e).__name__}: {e})", ftm_name))
+            else:
+                if _mla_usable(got_ftm):
+                    got_mla = got_ftm
+                    source = ("final_transaction_memo", ftm_sha, ftm_name, ftm_rel)
+                    plan.add(ftm_rel, ftm_pdf)  # kept beside the loan's origination files (not found as the appraisal)
+                    warnings.append(PrepWarning(
+                        "MLA-FROM-FTM", "the appraisal's market leasing assumptions are "
+                        + ("not available" if app_sha is None else "not usable") + "; the final transaction memo's "
+                        "market rents and leasing assumptions are used instead", ftm_name))
+        if got_mla is None and app_sha is not None:
             # an earlier appraisal's file must not stand next to this one (2026-11-22, code review)
             try:
                 old_bytes = (root / mla_rel).read_bytes()
@@ -2211,14 +2245,14 @@ def prepare_loan(
                                    + "\n").encode())
         else:
             if got_mla is not None:
-                mla_doc = appraisal_mla_doc(got_mla, app_sha, rel_pdf)
+                mla_doc = appraisal_mla_doc(got_mla, source[1], source[3], source_kind=source[0])
                 plan.add(mla_rel, (json.dumps(mla_doc, indent=1) + "\n").encode())
                 mla_hist = {"file_sha256": app_sha, "file_name": app_file, "found": mla_doc["found"],
                             "note": mla_doc["note"], "profiles": mla_doc["profiles"], "terms": mla_doc["terms"],
                             "assignments": mla_doc["assignments"]}
                 ai_runs["appraisal_mla"] = {"ai_run_id": got_mla.get("ai_run_id"),
                                             "reused": bool(got_mla.get("reused")),
-                                            "assumptions": len(mla_doc["terms"])}
+                                            "assumptions": len(mla_doc["terms"]), "source_kind": source[0]}
                 if got_mla.get("given"):
                     notes.append(f"appraisal MLA: read from document JSON {got_mla['given']}; no model call")
                 elif got_mla.get("reused"):

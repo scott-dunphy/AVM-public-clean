@@ -22,9 +22,9 @@ from avm.contracts.base import Contract
 from avm.ai.documents import _arr, _obj, _s
 from avm.ai.errors import ProposalRejected
 
-DOC_KINDS = ("appraisal", "operating_statement", "rent_roll", "other")
-PROPERTY_TYPES = ("office", "multifamily", "self_storage", "seniors", "industrial", "retail", "mall", "data_center",
-                  "other")
+DOC_KINDS = ("appraisal", "final_transaction_memo", "operating_statement", "rent_roll", "other")
+PROPERTY_TYPES = ("office", "multifamily", "self_storage", "seniors", "hotel", "industrial", "retail", "mall",
+                  "data_center", "other")
 """``avm.contracts.enums.PropertyType`` values (v2, 2026-11-21: the property type is MetIQ's call, never code's)."""
 PROPERTY_SUBTYPES = tuple(dict.fromkeys(s for subs in SUBTYPES_BY_TYPE.values() for s in subs))
 """The assumptions library's subtypes (v3, 2026-11-23, user's list: ``avm.contracts.PROPERTY_SUBTYPES``)."""

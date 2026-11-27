@@ -90,6 +90,12 @@
         </select>
       </label>
       <label>Run label <input id="v-label" maxlength="80" placeholder="optional, e.g. MLA average test 2"></label>
+      <fieldset class="radio-group" id="v-cap-box" title="NOI the direct cap capitalizes. OSAR: the most recent OSAR trailing 12 months NOI (falls back to the operating statement when the loan has no OSAR). Operating statement: the latest statement trailing 12 months. For this run only.">
+        <legend>Cap NOI from</legend>
+        <label><input type="radio" name="v-cap" value="default" checked> Saved setting</label>
+        <label><input type="radio" name="v-cap" value="osar"> Most recent OSAR NOI</label>
+        <label><input type="radio" name="v-cap" value="operating_statement"> Operating statement</label>
+      </fieldset>
       <span class="muted">Market rent: a matched profile's rent grows by the rent index when one is on file, else by library market rent growth; a space-type average always grows by library growth.</span>
     </div>
     <fieldset class="radio-group" id="v-mm-box" title="By suite: each suite uses its own matched appraisal profile. Average: one appraisal average per space type. The other mode is always valued as a cross-check. For this run only. Hidden when nothing from the appraisal is used.">

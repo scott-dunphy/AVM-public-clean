@@ -145,9 +145,12 @@ def test_prompt_templates_versioned_and_hashed():
                                   "extract_rent_roll.v8", "extract_rent_schedule.v2",
                                   # 2026-11-26 (MLA v2 plan): profiles, terms and tenant assignments; the text-only
                                   # locate of the MLA pages; the text-only match of suites to profiles
-                                  "extract_appraisal_mla.v4", "locate_appraisal_mla.v1", "match_mla_profiles.v1"}
+                                  "extract_appraisal_mla.v4", "extract_ftm_mla.v1",  # FTM back-up read (2026-11-27)
+                                  # 2026-11-27: the final transaction memo kind and hotel (earlier classify texts unchanged)
+                                  "classify_document.v4",
+                                  "locate_appraisal_mla.v1", "match_mla_profiles.v1"}
     hashes = {t.sha256 for t in TEMPLATES.values()}
-    assert len(hashes) == 49 and all(len(h) == 64 for h in hashes)
+    assert len(hashes) == 51 and all(len(h) == 64 for h in hashes)  # 51 distinct templates (2026-11-27: FTM read, classify v4)
     # earlier versions are never edited in place: their hashes are pinned
     assert {k: TEMPLATES[k].sha256 for k in PINNED_HASHES} == PINNED_HASHES
 

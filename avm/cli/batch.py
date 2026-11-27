@@ -123,7 +123,8 @@ def load_rent_schedule(batch_dir: Path, loan_id: str):
         return None
 
 
-def _appraisal_mla(path: Path, pdf: Path | None, extract_sha: str | None = None) -> tuple[dict, ...]:
+def _appraisal_mla(path: Path, pdf: Path | None, extract_sha: str | None = None,
+                   ftm_pdf: Path | None = None) -> tuple[dict, ...]:
     """The appraisal's market leasing assumptions as MetIQ read them (``origination/appraisal_mla.json``): its
     entries when the read is of this appraisal (same PDF sha256) and succeeded; ``()`` otherwise.  Without a PDF (a
     loan package: the figures were read outside the app) the read must be of the appraisal the extract is of."""
@@ -133,7 +134,12 @@ def _appraisal_mla(path: Path, pdf: Path | None, extract_sha: str | None = None)
         return ()
     if not isinstance(doc, dict) or not doc.get("read") or not doc.get("found"):
         return ()
-    if pdf is not None and pdf.exists():
+    if doc.get("source_kind") == "final_transaction_memo":  # the FTM backs up the appraisal (2026-11-27)
+        from avm.ingest.mla import ftm_read_current
+
+        if not ftm_read_current(doc, ftm_pdf, extract_sha):
+            return ()
+    elif pdf is not None and pdf.exists():
         if doc.get("appraisal_sha256") != file_sha256(pdf):
             return ()  # another appraisal's read (code review)
     elif not extract_sha or doc.get("appraisal_sha256") != extract_sha:
@@ -918,10 +924,11 @@ def process_loan(env: BatchEnv, res: Resources, loan: LoanRow, staging: Path | N
             if ox.exists():
                 osar_extract = OsarExtract.model_validate_json(ox.read_text())
         ex_obj = extract.extract if extract is not None else None
+        ftm_pdf = orig / "ftm" / "final_transaction_memo.pdf"  # the FTM's copy, when its MLAs back up the appraisal's
         appraisal_mla = _appraisal_mla(ex_path.parent / "appraisal_mla.json", pdf,
-                                       ex_obj.appraisal_sha256 if ex_obj is not None else None)
+                                       ex_obj.appraisal_sha256 if ex_obj is not None else None, ftm_pdf=ftm_pdf)
         mla_v2 = load_mla(ex_path.parent / "appraisal_mla.json", pdf,
-                          ex_obj.appraisal_sha256 if ex_obj is not None else None)
+                          ex_obj.appraisal_sha256 if ex_obj is not None else None, ftm_pdf=ftm_pdf)
         rent_schedule = load_rent_schedule(env.batch_dir, lid)
         ov_path = files.get("overrides")
         overrides = load_overrides(ov_path, as_of, loan_id=lid, source_file=env.rel(ov_path)) if ov_path else None
@@ -1937,7 +1944,7 @@ def value_one(root: Path | str, label: str, loan_id: str, *, db: Database | None
               source: BatchSource | None = None,
               market_rent_from_appraisal: bool | None = None,
               leasing_terms_from_appraisal: bool | None = None,
-              mla_mode: str | None = None) -> tuple[LoanOutcome, int]:
+              mla_mode: str | None = None, cap_noi_source: str | None = None) -> tuple[LoanOutcome, int]:
     """``avm value-loan``: one loan through stages a-f. Bridge files go to ``out_dir`` when given.
 
     ``market_rent_from_appraisal``: this run's indexed appraisal market rent toggle (the Value a Loan page); ``None``
@@ -1951,6 +1958,8 @@ def value_one(root: Path | str, label: str, loan_id: str, *, db: Database | None
         run_update["leasing_terms_from_appraisal"] = leasing_terms_from_appraisal
     if mla_mode is not None:
         run_update["mla_mode"] = mla_mode
+    if cap_noi_source is not None:
+        run_update["cap_noi_source"] = cap_noi_source
     if run_update:  # this run's settings only (2026-11-26): the batch's manifest is not changed
         env = replace(env, manifest=env.manifest.model_copy(update=run_update))
     if market_rent_from_appraisal is not None:

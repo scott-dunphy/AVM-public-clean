@@ -338,7 +338,8 @@ def test_property_type_module_protocol():
 
 def test_enum_vocabularies_exact():
     assert [p.value for p in PropertyType] == [
-        "office", "multifamily", "self_storage", "seniors", "industrial", "retail", "mall", "data_center", "other",
+        "office", "multifamily", "self_storage", "seniors", "hotel", "industrial", "retail", "mall", "data_center",
+        "other",
     ]  # fmt: skip
     assert "Self Storage" in NCREIF_PROPERTY_TYPES and "Seniors Housing" in NCREIF_PROPERTY_TYPES
     assert [s.value for s in c.SourceType] == [

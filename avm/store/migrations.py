@@ -683,7 +683,39 @@ M17 = Migration(
     ) + _immutable("loan_input_versions"),
 )
 
-MIGRATIONS: tuple[Migration, ...] = (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M17)
+M18 = Migration(
+    18,
+    "final transaction memo document kind",
+    (
+        # 2026-11-27 (user): the final transaction memo is a document kind of its own (the back-up for the appraisal's
+        # market leasing).  SQLite cannot change a CHECK constraint, so the table is rebuilt with the wider list; no
+        # trigger or index is on it.  Existing rows keep their kinds.
+        """CREATE TABLE doc_classifications_new (
+            sha256        TEXT PRIMARY KEY,
+            doc_type      TEXT NOT NULL CHECK (doc_type IN ('appraisal', 'final_transaction_memo',
+                                                            'operating_statement', 'rent_roll', 'other')),
+            reason        TEXT NOT NULL DEFAULT '',
+            as_of_date    TEXT,
+            as_of_quote   TEXT NOT NULL DEFAULT '',
+            periods       TEXT NOT NULL DEFAULT '[]',
+            file_name     TEXT NOT NULL,
+            model         TEXT NOT NULL,
+            template_id   TEXT NOT NULL,
+            ai_run_id     TEXT,
+            created_at    TEXT NOT NULL,
+            property_type TEXT NOT NULL DEFAULT '',
+            property_subtype TEXT NOT NULL DEFAULT ''
+        )""",
+        """INSERT INTO doc_classifications_new (sha256, doc_type, reason, as_of_date, as_of_quote, periods, file_name,
+            model, template_id, ai_run_id, created_at, property_type, property_subtype)
+            SELECT sha256, doc_type, reason, as_of_date, as_of_quote, periods, file_name, model, template_id, ai_run_id,
+            created_at, property_type, property_subtype FROM doc_classifications""",
+        "DROP TABLE doc_classifications",
+        "ALTER TABLE doc_classifications_new RENAME TO doc_classifications",
+    ),
+)
+
+MIGRATIONS: tuple[Migration, ...] = (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M17, M18)
 """Append-only. Versions must be 1..n in order."""
 
 _LEDGER = """CREATE TABLE IF NOT EXISTS schema_migrations (

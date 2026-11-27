@@ -435,7 +435,8 @@ class AiReader:
         known = {p.page_no for p in pages}
         return tuple(sorted({int(p["page"]) for p in data.get("pages") or () if p.get("page") in known}))
 
-    def appraisal_mla(self, *, pages: Sequence[Any], sha: str, pdf: bytes | None = None) -> dict[str, Any]:
+    def appraisal_mla(self, *, pages: Sequence[Any], sha: str, pdf: bytes | None = None,
+                      document: str = "appraisal") -> dict[str, Any]:
         """The appraisal's market leasing assumptions as a v2 proposal (MLA v2, 2026-11-26).
 
         Lookup, with no forced re-read: (1) the v4 read stored under this file (the whole report, or each part of a
@@ -448,11 +449,14 @@ class AiReader:
         from avm.ai.prompts import TEMPLATE_FOR_TASK
         from avm.ingest.collateral import pdf_slice, pdf_stub_pages
 
-        v4 = TEMPLATE_FOR_TASK["appraisal_mla_v4"]
+        # the final transaction memo (2026-11-27): its own template; no appraisal locate step and no legacy reads
+        ftm = document == "final_transaction_memo"
+        v4 = TEMPLATE_FOR_TASK["ftm_mla_v4" if ftm else "appraisal_mla_v4"]
         n = len(pages)
         chunks = _mla_chunks(n, pdf)
         forced = _MLA_FORCE.get()
-        located_known = self._mla_located(pages=_with_text(pages, pdf), sha=sha, stored_only=True) if pdf is not None else ()
+        located_known = (self._mla_located(pages=_with_text(pages, pdf), sha=sha, stored_only=True)
+                         if pdf is not None and not ftm else ())
         latest = _latest_mla_rev(self, sha, v4, chunks, located_known)
         if not forced:
             # (1) the v4 read at the latest revision: its parts, or its located slice
@@ -467,8 +471,8 @@ class AiReader:
                 if hit2 is not None:
                     prop, rejected = self._mla_join([(idx, hit2[0], hit2[1])], legacy=False)
                     return self._mla_read_result(prop, hit2[1], True, rejected)
-            # (2) a complete legacy read (v3, then v2, then v1)
-            for legacy_template in MLA_LEGACY_TEMPLATES:
+            # (2) a complete legacy read (v3, then v2, then v1); an FTM has none
+            for legacy_template in (() if ftm else MLA_LEGACY_TEMPLATES):
                 hit = self._stored_mla_chunks(sha, "appraisal_mla", legacy_template, chunks, 0)
                 if hit is not None:
                     prop, rejected = self._mla_join(hit, legacy=True)
@@ -485,7 +489,8 @@ class AiReader:
             prop, rejected = self._mla_join([(list(range(n)), data, run_id)], legacy=False)
             return self._mla_read_result(prop, run_id, reused, rejected)
         # (3a) a long report: the pages the locate step names, as one PDF slice
-        located = self._mla_located(pages=_with_text(pages, pdf), sha=sha, stored_only=False) if pdf is not None else ()
+        located = (self._mla_located(pages=_with_text(pages, pdf), sha=sha, stored_only=False)
+                   if pdf is not None and not ftm else ())
         if located and len(located) < n:
             position = {x.page_no: i for i, x in enumerate(pages)}
             idx = [position[p] for p in located]  # 0-based PDF pages

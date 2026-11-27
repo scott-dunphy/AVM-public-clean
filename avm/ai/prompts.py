@@ -246,6 +246,22 @@ manufactured housing; CBD, suburban or medical office); a multifamily property w
 "Residential: Apartment"; otherwise "".
 """, _CLASSIFY_SUBTYPE_V3)
 
+_CLASSIFY_SYSTEM_V4 = _CLASSIFY_SYSTEM_V3.replace(
+    '  - "appraisal": an appraisal or valuation report of the property.\n',
+    '  - "appraisal": an appraisal or valuation report of the property.\n'
+    '  - "final_transaction_memo": the final transaction memo (FTM) for the property: the acquisition or financing memo '
+    'that sets out the final underwriting, usually with the market rents by space or unit type.\n',
+)
+_CLASSIFY_SYSTEM_V4 = _CLASSIFY_SYSTEM_V4.replace(
+    '"seniors" (independent / assisted living, memory care), "industrial" (warehouse',
+    '"seniors" (independent / assisted living, memory care), "hotel" (a hotel or motel with rooms sold by the night: '
+    'keys, occupancy, ADR, rooms revenue; a going concern), "industrial" (warehouse',
+)
+_CLASSIFY_SYSTEM_V4 = _CLASSIFY_SYSTEM_V4.replace(
+    'R&D, hotel, mixed use with no main use).', 'R&D, mixed use with no main use).'
+)
+
+
 _RENT_ROLL_V6_RULES = """
 - `space_type` (leased space; "" for apartments, storage units and seniors units): what the suite is used as, \
 judged from the roll (type column, tenant, size, notes), one of: "office", "retail", "storage", "warehouse" \
@@ -865,6 +881,16 @@ term it belongs to and say in `note` that it is not split by new and renewal.
 - When the report gives two scenarios or dates, take those of the concluded as-is value and say so in `note`."""
 
 _APPRAISAL_MLA_V4_SYSTEM_FULL = _APPRAISAL_MLA_V4_SYSTEM + _APPRAISAL_MLA_V4_RULES
+# 2026-11-27 (user): the final transaction memo (FTM) backs up the appraisal when the appraisal is missing or its MLAs
+# cannot be read. The FTM states the underwriter's market rents (usually by space or unit type), not the appraiser's:
+# the same profiles, terms and assignments, read the same way, from a document that is not an appraisal.
+_FTM_MLA_V1_SYSTEM = (
+    "This document is a final transaction memo (FTM), not an appraisal: the underwriting memo that sets out the "
+    "final assumptions for the transaction. Where it states market rents or leasing assumptions by space type, unit "
+    "type or tenant, record them as profiles and terms exactly as printed, and cite the page. Its market rents are "
+    "the underwriter's; say so in the note of each profile where the memo does not name a source.\n\n"
+    + _APPRAISAL_MLA_V4_SYSTEM_FULL
+)
 
 _LOCATE_MLA_SYSTEM = """\
 You find the pages of a commercial real estate appraisal report that carry its market leasing assumptions. You read \
@@ -1066,6 +1092,10 @@ TEMPLATES: dict[str, PromptTemplate] = {
                        user=_CLASSIFY_USER),
         PromptTemplate(template_id="classify_document.v3", task="classify_document", system=_CLASSIFY_SYSTEM_V3,
                        user=_CLASSIFY_USER),
+        # v4 (2026-11-27): a final transaction memo is its own kind (the back-up for the appraisal's market leasing) and
+        # hotel is a property type; earlier texts are unchanged
+        PromptTemplate(template_id="classify_document.v4", task="classify_document", system=_CLASSIFY_SYSTEM_V4,
+                       user=_CLASSIFY_USER),
         PromptTemplate(template_id="extract_appraisal_mla.v1", task="extract_appraisal_mla",
                        system=_APPRAISAL_MLA_SYSTEM, user=_TABLE_USER_V2),
         PromptTemplate(template_id="extract_appraisal_mla.v2", task="extract_appraisal_mla",
@@ -1075,6 +1105,8 @@ TEMPLATES: dict[str, PromptTemplate] = {
         # 2026-11-26 (MLA v2 plan): profiles, terms and tenant assignments; a new read, the v1-v3 reads stay valid
         PromptTemplate(template_id="extract_appraisal_mla.v4", task="extract_appraisal_mla",
                        system=_APPRAISAL_MLA_V4_SYSTEM_FULL, user=_TABLE_USER_V2),
+        PromptTemplate(template_id="extract_ftm_mla.v1", task="extract_appraisal_mla",
+                       system=_FTM_MLA_V1_SYSTEM, user=_TABLE_USER_V2),
         PromptTemplate(template_id="locate_appraisal_mla.v1", task="locate_appraisal_mla",
                        system=_LOCATE_MLA_SYSTEM, user=_TEXT_TASK_USER),
         PromptTemplate(template_id="match_mla_profiles.v1", task="match_mla_profiles",
@@ -1097,9 +1129,9 @@ TEMPLATE_FOR_TASK = {"appraisal": "extract_appraisal.v7", "osar_pdf": "extract_o
                      "appraisal_tieout": "extract_appraisal.v6", "operating_statement": "extract_statement.v12",
                      "operating_statement_units": "extract_statement.v11",
                      "rent_roll": "extract_rent_roll.v8", "rent_roll_summary": "extract_floor_plan.v5",
-                     "rent_roll_mix": "extract_unit_mix.v5", "classify": "classify_document.v3",
+                     "rent_roll_mix": "extract_unit_mix.v5", "classify": "classify_document.v4",
                      "appraisal_mla": "extract_appraisal_mla.v3", "rent_schedule": "extract_rent_schedule.v2",
-                     "appraisal_mla_v4": "extract_appraisal_mla.v4", "appraisal_locate": "locate_appraisal_mla.v1",
+                     "appraisal_mla_v4": "extract_appraisal_mla.v4", "ftm_mla_v4": "extract_ftm_mla.v1", "appraisal_locate": "locate_appraisal_mla.v1",
                      "match_mla_profiles": "match_mla_profiles.v1"}
 
 

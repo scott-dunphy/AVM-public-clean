@@ -90,6 +90,7 @@ W_CENSORED = "REC-CENSORED"
 W_STRUCTURE = "REC-STRUCTURE-DISAGREES"
 W_OSAR = "REC-OSAR-FALLBACK"
 W_KINK = "REC-BASE-YEAR-IN-FIT"
+W_OSAR_POOLED = "REC-OSAR-POOLED"
 
 WARNING_CODES: dict[str, str] = {
     W_NO_RECOVERY: "No recovery income in the history: gross / no recovery structure (not an error).",
@@ -111,6 +112,7 @@ WARNING_CODES: dict[str, str] = {
     W_CENSORED: "Periods with zero recoveries (expenses at or below the stop) were left out of the linear fit.",
     W_STRUCTURE: "History-implied structure differs from property.yaml / rent roll; history is used.",
     W_OSAR: "No usable actual statements; OSAR normalized periods were used.",
+    W_OSAR_POOLED: "OSAR normalized periods added to the recovery calibration where no operating statement period covers them (user, 2026-11-27).",
     W_KINK: "Base-year periods of newly started leases had to stay in the fit; the stop may be biased and its SE understated.",
 }
 
@@ -601,13 +603,25 @@ def _assemble(
             by.setdefault(k, _RawPeriod(r.period_start, r.period_end, ptype.value, [])).rows.append(r)
         return [by[k] for k in sorted(by)]
 
+    # operating statement periods first; OSAR normalized periods are added where no statement period overlaps them
+    # (user, 2026-11-27: "we can also use the OSAR statements in addition to the operating statements"). Where both
+    # cover a period the statement wins.  Only OSAR periods: source OSAR (the old fallback, unchanged).
     raws = group(PeriodType.ACTUAL)
     source = RecoverySource.OPERATING_STATEMENT.value
-    if not raws:
-        raws = group(PeriodType.NORMALIZED)
-        source = RecoverySource.OSAR.value
-        if raws:
-            warnings.append(RecoveryWarning(W_OSAR, "warn", WARNING_CODES[W_OSAR]))
+    osar_only: list[_RawPeriod] = []
+    for r in sorted(group(PeriodType.NORMALIZED), key=lambda r: (-(r.end - r.start).days, r.start)):
+        overlaps_statement = any(r.start <= a.end and a.start <= r.end for a in raws)
+        overlaps_osar = any(r.start <= k.end and k.start <= r.end for k in osar_only)
+        if not overlaps_statement and not overlaps_osar:  # the longest of each run of overlapping OSAR periods wins
+            osar_only.append(r)
+    if not raws and osar_only:
+        raws, source = osar_only, RecoverySource.OSAR.value
+        warnings.append(RecoveryWarning(W_OSAR, "warn", WARNING_CODES[W_OSAR]))
+    elif not raws:
+        source = RecoverySource.OSAR.value  # no history at all: the source is reported as before (OSAR)
+    elif osar_only:
+        raws = sorted(raws + osar_only, key=lambda r: r.start)
+        warnings.append(RecoveryWarning(W_OSAR_POOLED, "warn", WARNING_CODES[W_OSAR_POOLED]))
 
     any_reimb = any(
         r.line_code in reimb_codes for p in raws for r in p.rows

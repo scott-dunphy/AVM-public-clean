@@ -293,7 +293,8 @@ def statement_noi(sel: BaseSelection) -> float | None:
     return statement_egi(sel) - opex if opex is not None and has_rev else None
 
 
-def cap_t12(ops_rows, ops_provs, osar_rows, osar_provs, base: BaseSelection, as_of: date) -> CapNoi | None:
+def cap_t12(ops_rows, ops_provs, osar_rows, osar_provs, base: BaseSelection, as_of: date, *,
+            source: str = "operating_statement") -> CapNoi | None:
     """The direct cap's trailing-12 NOI when it is not the base period's (``EngineInput.cap_noi``, 2026-11-23).
 
     The latest trailing 12 months of the operating statement (stated, or inferred from partial periods:
@@ -302,6 +303,13 @@ def cap_t12(ops_rows, ops_provs, osar_rows, osar_provs, base: BaseSelection, as_
     capitalizes the in-place NOI)."""
     if base.source is BasePeriodSource.OVERRIDE:
         return None
+    if source == "osar" and osar_rows:  # the most recent OSAR trailing 12 months NOI (user, 2026-11-27)
+        cand = latest_t12(osar_rows, osar_provs, as_of)
+        if cand is not None:
+            noi = statement_noi(cand)
+            if noi is not None:
+                return CapNoi(noi=round(noi, 2), start=cand.start, end=cand.end, method=cand.ttm_method or "stated",
+                              source="osar")
     cand, src = (latest_t12(ops_rows, ops_provs, as_of), "operating_statement") if ops_rows else (None, "")
     if cand is None and osar_rows:
         cand, src = latest_t12(osar_rows, osar_provs, as_of), "osar"

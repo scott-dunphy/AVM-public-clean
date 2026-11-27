@@ -26,8 +26,9 @@ roll") or for every document of a property or portfolio; the steps are the same.
    part, or for one file `python -c "import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" FILE`).
    Never type or invent a hash; a document JSON without its document's exact sha256 is refused. If you cannot run
    code or see only extracted text, say you cannot make a document JSON (the app cannot match it to its document).
-2. For each appraisal, rent roll and operating statement, write one file:
-   - `format` `"avm.document_read.v1"`; `kind` `appraisal`, `rent_roll` or `operating_statement`;
+2. For each appraisal, final transaction memo (FTM), rent roll and operating statement, write one file:
+   - `format` `"avm.document_read.v1"`; `kind` `appraisal`, `final_transaction_memo`, `rent_roll` or
+     `operating_statement`;
    - `source`: `file_name` and `sha256` of the document;
    - `as_of_date` (rent roll: the date it is as of; appraisal: the date of value; statement: leave out),
      `property_type` (on every JSON: the app needs it to set the property up), `property_subtype` (see
@@ -35,7 +36,7 @@ roll") or for every document of a property or portfolio; the steps are the same.
    - `read`: exactly the JSON object MetIQ's rules for that kind ask for, against `x-read-schemas[kind]` in the
      schema (every key present; figures copied as printed, as text, e.g. `"(10,000)"`; dates YYYY-MM-DD or "").
      Appraisal fields are `x-appraisal-fields`: each found, or listed in `not_found`.
-   - appraisal only, `mla`: the appraisal's **market leasing assumptions (MLA)**, against
+   - appraisal or final transaction memo, `mla`: the **market leasing assumptions (MLA)**, against
      `x-read-schemas.appraisal_mla_v4` and the "Appraisal market leasing assumptions" rules. Three lists:
      - `profiles`: one per **leasing profile**: a column or category of the appraisal's MLA table (one per space type,
        floor, size band, retail role, named suite or tenant, or unit type), or a narrative conclusion (`basis`
@@ -48,6 +49,11 @@ roll") or for every document of a property or portfolio; the steps are the same.
      - `assignments`: per tenant or suite the appraisal ties to a profile (its per-tenant "assumption about subsequent
        terms"): `suite`, `tenant`, `area_sf`, `floor`, `vacant`, and `at_expiry` (`market`, `renew`, `vacate`, `option`,
        `reabsorb`, or `none` when the report does not say).
+     **The final transaction memo backs up the appraisal (user, 2026-11-27).** The app uses the appraisal's MLAs; when
+     the appraisal is missing or its MLAs cannot be read, it uses the FTM's. The FTM almost always has the market rents,
+     the key input, so write its `mla` the same way whenever the memo states market rents or leasing assumptions by
+     space type, unit type or tenant. Its figures are the underwriter's, not the appraiser's: record them as printed.
+     Use `kind` `final_transaction_memo` for it, with `source`, `property_type` and `notes` like the others.
      Record what is stated; never compute or fill in, never check the appraiser's figures. When the report states none:
      `{"found": false, "note": "...", "profiles": [], "terms": [], "assignments": []}`. The app records them for the loan
      (dashboard "Appraisal MLA" tab, tenant tooltips) and, when the leasing-terms settings say so, uses the terms in the
@@ -92,8 +98,8 @@ When the user gives or names one document (e.g. a new rent roll, this quarter's 
 - Read and write only that document's JSON. Do not ask for the other documents, do not re-read them, and do not
   touch their JSONs: the app keeps every JSON it has been given for the property and uses them all at the next
   prepare, so a new rent roll JSON joins the earlier statement and appraisal JSONs.
-- Identify the kind from the document itself. A lease, photo or other file is not one of the three kinds: say so
-  and write nothing.
+- Identify the kind from the document itself. A lease, photo or other file is not one of the kinds: say so and write
+  nothing. A final transaction memo is a kind of its own (`final_transaction_memo`), not an appraisal.
 - `property_type`: from the document; if it does not say, from an earlier JSON of the same property or the user's
   words; otherwise ask the user once (the app needs it for a property it has not seen).
 - Name it `{document file name}.json`. In a portfolio folder, save it next to the document in the property's
@@ -376,6 +382,19 @@ Recovery evidence (give each one the appraisal states):
   stated.
 
 Take the appraisal as stated; do not correct it. Leave `appraisal` out if there is no appraisal.
+
+## `final_transaction_memo` (optional)
+
+The final transaction memo's market leasing, the back-up for the appraisal's when the appraisal is missing or has none
+usable (user, 2026-11-27). Figures as above: `{"value", "page", "quote"}`, rates as decimals.
+
+- `file_name`.
+- `market_leasing` and `mla_assignments`: the same rows and rules as the `appraisal`'s (above). Use them for the
+  memo's market rents by space type, unit type or tenant, and its leasing terms (renewal probability, downtime, term,
+  free rent, TI, LC).
+
+Leave it out when the memo is not in the package. When the package has an `appraisal` with leasing rows, those win;
+the memo is used only when they are missing.
 
 ## `rent_schedule` (optional)
 

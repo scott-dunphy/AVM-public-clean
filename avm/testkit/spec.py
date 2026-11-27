@@ -66,7 +66,7 @@ VACANT_NAMES = {"VACANT", ""}
 
 SUBTOTAL_CODES = {LineCode.EGI, LineCode.TOTAL_OPEX, LineCode.NOI, LineCode.NCF, LineCode.OCCUPANCY}
 DEDUCTION_CODES = {LineCode.VACANCY_LOSS, LineCode.CREDIT_LOSS, LineCode.CONCESSIONS}
-UNIT_TYPES_KERNEL = {PropertyType.MULTIFAMILY, PropertyType.SELF_STORAGE, PropertyType.SENIORS}
+UNIT_TYPES_KERNEL = {PropertyType.MULTIFAMILY, PropertyType.SELF_STORAGE, PropertyType.SENIORS, PropertyType.HOTEL}
 DOC_TYPES = ("rent_roll", "operations", "osar", "appraisal")
 
 

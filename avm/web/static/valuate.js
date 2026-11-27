@@ -359,7 +359,9 @@
   function mrRunValue() {
     const u = useSel.value, pair = USE_PAIRS[u];
     const mm = ([...document.querySelectorAll('input[name="v-mm"]')].find((r) => r.checked) || {}).value;
+    const cap = ([...document.querySelectorAll('input[name="v-cap"]')].find((r) => r.checked) || {}).value;
     return { ...(pair ? { market_rent_from_appraisal: pair[0], leasing_terms_from_appraisal: pair[1] } : {}),
+      ...(cap === "osar" || cap === "operating_statement" ? { cap_noi_source: cap } : {}),
       ...(u !== "none" && (mm === "by_suite" || mm === "average") ? { mla_mode: mm } : {}) };
   }
 

@@ -39,7 +39,7 @@ def test_classify_returns_kind_and_dates_and_writes_no_extract():
                                                                       ("Trailing 12", None, 12)]
     assert store.get("a" * 64) is None  # never an extract: the real statement read is still to come
     body = json.loads(backend.bodies[0])
-    assert body["prompt_template_id"] == "classify_document.v3" and "a" * 64 not in backend.bodies[0].decode()
+    assert body["prompt_template_id"] == "classify_document.v4" and "a" * 64 not in backend.bodies[0].decode()
     assert provider.last_audit.task == "classify_document" and provider.last_audit.file_sha256 == "a" * 64
 
 

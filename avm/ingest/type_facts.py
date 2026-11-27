@@ -33,6 +33,7 @@ TYPE_FACTS: dict[PropertyType, TypeFacts] = {
     PropertyType.SELF_STORAGE: TypeFacts(_U, QuantityUnit.UNIT, RecoveryStructure.OTHER_INCOME,
                                          ("cc_small", "cc_large", "du_small", "du_large", "parking"), 0.0),
     PropertyType.SENIORS: TypeFacts(_U, QuantityUnit.UNIT, RecoveryStructure.OTHER_INCOME, ("il", "al", "mc"), 0.0),
+    PropertyType.HOTEL: TypeFacts(_U, QuantityUnit.UNIT, RecoveryStructure.OTHER_INCOME, ("hotel_keys",), 0.0),
     PropertyType.OTHER: TypeFacts(_L, QuantityUnit.SF, RecoveryStructure.NET, ("other",), 0.85),
 }
 

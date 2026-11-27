@@ -154,6 +154,27 @@ class MarketLeasingAssignment(Contract):
     quote: str = Field(default="", max_length=300)
 
 
+class PackageFtm(Contract):
+    """The final transaction memo (FTM, 2026-11-27): its market leasing assumptions, the back-up for the appraisal's
+    when the package has no appraisal or none of its leasing rows.  Same rows as the appraisal's (``market_leasing``,
+    ``mla_assignments``); its market rents are the underwriter's."""
+
+    file_name: str = Field(default="", max_length=200)
+    market_leasing: tuple[MarketLeasingFigure, ...] = ()
+    mla_assignments: tuple[MarketLeasingAssignment, ...] = ()
+
+    @model_validator(mode="after")
+    def _profiles_consistent(self) -> "PackageFtm":
+        ids = [m.profile_id for m in self.market_leasing if m.profile_id]
+        if len(set(ids)) != len(ids):
+            raise ValueError("final_transaction_memo.market_leasing: a profile_id is given twice")
+        for a in self.mla_assignments:
+            if a.profile_id not in ids:
+                raise ValueError(f"final_transaction_memo.mla_assignments: profile_id {a.profile_id!r} is not a "
+                                 "market_leasing profile")
+        return self
+
+
 class PackageAppraisal(Contract):
     """Appraisal figures (rates as decimals: 6.25% -> 0.0625; dollars as plain numbers)."""
 
@@ -205,7 +226,7 @@ class PackageDocument(Contract):
     extract to its PDF, and a later package reuses the reads of documents whose hash is unchanged."""
 
     file_name: str = Field(min_length=1, max_length=200)
-    kind: Literal["appraisal", "operating_statement", "rent_roll", "other"]
+    kind: Literal["appraisal", "final_transaction_memo", "operating_statement", "rent_roll", "other"]
     sha256: str | None = Field(default=None, description="SHA-256 of the file's bytes: 64 hex characters")
 
     @field_validator("sha256", mode="before")
@@ -233,6 +254,8 @@ class LoanPackage(Contract):
     rent_roll: tuple[RentRollRow, ...] = Field(min_length=1)
     operations: tuple[OperationsRow, ...] = Field(min_length=1)
     appraisal: PackageAppraisal | None = None
+    final_transaction_memo: PackageFtm | None = None
+    """The final transaction memo's market leasing assumptions: used when the appraisal has none (2026-11-27)."""
     rent_schedule: RentSchedule | None = None
     """The rent roll's printed rent and recovery schedules (future steps), per suite: ``steps`` and ``lease_through``
     (see ``avm.contracts.ScheduleStep``)."""
@@ -342,7 +365,20 @@ def appraisal_mla(pkg: LoanPackage, appraisal_sha: str) -> dict[str, Any] | None
 
     a = pkg.appraisal
     if a is None or not (a.market_leasing or a.mla_assignments):
-        return None
+        # no appraisal leasing: the final transaction memo's rows back them up (2026-11-27)
+        f = pkg.final_transaction_memo
+        if f is None or not (f.market_leasing or f.mla_assignments):
+            return None
+        return _mla_doc_from_rows(f, appraisal_sha, source_kind="final_transaction_memo")
+    return _mla_doc_from_rows(a, appraisal_sha, source_kind="appraisal")
+
+
+def _mla_doc_from_rows(a: Any, appraisal_sha: str, *, source_kind: str) -> dict[str, Any]:
+    """``avm.appraisal_mla.v2`` from a section's leasing rows (the appraisal's or the FTM's)."""
+    from avm.contracts.prepare import MlaAssignment, MlaProfile, MlaProposalV2, MlaTerm
+    from avm.ingest.collateral import mla_legacy_entries
+    from avm.ingest.mla import adapt_v1
+
     # one original row per unit type, the last one (as the old appraisal_market_structures): two rows of one unit type
     # would give the same (profile, recovery_structure, from year) twice, which MlaProposalV2 refuses
     by_unit: dict[str, Any] = {}
@@ -379,6 +415,7 @@ def appraisal_mla(pkg: LoanPackage, appraisal_sha: str) -> dict[str, Any] | None
                          assignments=tuple(assignments))
     v2 = prop.model_dump(mode="json")
     return {"format": "avm.appraisal_mla.v2", "appraisal_sha256": appraisal_sha, "source_file": "loan package",
+            "source_kind": source_kind,
             "ai_run_id": None, "read": True, "found": True, "note": "from the loan package",
             "profiles": v2["profiles"], "terms": v2["terms"], "assignments": v2["assignments"],
             "entries": mla_legacy_entries(v2)}
@@ -651,6 +688,11 @@ def import_package(root: Path | str, batch: str, data: bytes | str, *,
                             "sha does not match it, so the index approach and bridge are dropped (V-APP-01). "
                             "Remove the PDF or give documents[].sha256 for the appraisal.".format(loan_id))
     else:
+        ftm_mla = appraisal_mla(pkg, sha) if pkg.final_transaction_memo is not None else None
+        if ftm_mla is not None:  # no appraisal, but the FTM's market leasing back them up (2026-11-27)
+            plan.add(f"properties/{loan_id}/origination/appraisal_mla.json",
+                     (json.dumps(ftm_mla, indent=2) + "\n").encode())
+            warnings.append("package has no appraisal: the final transaction memo's market leasing assumptions are used")
         # an earlier import's appraisal extract must not outlive this package (as the MLA above): a reviewed extract
         # the package wrote is kept as a draft, so V-APP-01 drops the index approach and bridge on the next batch
         try:

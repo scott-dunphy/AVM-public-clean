@@ -33,7 +33,7 @@ from avm.contracts.text import is_lower_hex
 
 DOCUMENT_READ_FORMAT = "avm.document_read.v1"
 MAX_DOCUMENT_READ_BYTES = 10_000_000
-KINDS = ("appraisal", "rent_roll", "operating_statement")
+KINDS = ("appraisal", "final_transaction_memo", "rent_roll", "operating_statement")
 READS_DIR = "document_reads"
 
 
@@ -57,7 +57,7 @@ class DocumentRead(Contract):
     """``avm.document_read.v1``: one document's read."""
 
     format: Literal["avm.document_read.v1"]
-    kind: Literal["appraisal", "rent_roll", "operating_statement"]
+    kind: Literal["appraisal", "final_transaction_memo", "rent_roll", "operating_statement"]
     source: SourceDocument
     as_of_date: date | None = Field(default=None, description="rent roll: the date it is as of; appraisal: the date "
                                                               "of value; statement: leave out")
@@ -86,8 +86,9 @@ class DocumentRead(Contract):
         if isinstance(data, dict) and data.get("property_subtype"):  # a library subtype of the type (2026-11-23)
             data = {**data, "property_subtype": library_subtype(data.get("property_type"), data["property_subtype"])}
         if isinstance(data, dict) and data.get("mla") is not None:
-            if data.get("kind") != "appraisal":
-                raise ValueError("mla: only an appraisal's document JSON carries market leasing assumptions")
+            if data.get("kind") not in ("appraisal", "final_transaction_memo"):
+                raise ValueError("mla: only an appraisal's or a final transaction memo's document JSON carries "
+                                 "market leasing assumptions")
             if not isinstance(data["mla"], dict):
                 raise ValueError("mla must be an object")
             v4 = any(k in data["mla"] for k in ("profiles", "terms", "assignments"))
@@ -108,6 +109,8 @@ class DocumentRead(Contract):
 
 
 def _read_model(kind: str):
+    if kind == "final_transaction_memo":  # the memo carries only its market leasing (`mla`), never a read of its own
+        raise ValueError("a final transaction memo's JSON carries its market leasing in `mla`; it has no read")
     if kind == "operating_statement":
         from avm.contracts.prepare import StatementProposal
         return StatementProposal
@@ -208,7 +211,8 @@ def document_read_schema() -> dict[str, Any]:
     from avm.ai.schemas import extraction_response_schema
 
     s["x-read-schemas"] = {k: extraction_response_schema(_wire_request(k))
-                           for k in KINDS + ("appraisal_mla", "appraisal_mla_v4", "rent_schedule")}
+                           for k in tuple(k for k in KINDS if k != "final_transaction_memo")  # its MLA: appraisal_mla_v4
+                           + ("appraisal_mla", "appraisal_mla_v4", "rent_schedule")}
     s["x-property-subtypes"] = {t.value: list(v) for t, v in PROPERTY_SUBTYPES.items()}  # library subtypes by type
     s["x-appraisal-fields"] = [{"name": f.name, "kind": f.kind, **({"enum": list(f.enum)} if f.enum else {})}
                                for f in appraisal_target_schema() + PROPERTY_FIELDS]
@@ -365,11 +369,11 @@ class GivenReads:
         out["given"] = self.reads[kw["sha"]][1]
         return out
 
-    def appraisal_mla(self, *, sha: str, **kw: Any) -> dict[str, Any] | None:
-        """The appraisal JSON's ``mla`` (its market leasing assumptions); ``None`` when it carries none (no read is
-        made: MetIQ is off for this run)."""
+    def appraisal_mla(self, *, sha: str, document: str = "appraisal", **kw: Any) -> dict[str, Any] | None:
+        """The appraisal JSON's ``mla`` (its market leasing assumptions), or the final transaction memo's when it is
+        asked for that (2026-11-27); ``None`` when it carries none (no read is made: MetIQ is off for this run)."""
         got = self.reads.get(sha)
-        if got is None or got[0].kind != "appraisal" or got[0].mla is None:
+        if got is None or got[0].kind != document or got[0].mla is None:
             return None
         mla = dict(got[0].mla)
         if "entries" in mla:  # a legacy (v1-v3) read: taken as the v2 proposal it is adapted to

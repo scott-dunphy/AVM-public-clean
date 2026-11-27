@@ -71,6 +71,8 @@ class Manifest(Contract):
     ``None`` = the Config default. Set only with the folder batch's setting; the loan's inputs change where it applies."""
     mla_mode: Literal["by_suite", "average"] | None = additive_field(default=None)
     """Per-batch appraisal leasing mode (``mla.mla_mode``). ``None`` = the Config default."""
+    cap_noi_source: Literal["osar", "operating_statement"] | None = additive_field(default=None)
+    """Per-batch NOI the direct cap capitalizes (``Settings.cap_noi_source``). ``None`` = the Config default."""
     rent_index_vintage: Quarter | None = additive_field(default=None)
     """Optional pin of the rent growth index vintage (plan 3.4), a quarter label such as 2026Q4 (checked: a path is never
     built from it). ``None`` = the latest on file."""

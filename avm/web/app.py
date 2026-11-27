@@ -1164,6 +1164,9 @@ def create_app(
         mla_mode = body.get("mla_mode")  # null / absent = the batch's (or the Config default)
         if mla_mode is not None and mla_mode not in ("by_suite", "average"):
             raise HTTPException(400, "mla_mode must be by_suite or average")
+        cap_src = body.get("cap_noi_source")  # null / absent = the batch's (or the Config default)
+        if cap_src is not None and cap_src not in ("osar", "operating_statement"):
+            raise HTTPException(400, "cap_noi_source must be osar or operating_statement")
         src = folder_source(label)
         if src is None and not (root / "batches" / label / "loans.csv").is_file() or \
                 src is not None and loan_id not in {r.loan_id for r in src.loans}:
@@ -1172,7 +1175,8 @@ def create_app(
         try:
             o, rev = await run_in_threadpool(value_one, root, label, loan_id, db=db, as_of=as_of, out_dir=out_dir,
                                              source=src, market_rent_from_appraisal=mr_toggle,
-                                             leasing_terms_from_appraisal=lt_toggle, mla_mode=mla_mode)
+                                             leasing_terms_from_appraisal=lt_toggle, mla_mode=mla_mode,
+                                             cap_noi_source=cap_src)
         except BatchError as e:
             raise HTTPException(422, str(e)) from None
         out = _loan_result(o, rev, as_of)
@@ -1188,7 +1192,7 @@ def create_app(
             "input_version": None if act is None else {"seq": act["seq"], "package_sha256": act["package_sha256"],
                                                        "created_at": act["created_at"]},
             "settings": {"market_rent_from_appraisal": mr_toggle, "leasing_terms_from_appraisal": lt_toggle,
-                         "mla_mode": mla_mode},
+                         "mla_mode": mla_mode, "cap_noi_source": cap_src},
             "input_hash": getattr(meta, "input_hash", None),
         }
         from avm.ingest.collateral import atomic_write

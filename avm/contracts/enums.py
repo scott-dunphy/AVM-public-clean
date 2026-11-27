@@ -16,6 +16,7 @@ class PropertyType(StrEnum):
     MULTIFAMILY = "multifamily"
     SELF_STORAGE = "self_storage"
     SENIORS = "seniors"
+    HOTEL = "hotel"
     INDUSTRIAL = "industrial"
     RETAIL = "retail"
     MALL = "mall"
@@ -79,7 +80,8 @@ def library_subtype(property_type: PropertyType | str | None, subtype: str | Non
     return s
 
 
-UNIT_KERNEL_TYPES = frozenset({PropertyType.MULTIFAMILY, PropertyType.SELF_STORAGE, PropertyType.SENIORS})
+UNIT_KERNEL_TYPES = frozenset({PropertyType.MULTIFAMILY, PropertyType.SELF_STORAGE, PropertyType.SENIORS,
+                               PropertyType.HOTEL})
 """Property types run on the unit-occupancy kernel (B.9, B.14); every other type is leased.  Mirrors the engine
 modules' ``kernel`` ClassVar (pinned by a test)."""
 ROLL_MARKET_FIRST_TYPES = UNIT_KERNEL_TYPES
