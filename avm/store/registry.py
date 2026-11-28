@@ -287,7 +287,8 @@ class RegistryRepo:
         order = f"{sort} IS NULL, {sort} {'DESC' if descending else 'ASC'}, loan_id"
         with self.db.read() as con:
             rows = con.execute(
-                f"SELECT id, run_id, {', '.join(_VAL_COLS)} FROM valuations WHERE {' AND '.join(where)}"
+                f"SELECT id, run_id, {', '.join(_VAL_COLS)}, json_extract(row_json, '$.market_rent_source') AS market_rent_source"
+                f" FROM valuations WHERE {' AND '.join(where)}"
                 f" ORDER BY {order}",
                 params,
             ).fetchall()

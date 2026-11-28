@@ -34,7 +34,12 @@ MLA_SAME_TYPE_TOLERANCE = 0.10
 than this share (the simple average is used either way, 2026-11-26)."""
 
 PROPERTY_AVERAGE_KEY = "__property__"
-"""The key of the property-wide appraisal average in ``mla_market_rents`` (no space type is named this)."""
+"""The key of the property-wide appraisal market rent in ``mla_market_rents`` (no space type is named this): the
+whole-property figure the MLA read prints, else the average of the leased space types."""
+NARROWER_SCOPES = frozenset({"suite", "tenant", "floor", "size_band", "retail_role"})
+"""MLA profile scopes narrower than a space type (``avm.contracts.prepare.MlaScope``)."""
+PROPERTY_SPACE_TYPE = "property"
+"""MetIQ's ``space_type`` for a whole-property assumption (``mla.to_entries``: a profile of scope ``property``)."""
 FLAG_NOT_USED = "V-IN-51"
 FLAG_SERIES = "V-IN-52"
 FLAG_FACTOR = "V-IN-53"
@@ -105,16 +110,28 @@ def mla_market_rents(entries: Sequence[Mapping[str, Any]], *, unit_kernel: bool,
     Leased kernels key on MetIQ's ``space_type`` (the join the structures already use, ``assemble.py``).  Unit kernels
     key on the label, normalised like the rent roll's unit types (``collateral._unit_type_key``), and only for
     ``residential`` entries.  No code reads a printed label to classify a space type.
+
+    A ``market_rent`` of space type ``property`` (the whole property) is stored under ``PROPERTY_AVERAGE_KEY`` when it
+    is one positive figure; it wins over the computed average of the leased types.  A blank space type is skipped.
+    A range is never one figure: a term with no number, or several different whole-property figures, is a warning
+    keyed on ``PROPERTY_AVERAGE_KEY`` and is not used.
     """
     from avm.ingest.collateral import _unit_type_key
 
     areas: dict[tuple[str, str], float] = {}
     rents: dict[str, list[Mapping[str, Any]]] = {}
     warns: list[tuple[str, str]] = []
+    prop_rents: list[Mapping[str, Any]] = []
     for e in entries:
         st = e.get("space_type") or ""
         label = e.get("space_type_label") or st
         if unit_kernel and st != RESIDENTIAL:
+            continue
+        if not unit_kernel and st == PROPERTY_SPACE_TYPE:
+            # a whole-property market rent (2026-11-27): kept for the property-wide key; its other terms (general
+            # vacancy ...) are not rents.  Keyed on MetIQ's space type only, never on the printed label.
+            if e.get("name") == "market_rent":
+                prop_rents.append(e)
             continue
         if not unit_kernel and st in NON_LEASED_SPACE_TYPES:
             continue
@@ -126,6 +143,14 @@ def mla_market_rents(entries: Sequence[Mapping[str, Any]], *, unit_kernel: bool,
         elif e.get("name") == "market_rent":
             rents.setdefault(key, []).append(e)
 
+    # a space type with a rent stated for the space type itself: the rents of its narrower scopes (a suite, tenant,
+    # floor, size band or retail role) belong to their own suites and stay out of the space type's figure (2026-11-27)
+    if not unit_kernel:
+        for key, group in list(rents.items()):
+            if any(e.get("scope") == "space_type" for e in group):
+                rents[key] = [e for e in group if e.get("scope") not in NARROWER_SCOPES]
+                narrow = {e.get("space_type_label") or key for e in group if e.get("scope") in NARROWER_SCOPES}
+                areas = {k: a for k, a in areas.items() if not (k[0] == key and k[1] in narrow)}
     out: dict[str, AppraisalRent] = {}
     wanted_units = (PER_UNIT_MONTH, PER_UNIT_YEAR) if unit_kernel else (PER_SF_YEAR, PER_SF_MONTH)
     if not unit_kernel and quantity_basis != "sf":
@@ -184,6 +209,35 @@ def mla_market_rents(entries: Sequence[Mapping[str, Any]], *, unit_kernel: bool,
                 how = f"simple property average of {len(keys)} space types"
             out[PROPERTY_AVERAGE_KEY] = AppraisalRent(val, PER_SF_YEAR, "property average", None, None, how,
                                                       average=True)
+    # the whole-property market rent as printed (2026-11-27, user): one figure wins over the computed average.  A range
+    # is never turned into one figure: several different figures are named and none is used.
+    if prop_rents:
+        printed: list[tuple[float, Mapping[str, Any]]] = []
+        left_out: list[str] = []
+        for e in prop_rents:
+            v = _num(e.get("value"))
+            unit = e.get("unit") or ""
+            c = _to_engine_unit(v, unit, unit_kernel=False) if unit in wanted_units and v is not None and v > 0 else None
+            if c is None:
+                left_out.append(f"{'unit ' + repr(unit) if unit not in wanted_units else 'no single positive figure'} "
+                                f"(printed {e.get('value') if e.get('value') is not None else e.get('text')!r})")
+                continue
+            printed.append((c[0], e))
+        figures = sorted({v for v, _e in printed})
+        if len(figures) == 1:
+            val, e = printed[0]
+            out[PROPERTY_AVERAGE_KEY] = AppraisalRent(val, PER_SF_YEAR, e.get("space_type_label") or "property",
+                                                      _page(e), e.get("quote"),
+                                                      "whole-property market rent as printed", average=True)
+            warns.extend((PROPERTY_AVERAGE_KEY, f"a whole-property market rent entry is left out: {why}; the single "
+                          f"printed figure {val:,.2f} is the one used") for why in left_out)
+        else:
+            warns.extend((PROPERTY_AVERAGE_KEY, f"whole-property market rent not used: {why}; the next source applies")
+                         for why in left_out)
+            if figures:
+                warns.append((PROPERTY_AVERAGE_KEY, f"whole-property market rent not used: {len(figures)} different "
+                              f"figures printed ({figures[0]:,.2f} to {figures[-1]:,.2f}); a range is not one figure; "
+                              "the next source applies"))
     return out, warns
 
 
@@ -243,7 +297,8 @@ def indexed_market_rents(*, units: Sequence[str], rents_by_unit: Mapping[str, Ap
                          unit_kernel: bool, vintage_error: str | None = None,
                          reported_units: Collection[str] = (), extract_source: str | None = None,
                          mla_source: str | None = None, index_source: str | None = None,
-                         library_growth: Callable[[date, date], float] | None = None) -> IndexedRents:
+                         library_growth: Callable[[date, date], float] | None = None,
+                         memo_base: bool = False) -> IndexedRents:
     """The appraisal figure, grown to ``analysis_start`` for each unit type that has one (plan 3.3-3.6).
 
     A unit type with no appraisal figure gets a V-IN-51 naming why (no column or label match), when the loan has an MLA
@@ -255,17 +310,31 @@ def indexed_market_rents(*, units: Sequence[str], rents_by_unit: Mapping[str, Ap
     band or an appraisal older than the warning age (the figure is still used).  ``vintage_error`` is a pinned vintage
     that is not on file (named, never raised).  Each message is tagged with its unit type (``BasisFlag.unit``), so the
     assembler can drop the messages about a unit whose market rent is the rent roll's (plan 3.9).
+
+    ``memo_base`` (2026-11-27, user): the loan has no appraisal and ``d0`` is the final transaction memo's date.  An
+    appraisal average (the memo's whole-property market rent among them) is then grown from that date by the library
+    market rent growth; the appraisal extract's gates do not apply to it, the age gate does.  With no memo date
+    (``d0`` None) the average is not used, as before.  A space type's own figure is grown the same way then (there is
+    no appraisal extract for the rent index path to rest on).
     """
     flags: list[BasisFlag] = []
     values: dict[str, tuple[float, str, MarketRentBasis]] = {}
     if library_growth is not None:  # appraisal averages grow by the LIBRARY market rent growth (user rule 2026-11-26)
-        avg_units = [u for u in units if u in rents_by_unit and rents_by_unit[u].average]
+        # with the memo's date as the base (no appraisal) every figure is grown as an average is (2026-11-27)
+        memo_dated = memo_base and d0 is not None
+        avg_units = [u for u in units if u in rents_by_unit and (rents_by_unit[u].average or memo_dated)]
         if avg_units:
             base_unit = PER_UNIT_MONTH if unit_kernel else PER_SF_YEAR
             # the same extract gates as a figure grown by the index (2026-11-26 review): an unreviewed, missing or
             # too-old extract gives V-IN-51 with its reason, and the library rent applies
-            gate = _extract_gate(has_extract=has_extract, extract_reviewed=extract_reviewed, d0=d0, as_of=as_of,
-                                 settings=settings, extract_source=extract_source)
+            if memo_base and d0 is not None:
+                gate = ((f"the final transaction memo is older than {settings.max_appraisal_age_years} years "
+                         f"(memo date {d0.isoformat()})", mla_source)
+                        if add_months(d0, 12 * settings.max_appraisal_age_years) < as_of else None)
+            else:
+                gate = _extract_gate(has_extract=has_extract, extract_reviewed=extract_reviewed, d0=d0, as_of=as_of,
+                                     settings=settings, extract_source=extract_source)
+            based = "; base date: the final transaction memo's date" if memo_base and d0 is not None else ""
             for u in avg_units:
                 r = rents_by_unit[u]
                 if d0 is None:  # no date of value: the average cannot be grown (the reason it has always had)
@@ -285,7 +354,7 @@ def indexed_market_rents(*, units: Sequence[str], rents_by_unit: Mapping[str, Ap
                     unadjusted_reason=("date of value after the analysis start; not grown" if d0 > analysis_start
                                        else None)))
                 flags.append(BasisFlag(FLAG_NOT_USED, u, f"{u}: appraisal average used ({r.how}); grown x{g:.6f} by the "
-                                                         "library market rent growth", mla_source))
+                                                         f"library market rent growth{based}", mla_source))
             rest = [u for u in units if u not in avg_units]
             if rest:
                 sub = indexed_market_rents(

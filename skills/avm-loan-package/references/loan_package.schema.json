@@ -894,6 +894,17 @@
           "title": "File Name",
           "type": "string"
         },
+        "memo_date": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DateFigure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "market_leasing": {
           "default": [],
           "items": {

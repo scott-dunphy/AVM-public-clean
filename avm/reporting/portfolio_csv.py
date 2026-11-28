@@ -25,6 +25,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
+from avm.reporting.rent_source import market_rent_source_summary
 from avm.contracts import (
     VALIDATION_CSV_COLUMNS,
     VALUATIONS_CSV_COLUMNS,
@@ -171,6 +172,7 @@ def valuation_row(result: EngineResult, workbook_path: str | None = None) -> Val
         value_cap=ip.value if ip else None,
         value_dcf=dcf.value if dcf else None,
         value_indexed=ix.value if ix else None,
+        market_rent_source=market_rent_source_summary(inp.assumptions.unit_types, inp.unit_mix),
         weight_cap=weights.get(Approach.CAP),
         weight_dcf=weights.get(Approach.DCF),
         weight_index=weights.get(Approach.INDEX),

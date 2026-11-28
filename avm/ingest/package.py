@@ -160,6 +160,9 @@ class PackageFtm(Contract):
     ``mla_assignments``); its market rents are the underwriter's."""
 
     file_name: str = Field(default="", max_length=200)
+    memo_date: DateFigure | None = None
+    """The memo's own date as printed (2026-11-27, user): the base date its market rents are grown from when the
+    package has no appraisal (no date of value).  Without it such a package's whole-property rent is not used."""
     market_leasing: tuple[MarketLeasingFigure, ...] = ()
     mla_assignments: tuple[MarketLeasingAssignment, ...] = ()
 
@@ -414,8 +417,10 @@ def _mla_doc_from_rows(a: Any, appraisal_sha: str, *, source_kind: str) -> dict[
     prop = MlaProposalV2(found=True, note="from the loan package", profiles=tuple(profiles), terms=tuple(terms),
                          assignments=tuple(assignments))
     v2 = prop.model_dump(mode="json")
+    memo_date = getattr(a, "memo_date", None) if source_kind == "final_transaction_memo" else None
     return {"format": "avm.appraisal_mla.v2", "appraisal_sha256": appraisal_sha, "source_file": "loan package",
             "source_kind": source_kind,
+            **({"source_date": memo_date.value.isoformat()} if memo_date is not None else {}),
             "ai_run_id": None, "read": True, "found": True, "note": "from the loan package",
             "profiles": v2["profiles"], "terms": v2["terms"], "assignments": v2["assignments"],
             "entries": mla_legacy_entries(v2)}

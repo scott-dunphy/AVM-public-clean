@@ -22,7 +22,8 @@ PLAN_ORDER = (
     "debt_status, loan_rate, loan_rate_type, loan_day_count, loan_payment, loan_maturity, loan_balloon, "
     "debt_service_year1, loan_balance_end_hold, loan_input_hash, dscr_year1, debt_yield_year1, ltv_at_maturity, "
     "benchmark_value, benchmark_low, benchmark_high, benchmark_ratio, benchmark_percentile, benchmark_position, "
-    "benchmark_cut, benchmark_level, benchmark_vintage, value_mla_crosscheck, mla_crosscheck_diff_pct"
+    "benchmark_cut, benchmark_level, benchmark_vintage, value_mla_crosscheck, mla_crosscheck_diff_pct, "
+    "market_rent_source"
 ).split(", ")  # 2026-11-26: the two MLA cross-check columns (blank when the cross-check is off)
 
 

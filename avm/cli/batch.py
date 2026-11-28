@@ -152,10 +152,32 @@ def _appraisal_mla(path: Path, pdf: Path | None, extract_sha: str | None = None,
     return tuple(e for e in doc.get("entries") or () if isinstance(e, dict))
 
 
+def _mla_from_memo(path: Path) -> bool:
+    """Whether the loan's MLA file was taken from the final transaction memo (``source_kind``)."""
+    try:
+        doc = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return False
+    return isinstance(doc, dict) and doc.get("source_kind") == "final_transaction_memo"
+
+
+def _ftm_memo_date(path: Path) -> date | None:
+    """The final transaction memo's date (``source_date``) of an MLA file taken from the memo, else ``None``.  The
+    caller uses it only when the file's read is the loan's (``_appraisal_mla`` gave entries) and there is no appraisal."""
+    try:
+        doc = json.loads(path.read_text())
+        if isinstance(doc, dict) and doc.get("source_kind") == "final_transaction_memo" and doc.get("source_date"):
+            return date.fromisoformat(str(doc["source_date"]))
+    except (OSError, ValueError):
+        pass
+    return None
+
+
 def leasing_terms_for(env: "BatchEnv", mla_doc, assumptions: Assumptions, rr_rows, ex_d0: date | None,
                       as_of: date, rent_on: bool, mode: str | None = None, *, loan_id: str = "",
                       property_type: str = "", cbsa: str | None = None, mla_sha: str | None = None,
-                      rent_roll_sha: str | None = None, suite_status_out: dict[str, str] | None = None):
+                      rent_roll_sha: str | None = None, suite_status_out: dict[str, str] | None = None,
+                      scoped_rents: bool = False, library_growth_only: bool = False):
     """The appraisal leasing profiles for one loan and the suite -> profile match (plan 2026-11-26; MLA v2).
 
     ``mla_doc``: the loan's ``MlaProposalV2`` (``avm.ingest.mla.load_mla``) or ``None``.  ``mode``: ``by_suite`` (each suite
@@ -167,6 +189,17 @@ def leasing_terms_for(env: "BatchEnv", mla_doc, assumptions: Assumptions, rr_row
 
     Matched-profile rents grow by the rent index when one is on file, else the library market rent growth; averages
     always grow by the library market rent growth (user rule, 2026-11-26).
+
+    ``scoped_rents`` (2026-11-27, user: market rents are stated at any scope; the batch passes it for an appraisal's
+    MLA and a memo's alike): with the leasing
+    terms toggle off and the market rent toggle on (``rent_on``), the suites a profile of a narrower scope (suite, tenant,
+    floor, size band, retail role) is tied to still take that profile's market rent, and nothing else of it.  Suites
+    matched only by their space type, and unmatched suites, are left to the unit type's market rent (the space type's
+    figure, else the whole-property figure, else the library).  ``library_growth_only``: the base date is the memo's
+    (no appraisal), so every rent grows by the library market rent growth.
+
+    A profile of a narrower scope whose ``space_type`` is not one of the property's unit types takes the unit type of
+    the suites matched to it when they share one (a join on suite ids; no label is read).
     """
     from avm.contracts.inputs import LeasingProfileInfo
     from avm.contracts.periods import analysis_start_for
@@ -175,9 +208,17 @@ def leasing_terms_for(env: "BatchEnv", mla_doc, assumptions: Assumptions, rr_row
     from avm.reference import rent_index as ri
     from avm.reference.library import growth_factor
 
-    if mla_doc is None or not leasing_terms_on(env):
+    terms_on = leasing_terms_on(env)
+    rent_only = not terms_on and rent_on and scoped_rents
+    if mla_doc is None or not (terms_on or rent_only):
         return {}, {}, {}, (), {}
     mode = mode or mla_mode_of(env)
+    if rent_only and ex_d0 is None:  # no date of value and no memo date: nothing to grow the rents from
+        return {}, {}, {}, (("V-IN-59", "market rents by suite, tenant, floor, size band or retail role not used: no "
+                                        "date of value and no memo date; the unit type's market rent applies"),), {}
+    if rent_only:  # the market rents only, by suite: no other term of a profile is read
+        mode = "by_suite"
+        mla_doc = mla_doc.model_copy(update={"terms": tuple(t for t in mla_doc.terms if t.name == "market_rent")})
     avg = M.collapse_to_average(mla_doc)
     rows = list(rr_rows)
     suites = [(r.suite_id, r.tenant_name, r.unit_type) for r in rows]
@@ -198,11 +239,26 @@ def leasing_terms_for(env: "BatchEnv", mla_doc, assumptions: Assumptions, rr_row
         suite_status = dict(status)  # each suite's own match status (the RentRoll "Match basis" column)
         matched_before = set(suite_profile)
         avg_types = {p.space_type for p in avg.profiles}
+        if rent_only:  # a suite matched by its space type alone keeps the unit type's market rent
+            suite_profile = {sid: pid for sid, pid in suite_profile.items() if status[sid] != "space_type"}
+            status = {sid: status[sid] for sid in suite_profile}
+            suite_status = dict(status)
+            matched_before = set(suite_profile)
         for sid, _t, ut in suites:
-            if sid not in suite_profile and ut in avg_types:
+            if not rent_only and sid not in suite_profile and ut in avg_types:
                 suite_profile[sid] = f"avg:{ut}"
                 status[sid] = "space_type_average"
                 suite_status[sid] = "none"  # no profile matched: the space type's average
+        # a narrower-scope profile with no usable space type: the unit type its matched suites share (2026-11-27)
+        ut_by_suite = {sid: ut for sid, _t, ut in suites}
+        typed: list = []
+        for p in mla_doc.profiles:
+            if p.scope not in ("property", "unit_type") and p.space_type not in assumptions.unit_types:
+                uts = {ut_by_suite.get(sid) for sid, pid in suite_profile.items() if pid == p.profile_id}
+                if len(uts) == 1 and next(iter(uts)) in assumptions.unit_types:
+                    p = p.model_copy(update={"space_type": next(iter(uts))})
+            typed.append(p)
+        mla_doc = mla_doc.model_copy(update={"profiles": tuple(typed)})
         prop = MlaProposalV2(found=mla_doc.found, profiles=(*mla_doc.profiles, *avg.profiles),
                              terms=(*mla_doc.terms, *avg.terms), assignments=mla_doc.assignments)
     else:
@@ -212,7 +268,8 @@ def leasing_terms_for(env: "BatchEnv", mla_doc, assumptions: Assumptions, rr_row
         status = {sid: "space_type_average" for sid in suite_profile}
         suite_status = {sid: "average" for sid in suite_profile}
         matched_before = set(suite_profile)  # average mode: every suite takes its average, no suite-level match
-    unmatched = [sid for sid, _t, _u in suites if sid not in matched_before] if mode == "by_suite" else []
+    unmatched = [sid for sid, _t, _u in suites if sid not in matched_before] if mode == "by_suite" and not rent_only \
+        else []
     avg_types = {p.space_type for p in avg.profiles}
     no_avg = [sid for sid, _t, u in suites if sid in unmatched and u not in avg_types]
     if unmatched:
@@ -240,7 +297,7 @@ def leasing_terms_for(env: "BatchEnv", mla_doc, assumptions: Assumptions, rr_row
                 rent_g[prof.profile_id] = g_lib
                 series, cut, vintage, gi_used = "library market_rent_growth", "library market rent growth", None, None
                 if not prof.profile_id.startswith("avg:") and env.rent_index is not None and ex_d0 is not None \
-                        and ex_d0 <= a0:  # a matched profile's rent: the rent index when on file (user rule)
+                        and ex_d0 <= a0 and not library_growth_only:  # a matched profile's rent: the rent index when on file (user rule)
                     gi = ri.growth_factor(env.rent_index, property_type, cbsa, ex_d0, a0,
                                           max_extension_quarters=env.cfg.market_rent.max_extension_quarters,
                                           factor_band=tuple(env.cfg.market_rent.factor_band))
@@ -260,7 +317,9 @@ def leasing_terms_for(env: "BatchEnv", mla_doc, assumptions: Assumptions, rr_row
                         rent_index_vintage=vintage,
                         unadjusted_reason=("date of value after the analysis start; not grown"
                                            if ex_d0 > a0 else None))
-    if rent_on:
+    if rent_only:  # a profile with no usable market rent gives nothing: the unit type's market rent stays
+        suite_profile = {sid: pid for sid, pid in suite_profile.items() if pid in rent}
+    elif rent_on:
         # a matched suite whose profile has no usable market rent (a text rent left out, or none printed) takes its
         # space type's appraisal average, not the library row (2026-11-27, user: the average is the first fallback)
         ut_of = {sid: ut for sid, _t, ut in suites}
@@ -300,7 +359,7 @@ def leasing_terms_for(env: "BatchEnv", mla_doc, assumptions: Assumptions, rr_row
     recorded = sorted({t.name for t in prop.terms if t.profile_id in profiles and t.name not in M.MODELLED_TERMS})
     expiry = sorted({a.at_expiry for a in mla_doc.assignments if a.at_expiry in ("option", "reabsorb", "none")})
     lc_skipped = [s for s in lc_skipped if s.split(" ", 1)[0] in profiles]
-    if recorded or expiry or lc_skipped:
+    if (recorded or expiry or lc_skipped) and not rent_only:
         msg = "appraisal terms recorded, not modelled: " + (", ".join(recorded) or "none")
         if expiry:
             msg += f"; at-expiry outcomes not modelled: {', '.join(expiry)}"
@@ -387,14 +446,15 @@ def _extract_reviewed(extract) -> Any:
 
 def indexed_market_rents_for(env: "BatchEnv", extract, appraisal_mla, assumptions: Assumptions, units, py,
                              cbsa: str | None, as_of: date, unit_kernel: bool, quantity_basis: str,
-                             origin_dir: Path | None = None):
+                             origin_dir: Path | None = None, memo_date: date | None = None):
     """The indexed appraisal market rent for one loan (plan P3-P4).  Reads only what is on disk: no model call, no
     network.  Every reason a figure is not used is a V-IN-51 warning and the caller falls back (plan 3.1, 3.9).
 
     The rent index vintage is the batch's (``env.rent_index``, resolved once by ``resolve_rent_index``).  Unit types are
     matched to the MLA read and the extract on one key: the exact unit type for a leased type, the normalised label for
     a unit kernel (2026-11-25 review).  ``origin_dir`` (the loan's ``origination`` folder) names the documents the
-    warnings point at.
+    warnings point at.  ``memo_date``: the final transaction memo's date, the base date of an appraisal average when
+    the loan has no appraisal extract (2026-11-27, user); with neither date the average is not used.
     """
     from avm.contracts.periods import analysis_start_for
     from avm.ingest.collateral import _unit_type_key
@@ -416,6 +476,7 @@ def indexed_market_rents_for(env: "BatchEnv", extract, appraisal_mla, assumption
         for u in units:
             if by_unit.get(u) is None and mla_rents.get(PROPERTY_AVERAGE_KEY) is not None:
                 by_unit[u] = mla_rents[PROPERTY_AVERAGE_KEY]
+    no_own = [u for u in units if mla_rents.get(key_of(u)) is None and ext_rents.get(key_of(u)) is None]
     by_unit = {u: r for u, r in by_unit.items() if r is not None}
     unit_of_key = {key_of(u): u for u in units}
     mla_src = env.rel(origin_dir / "appraisal_mla.json") if origin_dir is not None else None
@@ -426,10 +487,18 @@ def indexed_market_rents_for(env: "BatchEnv", extract, appraisal_mla, assumption
     flags: list = []
     reported: set[str] = set()
     for key, msg in mla_warns:  # the MLA read's own reason for a unit type's figure (V-IN-51)
-        if key in unit_of_key:
+        if key == PROPERTY_AVERAGE_KEY:  # the whole-property figure: named on each unit type it would have covered
+            for u in no_own:
+                flags.append(BasisFlag(FLAG_NOT_USED, u, f"{u}: {msg}", mla_src))
+                if u not in by_unit:
+                    reported.add(u)
+        elif key in unit_of_key:
             reported.add(unit_of_key[key])
             flags.append(BasisFlag(FLAG_NOT_USED, unit_of_key[key], msg, mla_src))
     ex_d0 = ex.effective_date.value if ex is not None and ex.effective_date is not None else None
+    memo_base = ex is None and memo_date is not None
+    if memo_base:
+        ex_d0 = memo_date
     res = indexed_market_rents(
         units=list(units), rents_by_unit=by_unit, mla_file_present=bool(appraisal_mla),
         extract_reviewed=_extract_reviewed(extract) is not None, has_extract=ex is not None,
@@ -438,11 +507,12 @@ def indexed_market_rents_for(env: "BatchEnv", extract, appraisal_mla, assumption
         library_growth=(lambda d0, end: growth_factor(assumptions.market_rent_growth, d0, end)),
         extension_rate=assumptions.market_rent_growth.rate(1) if assumptions.market_rent_growth is not None else None,
         settings=env.cfg.market_rent, unit_kernel=unit_kernel, vintage_error=env.rent_index_error,
-        reported_units=reported, extract_source=ex_src, mla_source=mla_src, index_source=index_src)
+        reported_units=reported, extract_source=ex_src, mla_source=mla_src, index_source=index_src,
+        memo_base=memo_base)
     return replace(res, flags=tuple(flags) + res.flags)
 
 
-def with_indexed_market_rents(a: Assumptions, res, source_file: str | None) -> Assumptions:
+def with_indexed_market_rents(a: Assumptions, res, source_file: str | None, *, from_memo: bool = False) -> Assumptions:
     """The leased unit types' market rent replaced by the indexed appraisal figure, with its basis (plan 3.6-3.7).
     The library row must exist for the type (as the legacy gap fill requires); otherwise the type is left alone."""
     from avm.contracts import Sourced
@@ -454,10 +524,12 @@ def with_indexed_market_rents(a: Assumptions, res, source_file: str | None) -> A
         uta = uts.get(u)
         if uta is None:
             continue
+        src_word = "final transaction memo" if from_memo else "appraisal"  # the UI reads derived_from (rent_source.py)
         prov = Provenance(source_type=SourceType.DERIVED, source_file=source_file, locator=b.locator,
                           raw_text=b.raw_text, resolution_level=MarketRentSource.APPRAISAL_INDEXED.value,
-                          derived_from=("appraisal.market_rent", "rent_index"),
-                          note=f"appraisal market rent {b.base_value:,.2f} {b.base_unit} ({b.base_date.isoformat()}) x "
+                          derived_from=(("final_transaction_memo.market_rent" if from_memo else "appraisal.market_rent"),
+                                        "rent_index"),
+                          note=f"{src_word} market rent {b.base_value:,.2f} {b.base_unit} ({b.base_date.isoformat()}) x "
                                f"{b.growth_factor:.6f} to {b.growth_to.isoformat()}; {b.cut}")
         uts[u] = uta.model_copy(update={"market_rent": Sourced[float](value=value, unit=unit, prov=prov)})
         basis[u] = b
@@ -927,6 +999,8 @@ def process_loan(env: BatchEnv, res: Resources, loan: LoanRow, staging: Path | N
         ftm_pdf = orig / "ftm" / "final_transaction_memo.pdf"  # the FTM's copy, when its MLAs back up the appraisal's
         appraisal_mla = _appraisal_mla(ex_path.parent / "appraisal_mla.json", pdf,
                                        ex_obj.appraisal_sha256 if ex_obj is not None else None, ftm_pdf=ftm_pdf)
+        from_memo = bool(appraisal_mla) and _mla_from_memo(ex_path.parent / "appraisal_mla.json")
+        memo_date = _ftm_memo_date(ex_path.parent / "appraisal_mla.json") if from_memo else None
         mla_v2 = load_mla(ex_path.parent / "appraisal_mla.json", pdf,
                           ex_obj.appraisal_sha256 if ex_obj is not None else None, ftm_pdf=ftm_pdf)
         rent_schedule = load_rent_schedule(env.batch_dir, lid)
@@ -956,9 +1030,11 @@ def process_loan(env: BatchEnv, res: Resources, loan: LoanRow, staging: Path | N
             ex_rev = _extract_reviewed(extract)
             if mr_on:
                 ir = indexed_market_rents_for(env, extract, appraisal_mla, lib.assumptions, list(lib.assumptions.unit_types),
-                                              py, cbsa, as_of, False, basis, origin_dir=orig)
+                                              py, cbsa, as_of, False, basis, origin_dir=orig, memo_date=memo_date)
                 mr_flags = ir.flags
-                lib = type(lib)(assumptions=with_indexed_market_rents(lib.assumptions, ir, env.rel(ex_path)), flags=lib.flags)
+                lib = type(lib)(assumptions=with_indexed_market_rents(lib.assumptions, ir, env.rel(ex_path),
+                                                                 from_memo=from_memo),
+                                flags=lib.flags)
             lib = type(lib)(assumptions=market_rent_from_appraisal(lib.assumptions, ex_rev, as_of, basis),
                             flags=lib.flags)
             lib = type(lib)(assumptions=market_rent_from_contract(lib.assumptions, rr.rows,
@@ -974,16 +1050,19 @@ def process_loan(env: BatchEnv, res: Resources, loan: LoanRow, staging: Path | N
             series = sr.series
         if mr_on and getattr(module, "kernel", None) == "unit":
             ir = indexed_market_rents_for(env, extract, appraisal_mla, lib.assumptions, uts, py, cbsa, as_of, True, "sf",
-                                          origin_dir=orig)
+                                          origin_dir=orig, memo_date=memo_date)
             mr_flags = ir.flags
             unit_indexed = {u: (v, b) for u, (v, _unit, b) in ir.values.items()}
         stage = "assemble"
         lp_suite_status: dict[str, str] = {}
+        # the base date of the MLA rents: the appraisal's date of value, else the memo's date (2026-11-27, user)
+        lp_d0 = ex_obj.effective_date.value if ex_obj is not None and ex_obj.effective_date is not None else memo_date
+        lp_memo = dict(scoped_rents=True, library_growth_only=ex_obj is None and memo_date is not None)
         lp_profiles, lp_info, lp_suites, lp_warns, lp_bases = leasing_terms_for(
-            env, mla_v2, lib.assumptions, rr.rows if isinstance(rr, StandardizedTable) else (), ex_obj.effective_date.value
-            if ex_obj is not None and ex_obj.effective_date is not None else None, as_of, mr_on, loan_id=lid,
+            env, mla_v2, lib.assumptions, rr.rows if isinstance(rr, StandardizedTable) else (), lp_d0, as_of, mr_on,
+            loan_id=lid,
             property_type=py.property_type.value, cbsa=cbsa, mla_sha=ex_obj.appraisal_sha256 if ex_obj else None,
-            rent_roll_sha=_rent_roll_sha(files), suite_status_out=lp_suite_status)
+            rent_roll_sha=_rent_roll_sha(files), suite_status_out=lp_suite_status, **lp_memo)
         assumptions_in = lib.assumptions.model_copy(update={
             "leasing_profiles": lp_profiles, "leasing_profile_info": lp_info, "suite_match_status": lp_suite_status,
             "market_rent_basis": {**lib.assumptions.market_rent_basis, **lp_bases}}) if lp_profiles else lib.assumptions
@@ -1015,16 +1094,16 @@ def process_loan(env: BatchEnv, res: Resources, loan: LoanRow, staging: Path | N
         result = value_loan(inp)
         mla_cross = None
         cross_flags: list = []
-        if lp_profiles:  # the other MLA mode, valued as a cross-check (plan 2026-11-26); V-IN-58 when it differs
+        if lp_profiles and leasing_terms_on(env):  # the other MLA mode, valued as a cross-check (plan 2026-11-26); V-IN-58 when it differs
             main_mode = mla_mode_of(env)
             other = "average" if main_mode == "by_suite" else "by_suite"
             try:  # a failed cross-check never fails the loan: the main valuation stands, V-IN-58 says why (WARN)
-                ex_d = ex_obj.effective_date.value if ex_obj is not None and ex_obj.effective_date is not None else None
+                ex_d = lp_d0
                 op, oi, os_, _ow, ob = leasing_terms_for(env, mla_v2, lib.assumptions,
                                                      rr.rows if isinstance(rr, StandardizedTable) else (), ex_d, as_of, mr_on,
                                                      mode=other, loan_id=lid, property_type=py.property_type.value,
                                                      cbsa=cbsa, mla_sha=ex_obj.appraisal_sha256 if ex_obj else None,
-                                                     rent_roll_sha=_rent_roll_sha(files))
+                                                     rent_roll_sha=_rent_roll_sha(files), **lp_memo)
                 ai_o = lib.assumptions.model_copy(update={
                     "leasing_profiles": op, "leasing_profile_info": oi,
                     "market_rent_basis": {**lib.assumptions.market_rent_basis, **ob}}) if op else lib.assumptions

@@ -489,7 +489,7 @@ VALUATIONS_CSV_COLUMNS: tuple[str, ...] = (
     "dscr_year1", "debt_yield_year1", "ltv_at_maturity",
     "benchmark_value", "benchmark_low", "benchmark_high", "benchmark_ratio", "benchmark_percentile",
     "benchmark_position", "benchmark_cut", "benchmark_level", "benchmark_vintage",
-    "value_mla_crosscheck", "mla_crosscheck_diff_pct",
+    "value_mla_crosscheck", "mla_crosscheck_diff_pct", "market_rent_source",
 )  # fmt: skip
 """Exact column order of ``output/valuations.csv`` (C.10)."""
 
@@ -576,6 +576,8 @@ class ValuationRow(Retired, Contract):
     value_mla_crosscheck: float | None = additive_field(default=None)
     """The other appraisal leasing mode's reconciled value (2026-11-26); blank when the cross-check is off."""
     mla_crosscheck_diff_pct: float | None = additive_field(default=None)
+    market_rent_source: str | None = additive_field(default=None)
+    """Where the loan's market rents came from: Library, Appraisal, FTM, Override, Rent roll, or Mixed (2026-11-27)."""
     """(other mode - this mode) / this mode; blank when the cross-check is off."""
 
 

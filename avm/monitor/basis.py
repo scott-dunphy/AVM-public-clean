@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from avm.reporting.rent_source import is_memo_derived
+
 # assumption groups walked on their own (they are handled below, not as scalars)
 _GROUPS = frozenset({"unit_types", "unit_market_rent", "extra", "resolved", "market_rent_basis"})
 
@@ -49,7 +51,10 @@ def assumption_rows(a: dict[str, Any], inp: dict[str, Any]) -> list[dict[str, An
         _walk(name, s, None, out)
     for u, b in (a.get("market_rent_basis") or {}).items():
         if isinstance(b, dict) and b.get("base_value") is not None:
-            out.append({"field": "market_rent source: appraisal grown by the rent index", "unit_type": u, "year": None,
+            utd = ((a.get("unit_types") or {}).get(u) or {}).get("market_rent") or {}
+            memo = is_memo_derived(((utd.get("prov") or {}).get("derived_from")) or ())  # FTM, not appraisal (2026-11-27)
+            out.append({"field": "market_rent source: " + ("final transaction memo" if memo else "appraisal")
+                        + " grown by the rent index", "unit_type": u, "year": None,
                         "value": b.get("base_value"), "unit": b.get("base_unit"), "source": "appraisal_indexed",
                         "level": None, "locator": " ".join(x for x in (b.get("mla_label"), b.get("locator")) if x),
                         "as_of": b.get("base_date"),

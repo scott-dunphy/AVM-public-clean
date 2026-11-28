@@ -98,14 +98,17 @@ def to_entries(p: MlaProposalV2) -> tuple[dict[str, Any], ...]:
     """The v1 entry view of a v2 read, for the market rent and recovery structure readers (``market_rent.mla_market_rents``,
     ``assemble.appraisal_market_structures``).  Whole-term terms and the profile areas only; stepped terms are read by
     the leasing profiles, not here.  Where a space type has DCF-input profiles, only those are used (the same rule as
-    ``average_rents``).  A unit-type profile is ``residential``; a whole-property profile is ``property``."""
-    dcf_types = {prof.space_type for prof in p.profiles if prof.basis == "dcf_input"}
+    ``average_rents``).  A unit-type profile is ``residential``; a whole-property profile is ``property``.  Each entry
+    carries its profile's ``scope`` (MetIQ's, never derived from a label)."""
+    # a whole-property profile is a kind of its own: a blank-typed DCF-input profile of another scope never displaces a
+    # whole-property conclusion (2026-11-27)
+    dcf_types = {(prof.scope == "property", prof.space_type) for prof in p.profiles if prof.basis == "dcf_input"}
     keep = {prof.profile_id: prof for prof in p.profiles
-            if prof.basis == "dcf_input" or prof.space_type not in dcf_types}
+            if prof.basis == "dcf_input" or (prof.scope == "property", prof.space_type) not in dcf_types}
     out: list[dict[str, Any]] = []
     for prof in keep.values():
         st = "residential" if prof.scope == "unit_type" else ("property" if prof.scope == "property" else prof.space_type)
-        base = {"space_type_label": prof.label, "space_type": st}
+        base = {"space_type_label": prof.label, "space_type": st, "scope": prof.scope}
         if prof.area_sf:
             out.append({**base, "name": "area_sf", "value": prof.area_sf, "text": "", "unit": "sf",
                         "page": prof.page or 0, "quote": prof.quote})
@@ -114,7 +117,7 @@ def to_entries(p: MlaProposalV2) -> tuple[dict[str, Any], ...]:
             continue
         prof = keep[t.profile_id]
         st = "residential" if prof.scope == "unit_type" else ("property" if prof.scope == "property" else prof.space_type)
-        out.append({"space_type_label": prof.label, "space_type": st, "name": t.name, "value": t.value,
+        out.append({"space_type_label": prof.label, "space_type": st, "scope": prof.scope, "name": t.name, "value": t.value,
                     "text": t.text, "unit": t.unit, "page": t.page, "quote": t.quote})
     return tuple(out)
 

@@ -2,6 +2,10 @@
 
 Generated from the app's prompts; do not edit by hand. Where a rule says to reply with one JSON object against the supplied schema, that object is the document JSON's `read`, and the schema is `x-read-schemas` in `document_read.schema.json`. For the appraisal, the target fields are `x-appraisal-fields`. The appraisal's market leasing assumptions are the appraisal JSON's `mla`, schema `x-read-schemas.appraisal_mla`. The rent roll's printed rent and recovery schedules are the rent roll JSON's `schedule`, schema `x-read-schemas.rent_schedule` (suite ids as in the read's rows).
 
+A single market rent stated for the whole property (appraisal or final transaction memo) is one profile of scope `property` with one `market_rent` term; in a loan package row, `scope` `property` and `space_type` `property`. The app uses it for every space type that has no market rent of its own. A market rent printed as a range is written in `note`, never as a single figure and never as two figures: the app does not turn a range into one number.
+
+A final transaction memo may state its market rents at any scope: by space type, unit type, retail role, floor, size band, suite, tenant, or one figure for the whole property. Write one profile per rent at the scope the memo prints. A profile for a suite, tenant, floor, size band or retail role needs an `assignments` entry for each rent-roll suite it covers (the suite id as the rent roll gives it): the app ties a suite to such a profile only by its suite id, never by reading a label. Each suite takes the rent of its own profile first, then its space type's, then the whole-property figure.
+
 ## Operating statement (office, industrial, retail and other leased types)
 
 Prompt `extract_statement.v12`.

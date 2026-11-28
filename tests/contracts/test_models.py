@@ -301,7 +301,7 @@ def test_schedule_line_ids_and_lengths():
 
 def test_valuations_csv_columns_match_row_model():
     assert tuple(ValuationRow.model_fields) == VALUATIONS_CSV_COLUMNS
-    assert len(VALUATIONS_CSV_COLUMNS) == 72  # 48 + the loan columns (docs/LOAN_SCHEDULE_PLAN.md row 53) + 9 benchmark columns (VALUE_BENCHMARK_PLAN 5.2) + 2 MLA cross-check columns (2026-11-26)
+    assert len(VALUATIONS_CSV_COLUMNS) == 73  # 48 + the loan columns (docs/LOAN_SCHEDULE_PLAN.md row 53) + 9 benchmark columns (VALUE_BENCHMARK_PLAN 5.2) + 2 MLA cross-check columns (2026-11-26) + the market rent source (2026-11-27)
     assert VALIDATION_CSV_COLUMNS[:3] == ("loan_id", "rule_code", "severity")
 
 

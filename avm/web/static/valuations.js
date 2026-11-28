@@ -16,6 +16,7 @@
     { key: "cbsa_code", label: "CBSA", sortable: true },
     { key: "as_of", label: "As of", sortable: true, cls: "nowrap" },
     { key: "status", label: "Status", sortable: true, fmt: (v) => badge(v, "st") },
+    { key: "market_rent_source", label: "Market rent", fmt: (v) => v || "\u2014" },
     { key: "value_dcf", label: "DCF", num: true, sortable: true, fmt: money },
     { key: "value_cap", label: "Direct cap", num: true, sortable: true, fmt: money },
     { key: "value_indexed", label: "Indexed", num: true, sortable: true, fmt: money },

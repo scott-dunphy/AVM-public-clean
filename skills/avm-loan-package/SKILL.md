@@ -54,6 +54,24 @@ roll") or for every document of a property or portfolio; the steps are the same.
      the key input, so write its `mla` the same way whenever the memo states market rents or leasing assumptions by
      space type, unit type or tenant. Its figures are the underwriter's, not the appraiser's: record them as printed.
      Use `kind` `final_transaction_memo` for it, with `source`, `property_type` and `notes` like the others.
+     **One market rent for the whole property.** When the appraisal or memo states a single market rent for the whole
+     property (not by space type), write one profile with `scope` `property` and one `market_rent` term with the figure
+     and its unit. The app uses it for every space type that has no market rent of its own. **A range is never a
+     figure**: a market rent printed as a range (for example "$6 to $62/SF") goes in `note` as printed; do not write its
+     low, high or midpoint as a `market_rent` term, and do not write two terms for it. When the document states both a
+     single figure and a range, the single figure is the term and the range goes in `note`.
+     **Market rents at any scope.** A memo (or appraisal) may state market rents by space type, unit type, retail role,
+     floor, size band, suite or tenant (a rent "by lease" is scope `tenant` or `suite`), or as one whole-property
+     figure. Write one profile per rent at the scope printed, never only a property average when the document gives
+     more. For a `suite`, `tenant`, `floor`, `size_band` or `retail_role` profile, give `space_type` when you can tell
+     it and one `assignments` entry per rent-roll suite it covers, with the suite id exactly as the rent roll JSON gives
+     it: the app ties a suite to such a profile only by its suite id. Each suite takes the rent of its own profile
+     first, then its space type's, then the whole-property figure. The order is the same for an appraisal's rents and
+     a memo's, whenever the app's appraisal-market-rent setting is on. A rent for a suite, tenant, floor, size band or
+     retail role is not averaged into its space type's market rent when the document also states a rent for the
+     space type itself. A memo-only loan needs the
+     memo's date to grow its rents from: in a loan package give `final_transaction_memo.memo_date`; a memo document
+     JSON carries no memo date yet, so say so in `notes`.
      Record what is stated; never compute or fill in, never check the appraiser's figures. When the report states none:
      `{"found": false, "note": "...", "profiles": [], "terms": [], "assignments": []}`. The app records them for the loan
      (dashboard "Appraisal MLA" tab, tenant tooltips) and, when the leasing-terms settings say so, uses the terms in the
@@ -389,9 +407,25 @@ The final transaction memo's market leasing, the back-up for the appraisal's whe
 usable (user, 2026-11-27). Figures as above: `{"value", "page", "quote"}`, rates as decimals.
 
 - `file_name`.
+- `memo_date`: the memo's own date as printed, `{"value": "YYYY-MM-DD", "page", "quote"}`. Give it whenever the memo
+  prints one. When the package has no `appraisal`, it is the date the memo's whole-property market rent is grown from;
+  without it that rent is not used.
 - `market_leasing` and `mla_assignments`: the same rows and rules as the `appraisal`'s (above). Use them for the
   memo's market rents by space type, unit type or tenant, and its leasing terms (renewal probability, downtime, term,
   free rent, TI, LC).
+- A single market rent for the whole property: one `market_leasing` row with a `profile_id`, `scope` `property`,
+  `space_type` `property`, and one `market_rent` term, e.g. `{"profile_id": "P1", "label": "<as printed>", "scope":
+  "property", "space_type": "property", "terms": [{"name": "market_rent", "value": 13.83, "unit": "usd_psf_year",
+  "page": 5, "quote": "..."}]}`. The app uses it for every space type with no market rent of its own. A range ("$6 to
+  $62/SF") is never written as a figure: put it in the package's `notes` as printed, with no `market_rent` term for it
+  (not its low, high or midpoint, and not two rows). The same holds for the `appraisal`'s `market_leasing`.
+- Market rents at a narrower scope (`suite`, `tenant`, `floor`, `size_band`, `retail_role`): one `market_leasing` row
+  each with its `profile_id`, `scope` and a `market_rent` term, plus an `mla_assignments` entry listing the rent-roll
+  `suite_ids` it covers (ids exactly as in `rent_roll`). Without suite ids the app cannot tie the rent to a suite and
+  the space type's or the property's figure is used. By space type: `scope` `space_type` and `space_type` = the
+  `unit_type` the rent roll rows use. By unit type (apartments, storage): `scope` `unit_type`, `label` = the unit type
+  as the rent roll names it. Order of use for each suite: its own profile, then its space type, then the property
+  figure, then the app's library.
 
 Leave it out when the memo is not in the package. When the package has an `appraisal` with leasing rows, those win;
 the memo is used only when they are missing.

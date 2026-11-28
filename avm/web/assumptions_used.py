@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import Any
 
 from avm.contracts import EngineResult, GrowthSchedule, PropertyType, Sourced, SourceType
+from avm.reporting.rent_source import is_memo_derived
 
 
 def _row(field: str, s: Sourced, unit_type: str | None = None, year: int | None = None) -> dict[str, Any]:
@@ -53,7 +54,10 @@ def assumption_rows(res: EngineResult) -> list[dict[str, Any]]:
         out.append(_row(name, s, None))
     # indexed appraisal market rent (plan 3.10, P3): the source, the appraisal figure, its date and the growth factor
     for u, b in a.market_rent_basis.items():
-        out.append({"field": "market_rent source: appraisal grown by the rent index", "unit_type": u, "year": None,
+        mr = a.unit_types.get(u).market_rent if a.unit_types.get(u) is not None else None
+        memo = mr is not None and is_memo_derived(mr.prov.derived_from)  # the FTM, not the appraisal (2026-11-27)
+        out.append({"field": "market_rent source: " + ("final transaction memo" if memo else "appraisal")
+                    + " grown by the rent index", "unit_type": u, "year": None,
                     "value": b.base_value, "unit": b.base_unit, "source": "appraisal_indexed", "level": None,
                     "locator": " ".join(x for x in (b.mla_label, b.locator) if x),
                     "note": f"date of value {b.base_date.isoformat()}; growth factor {b.growth_factor:.6f} to "
