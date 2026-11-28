@@ -298,14 +298,19 @@ def stabilized_from_library(assumptions: Assumptions) -> bool:
     return not rows or any(r.overridden or not r.resolution_level.startswith("house") for r in rows)
 
 
-def hotel_assumptions(assumptions: Assumptions, hb: HotelBuild) -> tuple[Assumptions, list[Warning]]:
+def hotel_assumptions(assumptions: Assumptions, hb: HotelBuild, *,
+                      overridden: frozenset[str] = frozenset()) -> tuple[Assumptions, list[Warning]]:
     """The assumptions a hotel runs on: the reserve per key from the section's FF&E reserve (V-IN-64 when the library
     rate stands), and the stabilized occupancy held at the historical room-night figure when the library has no hotel
-    row for it."""
+    row for it.
+
+    ``overridden``: the ``Assumptions`` fields the loan's overrides file sets (applied after this step).  The loan does
+    not run on the library's value for them, so they are not flagged, and an overridden stabilized occupancy is not
+    held at the historical figure."""
     upd: dict[str, Any] = {}
     # code review 2026-11-28: a house-wide reserve rate the section's FF&E reserve replaces is not flagged, and the
     # stabilized occupancy held at the historical figure gets its own single warning below
-    skip = set()
+    skip = set(overridden)
     if hb.reserve_per_key is not None and hb.reserve_prov is not None:
         skip.add("reserve_rate")
     if hb.occupancy is not None and not stabilized_from_library(assumptions):
@@ -315,10 +320,11 @@ def hotel_assumptions(assumptions: Assumptions, hb: HotelBuild) -> tuple[Assumpt
     if hb.reserve_per_key is not None and hb.reserve_prov is not None:
         upd["reserve_rate"] = assumptions.reserve_rate.model_copy(update={
             "value": hb.reserve_per_key, "unit": "usd_unit", "prov": hb.reserve_prov})
-    else:
+    elif "reserve_rate" not in overridden:
         warns.append(("V-IN-64", "warn", f"the hotel section gives no FF&E reserve for the base period: the library "
                       f"reserve rate {lib_rate:,.2f} per key per year is used", lib_rate, None))
-    if hb.occupancy is not None and not stabilized_from_library(assumptions):
+    if (hb.occupancy is not None and "stabilized_occupancy" not in overridden
+            and not stabilized_from_library(assumptions)):
         so = assumptions.stabilized_occupancy
         upd["stabilized_occupancy"] = so.model_copy(update={"value": hb.occupancy, "prov": Provenance(
             source_type=SourceType.DERIVED, derived_from=("hotel.occupancy",),

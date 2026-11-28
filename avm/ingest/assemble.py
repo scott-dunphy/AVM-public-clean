@@ -248,6 +248,10 @@ def build_engine_input(
         raise AssemblyError(f"no type facts for {pt}", [ValidationFlag(rule_code="V-IN-04", severity=Severity.FAIL,
                                                                      message=f"property_type {pt.value!r} not registered", loan_id=loan_id)])
     hotel_mode = pt is PropertyType.HOTEL
+    if hotel_mode:
+        # a hotel has no index approach (weight 0, user 2026-11-27): a series on file for the NCREIF Hotel type is not
+        # used, so its gaps are not a failed approach (V-IN-30) either (2026-11-28, hotel test)
+        series = None
     if not hotel_mode and (tb.rent_roll is None or not tb.rent_roll.rows):
         flags = list(tb.std_flags)
         if not any(f.rule_code in ("V-IN-02", "V-IN-03", "V-IN-07") for f in flags):
@@ -328,7 +332,13 @@ def build_engine_input(
                    if sv == "fail"]
             raise AssemblyError("hotel inputs missing or unusable: not valued", tb.std_flags + fl)
         hotel_warnings.extend(hb.warnings)
-        assumptions, more = hotel_assumptions(assumptions, hb)
+        # the loan's own overrides are applied further down: a rate the loan overrides is not a house-wide value the
+        # hotel runs on, so it is not flagged V-IN-65 and the occupancy is not held (2026-11-28, hotel test)
+        ov_early = overrides if isinstance(overrides, OverrideSet) else (
+            validate_overrides(overrides, as_of, loan_id=loan_id) if overrides else OverrideSet((), ()))
+        overridden = frozenset(e.field.split(".", 1)[1] for e in ov_early.entries
+                               if e.field.startswith("assumptions.") and e.field.count(".") == 1)
+        assumptions, more = hotel_assumptions(assumptions, hb, overridden=overridden)
         hotel_warnings.extend(more)
         stmt_occ = rr_occ = hb.occupancy  # room-night occupancy, never a lease or statement-carrier occupancy
         prop = prop.model_copy(update={"unit_count": hb.keys})

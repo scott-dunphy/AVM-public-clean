@@ -40,7 +40,7 @@ def _assumptions(**over):
 
 
 def _assemble(tmp_path, pkg: dict | None = None, *, assumptions_=None, cfg: Config | None = None, tables_extra=None,
-              manifest_=None):
+              manifest_=None, series=None, overrides=None):
     root = tmp_path / "avm_data"
     import_package(root, LABEL, json.dumps(pkg or hx.hotel_package()), today=date(2026, 11, 27))
     b = root / "batches" / LABEL
@@ -51,7 +51,7 @@ def _assemble(tmp_path, pkg: dict | None = None, *, assumptions_=None, cfg: Conf
     loan = LoanRow(loan_id=hx.LOAN, property_name="Synthetic hotel", property_type="hotel", servicer="package",
                    as_of=AS_OF)
     tables.update(tables_extra(root) if callable(tables_extra) else {})
-    return build_engine_input(loan, tables, py, None, assumptions_ or _assumptions(), None, None, cfg or Config(),
+    return build_engine_input(loan, tables, py, None, assumptions_ or _assumptions(), series, overrides, cfg or Config(),
                               manifest=manifest_ or manifest(), catalog=catalog(), hotel=load_hotel(b, hx.LOAN))
 
 
@@ -351,6 +351,46 @@ def test_house_wide_rates_on_a_hotel_need_review(tmp_path):
     _, flags = _assemble(tmp_path, assumptions_=_assumptions().model_copy(update={"resolved": rows}))
     (hit,) = [f for f in flags if f.rule_code == "V-IN-65"]
     assert "discount_rate, exit_cap_rate" in hit.message and "going_in_cap_rate" not in hit.message
+
+
+def _override(field: str, value: float) -> dict:
+    return {"field": field, "value": value, "reason": "hotel test: the loan's own rate", "expires": date(2030, 1, 1),
+            "author": "tester", "created": date(2026, 11, 28)}
+
+
+def test_a_rate_the_loan_overrides_is_not_flagged_as_house_wide(tmp_path):
+    """2026-11-28 (hotel test HTL-T1): the overrides are applied after the hotel step, so V-IN-65 said the house-wide
+    discount and cap rates "are used" and the occupancy "is held" while the loan ran on its overrides."""
+    rows = tuple(ResolvedAssumption(field=f, base=v, quality_score=3, positioned=v, resolution_level="house",
+                                    source="test", as_of=date(2026, 6, 30), source_quality=3)
+                 for f, v in (("discount_rate", 0.08), ("exit_cap_rate", 0.07), ("going_in_cap_rate", 0.065),
+                              ("stabilized_occupancy", 0.92)))
+    a = _assumptions().model_copy(update={"resolved": rows})
+    ovs = [_override("assumptions.discount_rate", 0.09), _override("assumptions.exit_cap_rate", 0.08),
+           _override("assumptions.stabilized_occupancy", 0.80)]
+    inp, flags = _assemble(tmp_path, assumptions_=a, overrides=ovs)
+    (hit,) = [f for f in flags if f.rule_code == "V-IN-65"]  # only the rate still taken from the house-wide row
+    assert "going_in_cap_rate" in hit.message
+    assert "discount_rate" not in hit.message and "exit_cap_rate" not in hit.message and "held" not in hit.message
+    assert inp.assumptions.stabilized_occupancy.value == pytest.approx(0.80)
+    assert inp.assumptions.discount_rate.value == pytest.approx(0.09)
+    # with no override the same library still flags all three rates and holds the occupancy
+    _, flags0 = _assemble(tmp_path / "plain", assumptions_=a)
+    msgs = [f.message for f in flags0 if f.rule_code == "V-IN-65"]
+    assert len(msgs) == 2 and any("discount_rate" in m for m in msgs) and any("held" in m for m in msgs)
+
+
+def test_a_gap_in_an_ncreif_hotel_series_is_not_a_failed_approach(tmp_path):
+    """2026-11-28 (hotel test HTL-T1): a hotel has no index approach, so a series on file for the NCREIF Hotel type
+    (here with quarters missing before its last published quarter) raises no V-IN-30 and is not passed on."""
+    from avm.contracts import IndexSeries, NcreifCut
+
+    series = IndexSeries(
+        vintage="2026Q3", quarters=(20224,), income_return=(0.01,), capital_return=(0.0,), price_change=(0.0,),
+        cap_rate=(0.07,), prop_count=(40,), last_published=20263,
+        cut=NcreifCut(property_type="Hotel", geo_level="national", geo_code="US", level_rank=0, description="Hotel"))
+    inp, flags = _assemble(tmp_path, series=series)
+    assert "V-IN-30" not in _codes(flags) and inp.ncreif is None
 
 
 # ---------------------------------------------------------------- the package
