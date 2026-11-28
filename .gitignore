@@ -17,6 +17,11 @@ dist/
 
 # NCREIF data: tracked at the user's request (2026-11-23); licence for redistribution unconfirmed (H.1).
 # NCREIF data is committed to the private repos (user, 2026-11-25)
+# Copies of that licensed data made by the web app are never committed: the Excel export and the kept uploads
+# (Assumption library page, "NCREIF series"; user, 2026-11-28).
+avm_data/reference/ncreif/ncreif_series_export*.xlsx
+avm_data/reference/ncreif/uploads/
+avm_data/reference/ncreif/ncreif_series.csv.tmp
 
 # Batch outputs and confidential inputs
 avm_data/batches/*/output/

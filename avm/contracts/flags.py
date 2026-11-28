@@ -74,10 +74,11 @@ class SeriousFlag(Contract):
 
     ``criterion``: 1 = a fail flag, 2 = an approach dropped (V-EN-16), 3 = approach dispersion
     above the V-EN-08 threshold.  4 (an uncited or out-of-range appraisal extract field) was
-    removed 2026-11-20 and is no longer produced; ``le=4`` stays so older sign-off files load.
+    removed 2026-11-20 and is no longer produced; it stays in range so older sign-off files load.  5 = a hotel input
+    a person must look at (V-IN-63 fees, V-IN-64 FF&E reserve, V-IN-65 library rows; 2026-11-27).
     """
 
-    criterion: int = Field(ge=1, le=4)
+    criterion: int = Field(ge=1, le=5)
     rule_code: str | None = None
     field: str | None = None
     message: str

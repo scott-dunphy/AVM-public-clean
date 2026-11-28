@@ -14,7 +14,11 @@
    row's rent (warning: the valuation then uses the row's rent); ambiguous steps counted (those suites keep the
    default rent and escalation).
 
-Exit code 1 when a schema, id, date or hash check fails (fix the package). A total that does not tie is a warning:
+7. Hotel (property_type hotel): the hotel section is there and there are no rent_roll rows; keys are not the square
+   feet; each hotel period has a statement period with the same dates; keys x days x occupancy x ADR, the section's
+   room revenue and the statement's base_rent agree within 2%.
+
+Exit code 1 when a schema, id, date, hash or hotel check fails (fix the package). A total that does not tie is a warning:
 keep the lines as printed and say so in notes.
 """
 
@@ -181,6 +185,78 @@ def main() -> int:
         if "noi" in sub and not ties(sub["noi"], egi - tot):
             warnings.append(f"{label}: egi - total_opex {egi - tot:,.2f} vs printed noi {sub['noi']:,.2f}")
         print(f"  {label}: revenue {rev:,.0f}  opex {opex:,.0f}  NOI {egi - tot:,.0f}")
+
+    # 4b. hotel (2026-11-27): rooms, never leases
+    hotel, is_hotel = pkg.get("hotel"), prop.get("property_type") == "hotel"
+    if is_hotel and not isinstance(hotel, dict):
+        errors.append("hotel: a hotel package needs the hotel section (keys, occupancy or rooms sold, ADR, room "
+                      "revenue by period)")
+    if is_hotel and pkg.get("rent_roll"):
+        errors.append("rent_roll: a hotel package has no rent roll rows (no tenant or placeholder rows)")
+    if not is_hotel and hotel is not None:
+        errors.append("hotel: only a hotel package (property_type hotel) has a hotel section")
+    if not is_hotel and not pkg.get("rent_roll"):
+        errors.append("rent_roll: at least one row is required")
+    if not is_hotel and prop.get("nra_sf") in (None, 0):
+        errors.append("property.nra_sf is required (only a hotel may leave it out)")
+    if is_hotel and isinstance(hotel, dict):
+        def fv(d, k):
+            x = (d or {}).get(k)
+            return num(x.get("value")) if isinstance(x, dict) and x.get("value") is not None else None
+
+        keys = fv(hotel, "keys")
+        if keys is None:
+            errors.append("hotel.keys (room count) is missing")
+        elif prop.get("nra_sf") is not None and abs(num(prop["nra_sf"]) - keys) < 0.5:
+            errors.append(f"property.nra_sf {prop['nra_sf']} equals hotel.keys: a room count is not a square footage "
+                          "(leave nra_sf out when no document prints the square feet)")
+        hp = [x for x in hotel.get("periods") or [] if isinstance(x, dict)]
+        if not hp:
+            errors.append("hotel.periods is empty: one per statement period")
+        print(f"Hotel: {keys:,.0f} keys, {len(hp)} period(s)" if keys is not None else "Hotel: keys missing")
+        for x in hp:
+            s_, e_ = x.get("period_start"), x.get("period_end")
+            lab = f"hotel {s_}..{e_}"
+            if not (is_date(s_) and is_date(e_)):
+                errors.append(f"{lab}: period_start / period_end must be YYYY-MM-DD")
+                continue
+            days = (date.fromisoformat(s_) - date.fromisoformat(e_)).days * -1 + 1
+            rs = next((v for (ps, pe, _k), v in periods.items() if ps == s_ and pe == e_), None)
+            if rs is None:
+                errors.append(f"{lab}: no operations period with the same dates")
+            occ, sold, adr, rev = fv(x, "occupancy"), fv(x, "rooms_sold"), fv(x, "adr"), fv(x, "room_revenue")
+            avail = fv(x, "rooms_available") or (keys * days if keys else None)
+            if occ is None and sold is not None and avail:
+                occ = sold / avail
+            if adr is None and rev is not None and sold:
+                adr = rev / sold
+            if occ is None:
+                errors.append(f"{lab}: give occupancy or rooms_sold (never an estimate)")
+            elif not 0 < occ <= 1:
+                errors.append(f"{lab}: occupancy {occ} must be a decimal between 0 and 1 (78.1% -> 0.781)")
+            if adr is None:
+                errors.append(f"{lab}: give adr, or room_revenue with rooms_sold")
+            if rev is None:
+                errors.append(f"{lab}: room_revenue is missing")
+            stmt = None if rs is None else [num(r["amount"]) for r in rs
+                                            if r.get("line_code") == "base_rent" and r.get("section") == "revenue"]
+            if rs is not None and not stmt:
+                errors.append(f"{lab}: the statement period has no base_rent row (rooms revenue is base_rent)")
+
+            def apart(a_, b_):
+                return abs(a_ - b_) > 0.02 * max(abs(a_), abs(b_), 1.0)
+
+            if keys and occ and adr and rev is not None and apart(keys * days * occ * adr, rev):
+                errors.append(f"{lab}: keys x days x occupancy x ADR = {keys * days * occ * adr:,.0f} but room_revenue "
+                              f"is {rev:,.0f} (more than 2% apart)")
+            if stmt and rev is not None and apart(sum(stmt), rev):
+                errors.append(f"{lab}: room_revenue {rev:,.0f} but the statement's base_rent is {sum(stmt):,.0f} "
+                              "(more than 2% apart)")
+            if rs is not None and x.get("ffe_reserve") is None:
+                warnings.append(f"{lab}: no ffe_reserve: the app uses its library reserve rate and flags the loan for "
+                                "review; give the reserve when the statement prints one")
+            if occ and adr and keys:
+                print(f"  {lab}: occupancy {occ:.1%}, ADR {adr:,.2f}, room revenue {rev or 0:,.0f}")
 
     # 5. rent roll totals
     rows = pkg.get("rent_roll") or []

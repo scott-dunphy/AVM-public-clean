@@ -261,7 +261,9 @@ class PropertyYaml(Contract):
     property_type: PropertyType
     subtype: str | None = None
     quality_score: float | None = Field(default=None, ge=1, le=5)
-    nra_sf: float = Field(gt=0)
+    nra_sf: float | None = Field(default=None, gt=0)
+    """Building square feet.  Required for every property type but a hotel, whose square footage may be unknown: it is
+    then left out, never filled with a room count or a placeholder (2026-11-27)."""
     unit_count: int | None = Field(default=None, ge=1)  # PropertyFacts bounds, so a bad file fails at load
     critical_kw: float | None = Field(default=None, gt=0)
     anchor_owned_sf: float | None = Field(default=None, ge=0)
@@ -271,6 +273,12 @@ class PropertyYaml(Contract):
     recovery_structure: RecoveryStructure | None = None
     capital_items: tuple[CapitalItemSpec, ...] = ()
     origination: OriginationSpec | None = None
+
+    @model_validator(mode="after")
+    def _nra_unless_hotel(self) -> "PropertyYaml":
+        if self.nra_sf is None and self.property_type is not PropertyType.HOTEL:
+            raise ValueError("nra_sf is required (only a hotel may leave its square footage out)")
+        return self
 
 
 # ---------------------------------------------------------------- C.4 appraisal extract
@@ -326,7 +334,8 @@ class AppraisalExtract(Contract):
     downtime_months: Sourced[float] | None = None
     ti_new: Sourced[float] | None = None
     lc_new: Sourced[float] | None = None
-    nra_sf: Sourced[float]
+    nra_sf: Sourced[float] | None = None
+    """Left out only by a hotel's appraisal that prints no square footage (2026-11-27)."""
     published_dcf: PublishedDcf | None = None
     # recovery terms (additive, I1; feed avm.calibration.recovery AppraisalRecoveryTerms)
     expense_stop_psf: Sourced[float] | None = additive_field(default=None)

@@ -68,7 +68,8 @@ class PropertyFacts(Contract):
     property_type: PropertyType
     subtype: str | None = None
     quality_score: float = Field(default=3.0, ge=1.0, le=5.0)
-    nra_sf: float = Field(gt=0)
+    nra_sf: float | None = Field(default=None, gt=0)
+    """``None`` only for a hotel whose square footage is unknown (2026-11-27); every other type has it."""
     unit_count: int | None = Field(default=None, ge=1)
     critical_kw: float | None = Field(default=None, gt=0)
     anchor_owned_sf: float = Field(default=0.0, ge=0)
@@ -170,6 +171,14 @@ class UnitTypeRow(Contract):
     seniors input hashes do not change."""
     market_note: str | None = additive_field(None)
     """One line for the workbook: e.g. "rent roll dated 2026-09-30, 60 of 60 units"."""
+    occupancy_rate: float | None = additive_field(None, ge=0, le=1)
+    """The row's occupancy when it is not a whole number of units (2026-11-27): a hotel's room-night occupancy, so
+    78.1% of 185 keys is carried as 78.1%, not as 144 rooms.  ``occupied`` is then the rounded count, for display."""
+
+    @property
+    def occupied_units(self) -> float:
+        """Occupied units the row is valued on: ``units x occupancy_rate`` when the rate is given, else ``occupied``."""
+        return self.units * self.occupancy_rate if self.occupancy_rate is not None else float(self.occupied)
 
     @model_validator(mode="after")
     def _occupied_le_units(self) -> "UnitTypeRow":

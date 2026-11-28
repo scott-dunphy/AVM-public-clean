@@ -28,8 +28,10 @@ from avm.contracts import (
     RentSchedule,
     library_subtype,
     AppraisalExtract,
+    HotelInputs,
     NoiBasis,
     OperationsRow,
+    PropertyType,
     PropertyYaml,
     RentRollRow,
 )
@@ -41,6 +43,8 @@ from avm.contracts.periods import period_length_months
 PACKAGE_FORMAT = "avm.loan_package.v1"
 MAX_PACKAGE_BYTES = 5_000_000
 PACKAGE_APPROVER = "package-upload"
+HOTEL_DIR = "hotel"
+"""``batches/{batch}/hotel/{loan_id}.json``: a hotel's inputs (``avm.contracts.HotelInputs``), as the package gave them."""
 
 
 class Figure(Contract):
@@ -199,7 +203,9 @@ class PackageAppraisal(Contract):
     total_opex: Figure | None = None
     recoverable_opex: Figure | None = None
     occupancy: Figure
-    nra_sf: Figure
+    nra_sf: Figure | None = None
+    """The building's square feet as the appraisal prints them.  Required, except for a hotel whose appraisal prints
+    none (2026-11-27): never the number of rooms."""
     market_rent: tuple[MarketRentFigure, ...] = ()
     # recovery evidence (2026-11-23; optional, format v1 unchanged)
     expense_stop_psf: Figure | None = None
@@ -254,7 +260,11 @@ class LoanPackage(Contract):
     prepared_by: str = Field(default="claude-chat", min_length=1, max_length=80)
     documents: tuple[PackageDocument, ...] = ()
     property: PropertyYaml
-    rent_roll: tuple[RentRollRow, ...] = Field(min_length=1)
+    rent_roll: tuple[RentRollRow, ...] = ()
+    """The rent roll's rows: at least one, except for a hotel, which has none (its rooms are in ``hotel``)."""
+    hotel: HotelInputs | None = None
+    """A hotel's keys, room-night occupancy, ADR and room revenue by statement period (2026-11-27): required when
+    ``property.property_type`` is ``hotel`` and given for no other type.  See ``avm.contracts.HotelInputs``."""
     operations: tuple[OperationsRow, ...] = Field(min_length=1)
     appraisal: PackageAppraisal | None = None
     final_transaction_memo: PackageFtm | None = None
@@ -278,6 +288,27 @@ class LoanPackage(Contract):
     @model_validator(mode="after")
     def _same_loan(self) -> "LoanPackage":
         # a different property.loan_id is not refused (2026-11-27, user): the import names it and writes under one id
+        return self
+
+    @model_validator(mode="after")
+    def _hotel_or_rent_roll(self) -> "LoanPackage":
+        """A hotel is rooms sold by the night, not leased space (2026-11-27): it gives ``hotel`` and no rent roll rows;
+        every other type gives rent roll rows and no ``hotel``."""
+        if self.property.property_type is PropertyType.HOTEL:
+            if self.hotel is None:
+                raise ValueError("hotel: a hotel package needs the hotel section (keys, occupancy or sold room nights, "
+                                 "ADR and room revenue by period)")
+            if self.rent_roll:
+                raise ValueError("rent_roll: a hotel package has no rent roll rows (no tenant or placeholder rows); "
+                                 "its rooms are in the hotel section")
+        else:
+            if self.hotel is not None:
+                raise ValueError(f"hotel: only a hotel package has a hotel section (property_type is "
+                                 f"{self.property.property_type.value!r})")
+            if not self.rent_roll:
+                raise ValueError("rent_roll: at least one row is required")
+            if self.appraisal is not None and self.appraisal.nra_sf is None:
+                raise ValueError("appraisal.nra_sf is required (only a hotel's appraisal may leave it out)")
         return self
 
 
@@ -355,6 +386,33 @@ def appraisal_extract(pkg: LoanPackage, package_sha: str) -> dict[str, Any] | No
     out["market_rent"] = [{"unit_type": m.unit_type, "rent": _sourced(m, m.unit, src, file_sha)} for m in a.market_rent]
     return out
 
+
+
+def _hotel_trailing_room_revenue(periods) -> float | None:
+    """Room revenue of the 12 months ending at the latest hotel period (code review 2026-11-28): the sum of periods
+    that tile the year exactly, with no overlap and no gap.  None when the periods on file do not cover the full 12
+    months: a month or a quarter is never stored as a year's rent (the monitor reads this figure as annual)."""
+    from datetime import date, timedelta
+
+    dated = [p for p in periods if p.room_revenue is not None]
+    if not dated:
+        return None
+    end = max(p.period_end for p in dated)
+    try:
+        start = date(end.year - 1, end.month, end.day) + timedelta(days=1)
+    except ValueError:  # 29 February
+        start = date(end.year - 1, end.month, 28) + timedelta(days=1)
+    picked: list = []
+    for p in sorted(dated, key=lambda p: (p.period_end, p.period_start), reverse=True):
+        if p.period_start < start or p.period_end > end:
+            continue
+        if any(p.period_start <= q.period_end and q.period_start <= p.period_end for q in picked):
+            continue
+        picked.append(p)
+    covered = sum((p.period_end - p.period_start).days + 1 for p in picked)
+    if covered != (end - start).days + 1:
+        return None
+    return round(sum(p.room_revenue.value for p in picked), 2)
 
 def appraisal_mla(pkg: LoanPackage, appraisal_sha: str) -> dict[str, Any] | None:
     """``origination/appraisal_mla.json`` (``avm.appraisal_mla.v2``) from the package's market leasing rows and their
@@ -441,18 +499,29 @@ def package_match_rows(pkg: LoanPackage) -> list[dict[str, Any]]:
     return list(rows.values())
 
 
-def capital_out_of_opex(rows: list[OperationsRow]) -> tuple[list[OperationsRow], list[str]]:
+def capital_out_of_opex(rows: list[OperationsRow], *, noi_before_capital: bool = False
+                        ) -> tuple[list[OperationsRow], list[str]]:
     """Per statement period: capital lines (leasing commissions, TI, capex, reserves) that the printed total operating
     expenses includes come out of it and go back into NOI, the rule prepare applies to documents
     (``avm.ingest.collateral._capital_out_of_opex``): only when the printed total ties to the expense lines plus the
     capital lines and not to the expense lines alone.  The package keeps the figures as printed; this is the app's
-    reading of them."""
+    reading of them.
+
+    ``noi_before_capital`` (a hotel, 2026-11-27): a capital line (the FF&E reserve) coded as an expense is a capital
+    line, and an NOI printed after the capital lines (EGI less expenses less the reserve) is restated before them.  NOI
+    is then always before the reserve, so the reserve is deducted once, by the model's own reserve line."""
     from avm.contracts import LineCode, Section
     from avm.ingest.collateral import CAPITAL_CODES, STATEMENT_TOL, _ties
     from avm.validation.ops_checks import NON_SUMMED, group_periods
 
-    out = list(rows)
     notes: list[str] = []
+    if noi_before_capital:
+        moved = [r for r in rows if r.line_code in CAPITAL_CODES and r.section is Section.OPEX]
+        if moved:
+            rows = [r.model_copy(update={"section": Section.CAPITAL}) if r in moved else r for r in rows]
+            notes.append(f"{len(moved)} capital line(s) (reserves, capital expenditure) coded as expenses are capital "
+                         "lines: never an operating expense")
+    out = list(rows)
     for (start, end, _), idx in group_periods(rows).items():
         rs = [rows[i] for i in idx]
         cap = sum(r.amount for r in rs if r.line_code in CAPITAL_CODES)
@@ -461,6 +530,19 @@ def capital_out_of_opex(rows: list[OperationsRow]) -> tuple[list[OperationsRow],
             continue
         opex = sum(r.amount for r in rs if r.section is Section.OPEX and r.line_code not in NON_SUMMED)
         printed = rows[tot].amount
+        if noi_before_capital and (_ties(printed, opex, STATEMENT_TOL) or not _ties(printed, opex + cap, STATEMENT_TOL)):
+            # the total is the expenses alone: is the printed NOI after the capital lines?
+            noi_i = next((i for i in idx if rows[i].line_code is LineCode.NOI), None)
+            egi_i = next((i for i in idx if rows[i].line_code is LineCode.EGI), None)
+            if noi_i is not None and egi_i is not None:
+                before = rows[egi_i].amount - printed
+                if _ties(rows[noi_i].amount, before - abs(cap), STATEMENT_TOL) and not _ties(rows[noi_i].amount, before,
+                                                                                             STATEMENT_TOL):
+                    out[noi_i] = rows[noi_i].model_copy(update={"amount": round(before, 2)})
+                    notes.append(f"{start}..{end}: NOI printed after the capital lines ({abs(cap):,.0f}): NOI "
+                                 f"{rows[noi_i].amount:,.0f} -> {before:,.0f} (NOI is before reserves; the reserve is "
+                                 "deducted once, below NOI)")
+            continue
         if _ties(printed, opex, STATEMENT_TOL) or not _ties(printed, opex + cap, STATEMENT_TOL):
             continue
         out[tot] = rows[tot].model_copy(update={"amount": round(printed - cap, 2)})
@@ -523,12 +605,28 @@ def package_history(pkg: LoanPackage, ops: list[OperationsRow], ex: dict[str, An
     else:
         denom = max(pkg.property.nra_sf or 0.0, total_sf)
         occupancy = min(1.0, occupied_sf / denom) if denom else None
+    hotel_snap: dict[str, Any] = {}
+    if pkg.hotel is not None:  # a hotel has no roll: its keys and the latest period's room-night occupancy and revenue
+        h = pkg.hotel
+        keys = int(h.keys.value) if h.keys is not None and h.keys.value >= 1 else None
+        last = max(h.periods, key=lambda p: p.period_end, default=None)
+        occ = last.occupancy.value if last is not None and last.occupancy is not None else None
+        if occ is None and last is not None and last.rooms_sold is not None and keys:
+            avail = last.rooms_available.value if last.rooms_available is not None else \
+                keys * ((last.period_end - last.period_start).days + 1)
+            occ = last.rooms_sold.value / avail if avail else None
+        occ = occ if occ is not None and 0 <= occ <= 1 else None
+        hotel_snap = {"unit_count": keys, "occupied_units": round(keys * occ) if keys and occ is not None else None,
+                      "occupancy": round(occ, 6) if occ is not None else None,
+                      "inplace_rent_annual": _hotel_trailing_room_revenue(h.periods)}
+        roll_file = f"loan package: {h.source_file}" if h.source_file else "loan package"
     snapshot = {"file_sha256": roll_sha, "file_name": roll_file, "as_of_date": as_of_date,
                 "nra_sf": pkg.property.nra_sf, "total_sf": round(total_sf, 2), "occupied_sf": round(occupied_sf, 2),
                 "unit_count": int(n_units) if unit_mode else None,
                 "occupied_units": int(occ_units) if unit_mode else None,
                 "occupancy": round(occupancy, 6) if occupancy is not None else None,
-                "inplace_rent_annual": round(sum(r.normalized_annual_rent() for r in rr), 2), "row_count": len(rr)}
+                "inplace_rent_annual": round(sum(r.normalized_annual_rent() for r in rr), 2), "row_count": len(rr),
+                **hotel_snap}
     tenants: list[dict[str, Any]] = []
     if not unit_mode:
         for i, r in enumerate(rr, start=1):
@@ -582,7 +680,7 @@ def package_history_of(raw: bytes) -> dict[str, Any]:
     """The history of a stored package (its bytes, as ``import_package`` wrote them to ``loan_package.json``): the same
     figures and keys as the import's own (``record_package_history`` uses it to record an earlier import)."""
     pkg = parse_package(raw)
-    ops, _ = capital_out_of_opex(list(pkg.operations))
+    ops, _ = capital_out_of_opex(list(pkg.operations), noi_before_capital=pkg.hotel is not None)
     ex = appraisal_extract(pkg, hashlib.sha256(raw).hexdigest())
     return package_history(pkg, ops, ex, pkg.rent_schedule)
 
@@ -645,17 +743,28 @@ def import_package(root: Path | str, batch: str, data: bytes | str, *,
 
     pkg_rel = f"{rep_dir}/loan_package.json"
     plan.add(pkg_rel, raw, guarded=False)
+    is_hotel = pkg.hotel is not None
     rr_bytes = _csv_bytes(RR_HEADER, [r.model_dump(mode="json") for r in pkg.rent_roll])
-    plan.add(f"batches/{batch}/rent_roll/{loan_id}.csv", rr_bytes)
     sched = pkg.rent_schedule or RentSchedule()
-    ids = {r.suite_id for r in pkg.rent_roll}
-    unknown = sorted({x.suite_id for x in (*sched.steps, *sched.lease_through)} - ids)
-    if unknown:
-        warnings.append(f"rent_schedule names suites not on the rent roll: {', '.join(unknown)} (ignored)")
-    plan.add(f"batches/{batch}/rent_schedule/{loan_id}.json",
-             (sched.model_copy(update={"source_file": "loan package", "file_sha256": sha}).model_dump_json(indent=1)
-              + "\n").encode())
-    ops, capital_notes = capital_out_of_opex(list(pkg.operations))
+    if is_hotel:
+        # a hotel has no rent roll and no rent schedule (2026-11-27): its rooms are the hotel file.  A rent roll an
+        # earlier import of this loan wrote (as another property type) stays on disk and is not used for a hotel.
+        plan.add(f"batches/{batch}/{HOTEL_DIR}/{loan_id}.json",
+                 (pkg.hotel.model_copy(update={"file_sha256": sha}).model_dump_json(indent=1) + "\n").encode())
+        if pkg.rent_schedule is not None:
+            warnings.append("rent_schedule is not used for a hotel (no leases)")
+        if (root / "batches" / batch / "rent_roll" / f"{loan_id}.csv").exists():
+            warnings.append("a rent roll from an earlier import of this loan is on file: it is not used for a hotel")
+    else:
+        plan.add(f"batches/{batch}/rent_roll/{loan_id}.csv", rr_bytes)
+        ids = {r.suite_id for r in pkg.rent_roll}
+        unknown = sorted({x.suite_id for x in (*sched.steps, *sched.lease_through)} - ids)
+        if unknown:
+            warnings.append(f"rent_schedule names suites not on the rent roll: {', '.join(unknown)} (ignored)")
+        plan.add(f"batches/{batch}/rent_schedule/{loan_id}.json",
+                 (sched.model_copy(update={"source_file": "loan package", "file_sha256": sha}).model_dump_json(indent=1)
+                  + "\n").encode())
+    ops, capital_notes = capital_out_of_opex(list(pkg.operations), noi_before_capital=is_hotel)
     plan.add(f"batches/{batch}/operations/{loan_id}.csv",
              _csv_bytes(OPS_HEADER, [r.model_dump(mode="json") for r in ops]))
     py = pkg.property.model_dump(mode="json", exclude_none=True)
@@ -767,6 +876,7 @@ def import_package(root: Path | str, batch: str, data: bytes | str, *,
 
 
 __all__ = [
+    "HOTEL_DIR",
     "PACKAGE_FORMAT",
     "ImportResult",
     "LoanPackage",

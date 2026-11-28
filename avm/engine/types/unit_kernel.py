@@ -49,7 +49,7 @@ def total_units(mix: tuple[UnitTypeRow, ...]) -> int:
 def occ0(mix: tuple[UnitTypeRow, ...]) -> float:
     """``occ_0`` = occupied / units (0 when there are no units)."""
     n = total_units(mix)
-    return sum(u.occupied for u in mix) / n if n else 0.0
+    return sum(u.occupied_units for u in mix) / n if n else 0.0
 
 
 def occupancy_path(inp: EngineInput, grid: Grid) -> tuple[float, ...]:
@@ -105,10 +105,10 @@ class UnitModule(BaseModule):
 
     def in_place_revenue(self, inp: EngineInput) -> InPlaceRevenue:
         """Occupied units x in-place rent x 12; base other income (statement amounts)."""
-        rent = sum(u.occupied * u.in_place_monthly * 12.0 for u in inp.unit_mix)
+        rent = sum(u.occupied_units * u.in_place_monthly * 12.0 for u in inp.unit_mix)
         other = sum(l.statement_amount for l in inp.other_income_lines)
         n = total_units(inp.unit_mix) or inp.property.unit_count or 1
-        occupied = sum(u.occupied for u in inp.unit_mix)
+        occupied = sum(u.occupied_units for u in inp.unit_mix)
         return InPlaceRevenue(
             rent=rent,
             other_income=other,

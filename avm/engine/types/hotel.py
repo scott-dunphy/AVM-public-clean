@@ -9,6 +9,10 @@ occ_t           = occ_0 + (occ* - occ_0) * min(1, mid_t / stab_months)          
 base_rent_t     = n * occ_t * ADR_0 * 365 * Delta * G(rate_growth, t)            ADR_0 * 365 = in_place_monthly * 12
 turnover_vacancy_t = n * (1 - occ_t) * ADR_0 * 365 * Delta * G(rate_growth, t)   unsold rooms
 ```
+The occupancy is the room-night occupancy of the statement period (``UnitTypeRow.occupancy_rate``, exact; ``occupied``
+is its rounded room count), never a lease occupancy: a hotel has no tenants, no TI, no leasing commissions and no free
+rent (the unit kernel's zeros).  The row is built by ``avm.ingest.hotel`` from the loan package's hotel section.
+
 Phase A: other departments (F&B, telephone, parking, spa, other) and expenses use the statement lines as the
 base-period amounts (the engine grows them as it does any statement line).  Phase B adds the department ratios,
 undistributed and fixed-cost detail, percent-of-revenue reserve, franchise fee on rooms revenue and incentive fee.

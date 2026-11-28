@@ -94,6 +94,225 @@
       "title": "Figure",
       "type": "object"
     },
+    "HotelFigure": {
+      "additionalProperties": false,
+      "description": "One printed figure: its value, the page it is on and the words as printed.",
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "quote": {
+          "default": "",
+          "maxLength": 300,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "HotelFigure",
+      "type": "object"
+    },
+    "HotelInputs": {
+      "additionalProperties": false,
+      "description": "The hotel section.  ``keys``: the number of guest rooms (never a square footage; the building's square feet are\n``property.nra_sf``, left out when unknown).  ``source_file`` and ``source_date``: the document the figures are\nfrom and its date.",
+      "properties": {
+        "format": {
+          "const": "avm.hotel_inputs.v1",
+          "default": "avm.hotel_inputs.v1",
+          "title": "Format",
+          "type": "string"
+        },
+        "keys": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HotelFigure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source_file": {
+          "default": "",
+          "maxLength": 200,
+          "title": "Source File",
+          "type": "string"
+        },
+        "source_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Date"
+        },
+        "periods": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/HotelPeriod"
+          },
+          "title": "Periods",
+          "type": "array"
+        },
+        "file_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File Sha256"
+        }
+      },
+      "title": "HotelInputs",
+      "type": "object"
+    },
+    "HotelPeriod": {
+      "additionalProperties": false,
+      "description": "One operating period (the same ``period_start`` .. ``period_end`` as the operating statement column it describes).\n\n``occupancy``: room-night occupancy as a decimal (78.1% = 0.781), as printed.  ``rooms_sold``: sold (occupied) room\nnights of the period; ``rooms_available``: available room nights (keys x days when not printed).  ``adr``: average\ndaily rate in dollars, as printed, or left out when the document prints room revenue and sold room nights only.\n``room_revenue``: rooms department revenue of the period, dollars.  Fees and the FF&E reserve are the period's\ndollar amounts as printed, each on its own (never added together).",
+      "properties": {
+        "period_start": {
+          "format": "date",
+          "title": "Period Start",
+          "type": "string"
+        },
+        "period_end": {
+          "format": "date",
+          "title": "Period End",
+          "type": "string"
+        },
+        "occupancy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HotelFigure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "rooms_sold": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HotelFigure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "rooms_available": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HotelFigure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "adr": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HotelFigure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "room_revenue": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HotelFigure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "management_fee": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HotelFigure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "franchise_fee": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HotelFigure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "incentive_fee": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HotelFigure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "ffe_reserve": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HotelFigure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "period_start",
+        "period_end"
+      ],
+      "title": "HotelPeriod",
+      "type": "object"
+    },
     "LineCode": {
       "description": "Canonical chart of accounts for operations rows (C.2).\n\n``occupancy`` is the optional carrier row for ``occupancy_pct``.",
       "enum": [
@@ -130,7 +349,9 @@
         "occupancy",
         "dscr",
         "admin_fee_reimbursement",
-        "tax_reimbursement"
+        "tax_reimbursement",
+        "franchise_fee",
+        "incentive_fee"
       ],
       "title": "LineCode",
       "type": "string"
@@ -768,7 +989,15 @@
           "$ref": "#/$defs/Figure"
         },
         "nra_sf": {
-          "$ref": "#/$defs/Figure"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Figure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "market_rent": {
           "default": [],
@@ -836,8 +1065,7 @@
         "noi",
         "noi_basis",
         "vacancy_pct",
-        "occupancy",
-        "nra_sf"
+        "occupancy"
       ],
       "title": "PackageAppraisal",
       "type": "object"
@@ -1025,9 +1253,17 @@
           "title": "Quality Score"
         },
         "nra_sf": {
-          "exclusiveMinimum": 0,
-          "title": "Nra Sf",
-          "type": "number"
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nra Sf"
         },
         "unit_count": {
           "anyOf": [
@@ -1137,8 +1373,7 @@
         "city",
         "state",
         "zip",
-        "property_type",
-        "nra_sf"
+        "property_type"
       ],
       "title": "PropertyYaml",
       "type": "object"
@@ -1760,12 +1995,23 @@
       "$ref": "#/$defs/PropertyYaml"
     },
     "rent_roll": {
+      "default": [],
       "items": {
         "$ref": "#/$defs/RentRollRow"
       },
-      "minItems": 1,
       "title": "Rent Roll",
       "type": "array"
+    },
+    "hotel": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HotelInputs"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "operations": {
       "items": {
@@ -1822,7 +2068,6 @@
     "loan_id",
     "as_of",
     "property",
-    "rent_roll",
     "operations"
   ],
   "title": "LoanPackage",

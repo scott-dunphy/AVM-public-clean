@@ -913,3 +913,18 @@ def test_a_workbook_without_a_schedule_is_cell_for_cell_unchanged(tmp_path, stat
         ca = [(c.coordinate, c.value) for row in wa[sh].iter_rows() for c in row]
         cb = [(c.coordinate, c.value) for row in wb[sh].iter_rows() for c in row]
         assert ca == cb, sh
+
+
+@pytest.mark.parametrize("net", [False, True])
+def test_hotel_workbook_recalculates_to_the_engine_with_square_feet_unknown(tmp_path, net):
+    """A hotel from the package's hotel section (2026-11-27): room-night occupancy carried exactly (keys x occupancy
+    is not a whole number of rooms), reserves per key, no square feet (no value per SF), NOI capitalised with and
+    without the reserve."""
+    from avm.engine.run import value_loan
+    from tests.ingest.test_hotel import _assemble
+    from tests.reporting.parity import recalc_problems
+
+    inp, _ = _assemble(tmp_path)
+    assert inp.property.nra_sf is None and inp.unit_mix[0].occupancy_rate is not None
+    inp = inp.model_copy(update={"settings": inp.settings.model_copy(update={"cap_noi_net_of_reserves": net})})
+    assert recalc_problems(value_loan(inp), tmp_path, f"hotel_{net}") == []

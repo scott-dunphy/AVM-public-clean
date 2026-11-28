@@ -730,3 +730,36 @@ def test_a_marked_loan_terms_template_in_the_folder_is_never_classified(root):
     assert "loan_terms.xlsx" not in json.dumps(backend.requests)
     assert "loan_terms.xlsx" not in {r["file"] for r in res.report["read"]}
     assert {r["file"]: r["kind"] for r in res.report["read"]}["fake_rent_roll.xlsx"] == "rent_roll"
+
+
+# ---------------------------------------------------------------- hotel (2026-11-27)
+
+
+def test_a_hotel_read_from_documents_is_warned_and_not_valued_without_the_hotel_section(root):
+    """MetIQ classifies the property a hotel: prepare writes property.yaml as a hotel and says the hotel inputs come
+    from a loan package; the batch then flags the loan V-IN-60 and does not value it (no tenant-lease valuation)."""
+    import csv
+
+    import yaml
+
+    from avm.cli.batch import run_batch
+    from tests.ingest.collateral_fakes import fake_classification
+    from tests.ingest.hotel_fixtures import hotel_library_rows
+
+    cdir = root / "collateral" / LOAN
+    cdir.mkdir(parents=True, exist_ok=True)
+    write_office_docs(cdir)
+    backend = office_backend()
+    backend.answers["classify_document"] = lambda req: {**fake_classification(req), "property_type": "hotel"}
+    res = run_prepare(root, backend)
+    assert "HOTEL-NEEDS-PACKAGE" in codes(res)
+    py = yaml.safe_load((root / "properties" / LOAN / "property.yaml").read_text())
+    assert py["property_type"] == "hotel"
+    with (root / "reference" / "assumptions" / "assumptions.csv").open("a") as f:
+        f.write(hotel_library_rows())
+    run_batch(root, BATCH)
+    out = root / "batches" / BATCH / "output"
+    (row,) = [r for r in csv.DictReader((out / "valuations.csv").open()) if r["loan_id"] == LOAN]
+    assert row["status"] == "FAILED_INPUT" and not row["value_reconciled"]
+    flags = [r for r in csv.DictReader((out / "validation.csv").open()) if r["loan_id"] == LOAN]
+    assert any(f["rule_code"] == "V-IN-60" and "no hotel section" in f["message"] for f in flags)

@@ -1,0 +1,233 @@
+{
+ "format": "avm.loan_package.v1",
+ "loan_id": "EXAMPLE-HOTEL-001",
+ "as_of": "2026-09-30",
+ "documents": [
+  {
+   "file_name": "operating_statement.pdf",
+   "kind": "operating_statement"
+  }
+ ],
+ "property": {
+  "loan_id": "EXAMPLE-HOTEL-001",
+  "property_name": "Example Hotel",
+  "address": "1 Test Way",
+  "city": "Testville",
+  "state": "GA",
+  "zip": "30301",
+  "property_type": "hotel"
+ },
+ "operations": [
+  {
+   "period_start": "2025-10-01",
+   "period_end": "2026-09-30",
+   "period_type": "actual",
+   "line_code": "base_rent",
+   "line_label": "Rooms revenue",
+   "section": "revenue",
+   "amount": 9492660.0
+  },
+  {
+   "period_start": "2025-10-01",
+   "period_end": "2026-09-30",
+   "period_type": "actual",
+   "line_code": "other_income",
+   "line_label": "Food and beverage",
+   "section": "revenue",
+   "amount": 2400000.0
+  },
+  {
+   "period_start": "2025-10-01",
+   "period_end": "2026-09-30",
+   "period_type": "actual",
+   "line_code": "parking",
+   "line_label": "Parking",
+   "section": "revenue",
+   "amount": 310000.0
+  },
+  {
+   "period_start": "2025-10-01",
+   "period_end": "2026-09-30",
+   "period_type": "actual",
+   "line_code": "egi",
+   "line_label": "Total revenue",
+   "section": "subtotal",
+   "amount": 12202660.0
+  },
+  {
+   "period_start": "2025-10-01",
+   "period_end": "2026-09-30",
+   "period_type": "actual",
+   "line_code": "payroll",
+   "line_label": "payroll",
+   "section": "opex",
+   "amount": 3900000.0
+  },
+  {
+   "period_start": "2025-10-01",
+   "period_end": "2026-09-30",
+   "period_type": "actual",
+   "line_code": "utilities",
+   "line_label": "utilities",
+   "section": "opex",
+   "amount": 520000.0
+  },
+  {
+   "period_start": "2025-10-01",
+   "period_end": "2026-09-30",
+   "period_type": "actual",
+   "line_code": "marketing",
+   "line_label": "marketing",
+   "section": "opex",
+   "amount": 610000.0
+  },
+  {
+   "period_start": "2025-10-01",
+   "period_end": "2026-09-30",
+   "period_type": "actual",
+   "line_code": "repairs_maintenance",
+   "line_label": "repairs_maintenance",
+   "section": "opex",
+   "amount": 480000.0
+  },
+  {
+   "period_start": "2025-10-01",
+   "period_end": "2026-09-30",
+   "period_type": "actual",
+   "line_code": "general_admin",
+   "line_label": "general_admin",
+   "section": "opex",
+   "amount": 700000.0
+  },
+  {
+   "period_start": "2025-10-01",
+   "period_end": "2026-09-30",
+   "period_type": "actual",
+   "line_code": "real_estate_taxes",
+   "line_label": "real_estate_taxes",
+   "section": "opex",
+   "amount": 640000.0
+  },
+  {
+   "period_start": "2025-10-01",
+   "period_end": "2026-09-30",
+   "period_type": "actual",
+   "line_code": "insurance",
+   "line_label": "insurance",
+   "section": "opex",
+   "amount": 210000.0
+  },
+  {
+   "period_start": "2025-10-01",
+   "period_end": "2026-09-30",
+   "period_type": "actual",
+   "line_code": "management_fee",
+   "line_label": "management_fee",
+   "section": "opex",
+   "amount": 366079.8
+  },
+  {
+   "period_start": "2025-10-01",
+   "period_end": "2026-09-30",
+   "period_type": "actual",
+   "line_code": "franchise_fee",
+   "line_label": "franchise_fee",
+   "section": "opex",
+   "amount": 474633.0
+  },
+  {
+   "period_start": "2025-10-01",
+   "period_end": "2026-09-30",
+   "period_type": "actual",
+   "line_code": "incentive_fee",
+   "line_label": "incentive_fee",
+   "section": "opex",
+   "amount": 150000.0
+  },
+  {
+   "period_start": "2025-10-01",
+   "period_end": "2026-09-30",
+   "period_type": "actual",
+   "line_code": "total_opex",
+   "line_label": "total_opex",
+   "section": "subtotal",
+   "amount": 8050712.8
+  },
+  {
+   "period_start": "2025-10-01",
+   "period_end": "2026-09-30",
+   "period_type": "actual",
+   "line_code": "noi",
+   "line_label": "noi",
+   "section": "subtotal",
+   "amount": 4151947.2
+  },
+  {
+   "period_start": "2025-10-01",
+   "period_end": "2026-09-30",
+   "period_type": "actual",
+   "line_code": "reserves",
+   "line_label": "FF&E reserve",
+   "section": "capital",
+   "amount": 488106.4
+  }
+ ],
+ "hotel": {
+  "keys": {
+   "value": 185,
+   "page": 3,
+   "quote": "185 guest rooms"
+  },
+  "source_file": "operating_statement.pdf",
+  "source_date": "2026-09-30",
+  "periods": [
+   {
+    "period_start": "2025-10-01",
+    "period_end": "2026-09-30",
+    "occupancy": {
+     "value": 0.781,
+     "page": 3,
+     "quote": "Occupancy 78.1%"
+    },
+    "rooms_sold": {
+     "value": 52737,
+     "page": 3,
+     "quote": "Rooms sold"
+    },
+    "adr": {
+     "value": 180.0,
+     "page": 3,
+     "quote": "ADR $180.00"
+    },
+    "room_revenue": {
+     "value": 9492660.0,
+     "page": 3,
+     "quote": "Rooms revenue"
+    },
+    "management_fee": {
+     "value": 366079.8,
+     "page": 3,
+     "quote": "Base management fee"
+    },
+    "franchise_fee": {
+     "value": 474633.0,
+     "page": 3,
+     "quote": "Franchise fees"
+    },
+    "incentive_fee": {
+     "value": 150000.0,
+     "page": 3,
+     "quote": "Incentive management fee"
+    },
+    "ffe_reserve": {
+     "value": 488106.4,
+     "page": 3,
+     "quote": "FF&E reserve"
+    }
+   }
+  ]
+ },
+ "notes": [
+  "Synthetic example: a hotel has no rent roll rows; its rooms are in the hotel section. Square feet are not printed in the documents, so property.nra_sf is left out."
+ ]
+}

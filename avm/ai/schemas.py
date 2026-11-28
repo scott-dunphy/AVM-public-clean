@@ -250,7 +250,8 @@ def appraisal_target_schema() -> tuple[TargetField, ...]:
     for name, info in AppraisalExtract.model_fields.items():
         if name in _APPRAISAL_SKIP:
             continue
-        required = info.is_required()
+        # nra_sf is optional in the contract only for a hotel package's appraisal (2026-11-27); MetIQ is still asked for it
+        required = info.is_required() or name == "nra_sf"
         if name == "noi_basis":
             out.append(TargetField(name=name, kind="enum", unit="enum", required=True,
                                    enum=tuple(m.value for m in AppraisalExtract.model_fields[name].annotation)))

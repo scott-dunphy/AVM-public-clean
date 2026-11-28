@@ -123,6 +123,25 @@ def load_rent_schedule(batch_dir: Path, loan_id: str):
         return None
 
 
+HOTEL_DIR = "hotel"
+
+
+def load_hotel(batch_dir: Path, loan_id: str):
+    """``{batch}/hotel/{loan_id}.json`` (``HotelInputs``: a hotel's keys, room-night occupancy, ADR and room revenue, as
+    the loan package gave them), or ``None`` when there is none (V-IN-60: the loan is not valued).  A file that is on
+    file but does not read raises with its real defect (code review 2026-11-28), so the loan's error names it rather
+    than asking for a package that was already uploaded.  No other property type reads it."""
+    from avm.contracts import HotelInputs
+
+    path = batch_dir / HOTEL_DIR / f"{loan_id}.json"
+    if not path.exists():
+        return None
+    try:
+        return HotelInputs.model_validate_json(path.read_text())
+    except (OSError, ValueError) as e:
+        raise ValueError(f"hotel section {HOTEL_DIR}/{loan_id}.json does not read: {e}") from e
+
+
 def _appraisal_mla(path: Path, pdf: Path | None, extract_sha: str | None = None,
                    ftm_pdf: Path | None = None) -> tuple[dict, ...]:
     """The appraisal's market leasing assumptions as MetIQ read them (``origination/appraisal_mla.json``): its
@@ -971,6 +990,17 @@ def process_loan(env: BatchEnv, res: Resources, loan: LoanRow, staging: Path | N
                 osar_pdf = f
                 continue
             tables[dt] = standardize(f, dt, source_file=env.rel(f), loan_id=lid)
+        # a hotel has no rent roll (2026-11-27): a rent roll file beside it (an earlier import as another type) is
+        # never a reason to stop, and its rows are never used (assembly warns, V-IN-61)
+        from avm.contracts import PropertyType
+
+        is_hotel = loan.property_type is PropertyType.HOTEL
+        try:
+            is_hotel = load_property_yaml(env.root / "properties" / lid / "property.yaml").property_type is PropertyType.HOTEL
+        except Exception:  # noqa: BLE001 - a missing or bad property.yaml is reported at the property stage below
+            pass
+        if is_hotel and isinstance(tables.get(DocType.RENT_ROLL), NeedsMapping):
+            del tables[DocType.RENT_ROLL]
         needs = [t for t in tables.values() if isinstance(t, NeedsMapping)]
         if needs:
             return failed(LoanStatus.NEEDS_MAPPING, [fl for t in tables.values() for fl in t.flags])
@@ -1004,6 +1034,7 @@ def process_loan(env: BatchEnv, res: Resources, loan: LoanRow, staging: Path | N
         mla_v2 = load_mla(ex_path.parent / "appraisal_mla.json", pdf,
                           ex_obj.appraisal_sha256 if ex_obj is not None else None, ftm_pdf=ftm_pdf)
         rent_schedule = load_rent_schedule(env.batch_dir, lid)
+        hotel_in = load_hotel(env.batch_dir, lid) if py.property_type is PropertyType.HOTEL else None
         ov_path = files.get("overrides")
         overrides = load_overrides(ov_path, as_of, loan_id=lid, source_file=env.rel(ov_path)) if ov_path else None
 
@@ -1012,7 +1043,7 @@ def process_loan(env: BatchEnv, res: Resources, loan: LoanRow, staging: Path | N
         module = type_registry.get(py.property_type)
         cbsa = py.cbsa_code or (res.geo.cbsa_for_zip(py.zip) if res.geo is not None else None)
         ident["cbsa_code"] = cbsa
-        rr = tables.get(DocType.RENT_ROLL)
+        rr = None if py.property_type is PropertyType.HOTEL else tables.get(DocType.RENT_ROLL)
         uts = sorted({r.unit_type for r in rr.rows if getattr(r, "unit_type", None)}) if isinstance(rr, StandardizedTable) else []
         try:
             basis = quantity_basis(rr.rows, py.critical_kw, py.property_type) if isinstance(rr, StandardizedTable) \
@@ -1072,7 +1103,7 @@ def process_loan(env: BatchEnv, res: Resources, loan: LoanRow, staging: Path | N
                 catalog=env.catalog, cbsa_code=cbsa, osar_extract=osar_extract, property_source=env.rel(py_path),
                 appraisal_mla=appraisal_mla, rent_schedule=rent_schedule,
                 market_indexed=unit_indexed or None, market_basis_flags=mr_flags,
-                leasing_profiles=lp_profiles or None, leasing_suite_profiles=lp_suites or None)
+                leasing_profiles=lp_profiles or None, leasing_suite_profiles=lp_suites or None, hotel=hotel_in)
         except AssemblyError as e:
             return failed(LoanStatus.FAILED_INPUT, e.flags)
         flags = _with_loan(flags_l, lid)
@@ -1112,7 +1143,7 @@ def process_loan(env: BatchEnv, res: Resources, loan: LoanRow, staging: Path | N
                     catalog=env.catalog, cbsa_code=cbsa, osar_extract=osar_extract, property_source=env.rel(py_path),
                     appraisal_mla=appraisal_mla, rent_schedule=rent_schedule,
                     market_indexed=unit_indexed or None, market_basis_flags=mr_flags,
-                    leasing_profiles=op or None, leasing_suite_profiles=os_ or None)
+                    leasing_profiles=op or None, leasing_suite_profiles=os_ or None, hotel=hotel_in)
                 v_main = portfolio_csv.valuation_row(result).value_reconciled
                 v_other = portfolio_csv.valuation_row(value_loan(inp_o, sensitivities=False)).value_reconciled
                 if v_main and v_other is not None:

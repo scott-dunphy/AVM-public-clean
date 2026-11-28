@@ -62,7 +62,11 @@ TABLE_DOC_TYPES = ("operating_statement", "rent_roll", "rent_roll_summary", "ren
 """``rent_roll_summary``: only the floor-plan / unit-mix summary rows of a rent roll's last pages (same schema and
 row check as ``rent_roll``)."""
 
-STATEMENT_CODES: tuple[str, ...] = tuple(c.value for c in LineCode if c not in (LineCode.OCCUPANCY, LineCode.DSCR)) + (
+PACKAGE_ONLY_CODES = (LineCode.FRANCHISE_FEE, LineCode.INCENTIVE_FEE)
+"""Hotel fee lines a loan package may use (2026-11-27); not offered to MetIQ, so its prompts and schemas are unchanged."""
+
+STATEMENT_CODES: tuple[str, ...] = tuple(c.value for c in LineCode
+                                         if c not in (LineCode.OCCUPANCY, LineCode.DSCR, *PACKAGE_ONLY_CODES)) + (
     "memo",
 )
 """Line codes the model may assign; ``memo`` = a printed line that is not an engine line (gross potential revenue

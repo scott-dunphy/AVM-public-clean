@@ -307,6 +307,13 @@ class LineCode(StrEnum):
     the other operating expenses are on base-year stops).  Part of the reimbursements wherever
     ``expense_reimbursement`` is summed; recovery calibration takes it as the taxes' own pass-through
     (``RecoveryCalibration.pass_through``) and leaves taxes out of the stop pool."""
+    FRANCHISE_FEE = "franchise_fee"
+    """A hotel's franchise (brand, royalty, program) fees printed as their own line (2026-11-27, hotel review): an
+    expense line of its own, never part of the management fee.  A loan package may use it; MetIQ's statement read does
+    not (``avm.ai.documents.STATEMENT_CODES`` leaves it out, so no prompt or schema sent to MetIQ changes)."""
+    INCENTIVE_FEE = "incentive_fee"
+    """A hotel's incentive management fee printed as its own line (2026-11-27): an expense line of its own, never part
+    of the base management fee.  Package only, as ``franchise_fee``."""
 
 
 class NoiBasis(StrEnum):

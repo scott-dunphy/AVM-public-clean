@@ -46,6 +46,25 @@
     </form>
     <div id="xlsx-result"></div>
   </section>
+  <section class="panel" id="ncreif">
+    <h2>NCREIF series</h2>
+    <p class="muted">The NCREIF quarterly returns used to index a value from origination to the valuation date. Download the series on file as Excel, edit or add a vintage, and upload it (.xlsx with a sheet named "series", or .csv with the same columns). "Check upload" shows what would change and every row that is refused; nothing is saved until "Save upload". Saving replaces each vintage in the file in full and keeps the other vintages. Licensed data: do not share the file.</p>
+    <div id="ncreif-vintages"></div>
+    <div class="upload-row">
+      <a id="ncreif-download" href="/api/ncreif/series.xlsx">Download NCREIF series (Excel)</a>
+    </div>
+    <form id="ncreif-form" class="edit">
+      <label class="wide">Series file (.xlsx or .csv) <input id="ncreif-file" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required></label>
+      <label>Vintage (query-tool export only) <input id="ncreif-vintage" placeholder="2026Q3" maxlength="6" autocomplete="off"></label>
+      <label>Your name <input id="ncreif-editor" autocomplete="name"></label>
+      <label class="wide">Reason for the change <input id="ncreif-reason"></label>
+      <div class="actions">
+        <button type="submit" id="ncreif-check">Check upload</button>
+        <button type="button" class="primary" id="ncreif-save" disabled>Save upload</button>
+      </div>
+    </form>
+    <div id="ncreif-result"></div>
+  </section>
   <div id="status"></div>
   <section id="editor" class="panel hidden" aria-live="polite"></section>
   <section id="history" class="panel hidden"></section>
@@ -58,5 +77,6 @@
 <script src="/static/app.js"></script>
 <script src="/static/assumptions.js"></script>
 <script src="/static/assumptions_excel.js"></script>
+<script src="/static/ncreif_series.js"></script>
 </body>
 </html>

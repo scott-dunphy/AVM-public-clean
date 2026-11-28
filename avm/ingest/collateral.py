@@ -2365,6 +2365,12 @@ def prepare_loan(
     # ---- property facts
     ptype = type_hint
     unit_mode = ptype in UNIT_KERNEL_TYPES
+    if ptype is PropertyType.HOTEL:
+        # a hotel is valued on its keys, room-night occupancy, ADR and room revenue, which come from the hotel section
+        # of a loan package (2026-11-27, user): the documents alone give no hotel inputs, and none are made up
+        warnings.append(PrepWarning("HOTEL-NEEDS-PACKAGE", "this is a hotel: its keys, room-night occupancy, ADR and "
+                                    "room revenue come from the hotel section of a loan package; without it the loan "
+                                    "is flagged (V-IN-60) and not valued. A rent roll is not used for a hotel"))
     nra = existing_py.nra_sf if existing_py else None
     if nra is None and draft and isinstance(draft.get("nra_sf"), dict):
         nra = float(draft["nra_sf"]["value"])
@@ -2702,7 +2708,7 @@ def prepare_loan(
         if ptype is None:
             raise PrepareRefused("property type unknown (MetIQ found none in the documents and the batch gives none): "
                                  "cannot create property.yaml")
-        if not nra:
+        if not nra and ptype is not PropertyType.HOTEL:  # a hotel's square feet may be unknown; never its room count
             raise PrepareRefused("NRA unknown (appraisal and rent roll give none): cannot create property.yaml")
         py_text, py_ph = property_yaml_text(loan_id, extra, ptype, nra, draft, as_of, app_file, subtype=ai_subtype,
                                             loan_terms=batch_files)
@@ -2854,7 +2860,7 @@ def property_yaml_text(loan_id: str, extra: dict[str, Any], ptype: PropertyType,
         f"property_type: {ptype.value}",
         f"subtype: {q(subtype) if subtype else 'null'}" + ("   # MetIQ document classification" if subtype else ""),
         "quality_score: 3           # PLACEHOLDER: default (not in the documents)",
-        f"nra_sf: {_fmt(float(nra))}",
+        f"nra_sf: {_fmt(float(nra))}" if nra else "nra_sf: null               # not in the documents (a hotel's square feet may be unknown)",
         f"unit_count: {int(units) if units else 'null'}",
         "year_built: null",
         "fiscal_year_end_month: 12",

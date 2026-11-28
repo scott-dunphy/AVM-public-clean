@@ -186,6 +186,7 @@ from avm.contracts.enums import (
     ReserveKind,
     SweepApplication,
 )
+from avm.contracts.hotel import HOTEL_INPUTS_FORMAT, HotelFigure, HotelInputs, HotelPeriod
 from avm.contracts.loan import (
     Covenant,
     Draw,
@@ -254,6 +255,10 @@ from avm.contracts.modules import (
 )
 
 __all__ = [
+    "HOTEL_INPUTS_FORMAT",
+    "HotelFigure",
+    "HotelInputs",
+    "HotelPeriod",
     "Covenant",
     "Draw",
     "DebtAligned",

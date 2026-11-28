@@ -557,6 +557,69 @@ def v_in_59(ctx: InputContext, p):
     return _mla_hits(ctx, "V-IN-59")
 
 
+# ---------------------------------------------------------------- hotel (2026-11-27)
+# The hotel section's checks are made where the hotel row is built (avm.ingest.hotel) and carried on the context; a
+# missing required input also stops the assembly there (V-IN-60, the loan is not valued).
+
+
+def _hotel_hits(ctx: InputContext, code: str, default: Severity) -> list[Hit]:
+    return [Hit(f"hotel: {msg}", None if Severity(sev) is default else Severity(sev), "hotel", obs, thr)
+            for c, sev, msg, obs, thr in ctx.hotel_warnings if c == code]
+
+
+@rule("V-IN-60", F, "input", "Hotel: a required input is missing (the hotel section, a hotel period for the statement "
+      "base period, keys, room-night occupancy or sold room nights, ADR, room revenue, the statement's rooms revenue "
+      "line); the loan is not valued")
+def v_in_60(ctx: InputContext, p):
+    return _hotel_hits(ctx, "V-IN-60", F)
+
+
+@rule("V-IN-61", F, "input", "Hotel: inputs disagree (square feet equal to the keys, unit count against keys, occupancy "
+      "outside 0 to 1 or against sold room nights, ADR against room revenue per sold room night, rooms available "
+      "against keys x days); warn: rent roll rows on file are not used")
+def v_in_61(ctx: InputContext, p):
+    return _hotel_hits(ctx, "V-IN-61", F)
+
+
+@rule("V-IN-62", F, "input", "Hotel: room revenue does not reconcile within 2% (keys x days x occupancy x ADR against "
+      "the hotel section's room revenue, and that against the statement's rooms revenue line)", threshold=0.02)
+def v_in_62(ctx: InputContext, p):
+    f = ctx.hotel_facts
+    out = _hotel_hits(ctx, "V-IN-62", F)
+    pairs = (("implied_room_revenue", "room_revenue", "keys x days x occupancy x ADR", "the hotel section's room revenue"),
+             ("room_revenue", "statement_room_revenue", "the hotel section's room revenue",
+              "the statement's rooms revenue (base_rent)"))
+    for a, b, la, lb in pairs:
+        if a not in f or b not in f:
+            continue
+        base = max(abs(f[a]), abs(f[b]))
+        d = abs(f[a] - f[b]) / base if base else 0.0
+        if d > p.threshold:
+            out.append(Hit(f"hotel: {la} {f[a]:,.0f} against {lb} {f[b]:,.0f} ({d:.1%} apart, limit {p.threshold:.0%})",
+                           field="hotel.room_revenue", observed=d))
+    return out
+
+
+@rule("V-IN-63", W, "input", "Hotel fees need review: the management fee is not the statement's own line and rate, or "
+      "the franchise and incentive fees are not lines of their own (review flag: the loan is NEEDS_REVIEW)")
+def v_in_63(ctx: InputContext, p):
+    return _hotel_hits(ctx, "V-IN-63", W)
+
+
+@rule("V-IN-64", W, "input", "Hotel FF&E reserve needs review: the hotel section gives none for the base period, so the "
+      "library reserve rate per key is used; or the capitalised NOI is an OSAR's, not restated before the reserve "
+      "(review flag)")
+def v_in_64(ctx: InputContext, p):
+    return _hotel_hits(ctx, "V-IN-64", W)
+
+
+@rule("V-IN-65", W, "input", "Hotel valued on assumptions that are not a hotel's: the library has no hotel row for a "
+      "rate the value rests on (the house-wide row is used), or occupancy is held at the historical room-night figure "
+      "for want of a hotel stabilized occupancy (review flag)")
+def v_in_65(ctx: InputContext, p):
+    return _hotel_hits(ctx, "V-IN-65", W)
+
+
 @rule("V-IN-54", W, "input", "Market-rent override for a unit type was ignored: unit-kernel market rent comes from the "
       "rent roll, the indexed appraisal or the library (no override layer, 2026-11-25; multifamily, self storage, seniors)")
 def v_in_54(ctx: InputContext, p):

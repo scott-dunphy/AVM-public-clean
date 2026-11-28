@@ -212,6 +212,13 @@ def input_trigger(code: str, b: InputContext, tmp: Path) -> InputContext:
         case "V-IN-53": return _ctx(b, market_basis_warnings=[BasisFlag("V-IN-53", "office", "office: growth factor 2.400000 is outside the band 0.60 to 2.00: used anyway", "reference/rent_index/2026Q4.csv")])
         case "V-IN-55" | "V-IN-56" | "V-IN-57" | "V-IN-58" | "V-IN-59":
             return _ctx(b, market_basis_warnings=[BasisFlag(code, "office", f"{code} test message", "origination/appraisal_mla.json")])
+        case "V-IN-62":
+            return _ctx(b, hotel_facts={"implied_room_revenue": 10_000_000.0, "room_revenue": 12_700_000.0,
+                                        "statement_room_revenue": 12_700_000.0})
+        case "V-IN-60" | "V-IN-61":
+            return _ctx(b, hotel_warnings=[(code, "fail", f"{code} test message", None, None)])
+        case "V-IN-63" | "V-IN-64" | "V-IN-65":
+            return _ctx(b, hotel_warnings=[(code, "warn", f"{code} test message", None, None)])
         case "V-APP-01": return _ctx(b, extract=ex.model_copy(update={"status": ReviewStatus.DRAFT}))
         case "V-IN-46": return _ctx(b, assumptions=_resolved(b, "discount_rate", as_of=date(2026, 12, 31)))
         case "V-APP-05": return _ctx(b, extract=ex.model_copy(update={"effective_date": ex.effective_date.model_copy(update={

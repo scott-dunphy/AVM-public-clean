@@ -231,6 +231,15 @@ def default_store(root: str | os.PathLike[str] | None = None) -> NcreifStore | N
     return _default_store(str(reference_dir(root)))
 
 
+def clear_store_cache() -> None:
+    """Forget the cached series file, so the next ``default_store`` call reads it again (after an upload is saved).
+
+    Only ``default_store`` (and ``series_for`` without a ``store``, the contract entry point) uses this cache, in a
+    long-running process such as the web app.  Batch valuations load the file fresh each run (``NcreifStore.load``
+    in avm/cli/batch.py), so they see a saved upload without this (code review 2026-11-28)."""
+    _default_store.cache_clear()
+
+
 # ---------------------------------------------------------------- resolution
 
 
@@ -470,6 +479,7 @@ __all__ = [
     "NcreifSeriesMissing",
     "NcreifStore",
     "SeriesResolution",
+    "clear_store_cache",
     "default_store",
     "resolve_series",
     "series_for",

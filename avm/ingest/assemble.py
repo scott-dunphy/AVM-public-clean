@@ -35,6 +35,7 @@ from avm.contracts import (
     EngineInput,
     FieldCatalog,
     Grid,
+    HotelInputs,
     IndexSeries,
     Kernel,
     LineCode,
@@ -85,10 +86,12 @@ from avm.ingest.operations import (
     select_base_period,
     trailing_12,
 )
+from avm.ingest.hotel import CAPITAL_LINE_CODES, HOTEL_UNIT_TYPE, build_hotel, hotel_assumptions
 from avm.ingest.osar import extract_rows
 from avm.ingest.overrides import OverrideSet, Parts, apply_overrides, validate_overrides
-from avm.ingest.rent_roll import (UNIT_MARKET_RENT_MONTHLY_BOUNDS, _combined, apply_schedule, step_months, build_cohorts,
-                                  build_unit_mix, physical_occupancy, quantity_basis, suite_rows, unit_type_of)
+from avm.ingest.rent_roll import (UNIT_MARKET_RENT_MONTHLY_BOUNDS, UnitMixResult, _combined, apply_schedule, step_months,
+                                  build_cohorts, build_unit_mix, physical_occupancy, quantity_basis, suite_rows,
+                                  unit_type_of)
 from avm.ingest.standardizer import NeedsMapping, StandardizedTable
 from avm.ingest.type_facts import REGISTERED_TYPES, TYPE_FACTS, TypeFacts
 from avm.validation import InputContext, run_input
@@ -218,8 +221,13 @@ def build_engine_input(
     market_basis_flags: Sequence[BasisFlag] = (),
     leasing_profiles: Mapping[str, Any] | None = None,
     leasing_suite_profiles: Mapping[str, str] | None = None,
+    hotel: HotelInputs | None = None,
 ) -> tuple[EngineInput, list[ValidationFlag]]:
     """Assemble the ``EngineInput`` (golden recipe: tests/golden/office_001/NOTES.md).
+
+    ``hotel`` (2026-11-27): a hotel's inputs (``batches/{batch}/hotel/{loan_id}.json``).  A hotel is assembled from
+    them alone (``avm.ingest.hotel``): no rent roll, suites, cohorts, tenants or rent-roll unit mix; without them the
+    loan fails V-IN-60 and is not valued.  Not read for any other property type.
 
     ``leasing_profiles`` / ``leasing_suite_profiles`` (2026-11-26, ``leasing_terms_from_appraisal`` on): the appraisal
     leasing parameter sets and the suite -> profile match; ``None`` (toggle off) changes nothing.
@@ -239,7 +247,8 @@ def build_engine_input(
     if facts is None:
         raise AssemblyError(f"no type facts for {pt}", [ValidationFlag(rule_code="V-IN-04", severity=Severity.FAIL,
                                                                      message=f"property_type {pt.value!r} not registered", loan_id=loan_id)])
-    if tb.rent_roll is None or not tb.rent_roll.rows:
+    hotel_mode = pt is PropertyType.HOTEL
+    if not hotel_mode and (tb.rent_roll is None or not tb.rent_roll.rows):
         flags = list(tb.std_flags)
         if not any(f.rule_code in ("V-IN-02", "V-IN-03", "V-IN-07") for f in flags):
             flags.append(ValidationFlag(rule_code="V-IN-01", severity=Severity.FAIL, message="rent roll missing", loan_id=loan_id))
@@ -256,14 +265,20 @@ def build_engine_input(
     unit_kernel = facts.kernel is Kernel.UNIT
     prop = property_facts(property_yaml, cbsa_code)
 
-    # ---- rent roll
-    rr_rows = list(tb.rent_roll.rows)
+    # ---- rent roll (a hotel has none: rows found beside a hotel are not used, V-IN-61 warns)
+    rr_rows = [] if hotel_mode else list(tb.rent_roll.rows)
+    rr_provs = () if hotel_mode else tb.rent_roll.row_provs
+    rr_source = None if hotel_mode else tb.rent_roll.source_file
+    hotel_warnings: list[tuple[str, str, str, float | None, float | None]] = []
+    if hotel_mode and tb.rent_roll is not None and tb.rent_roll.rows:
+        hotel_warnings.append(("V-IN-61", "warn", f"{len(tb.rent_roll.rows)} rent roll row(s) on file are not used: a "
+                               "hotel has no tenants, leases, tenant improvements or leasing commissions", None, None))
     # printed rent schedules (2026-11-23): extended expiries, a cohort per scheduled suite carrying its steps
     sched = apply_schedule(rr_rows, None if unit_kernel else rent_schedule, as_of)
     rr_rows = list(sched.rows)
     sched_warnings = [("V-IN-48", "warn", w, None, None) for w in sched.warnings]
     rr_occ = physical_occupancy(rr_rows, unit_kernel, started_by=as_of)  # a lease not started yet is vacant today
-    suites = suite_rows(rr_rows, tb.rent_roll.row_provs, as_of, grid, facts, assumptions, leased=not unit_kernel,
+    suites = suite_rows(rr_rows, rr_provs, as_of, grid, facts, assumptions, leased=not unit_kernel,
                         scheduled=frozenset(sched.rent_steps))
     basis = quantity_basis(rr_rows, property_yaml.critical_kw, property_yaml.property_type)
     cohorts = () if unit_kernel else build_cohorts(rr_rows, as_of, grid, facts, assumptions, basis, sched.rent_steps,
@@ -300,6 +315,23 @@ def build_engine_input(
     # lump-sum statements made explicit (total_opex-only -> one line; fee split out of a lump with no fee line): V-IN-45
     sel, repairs = repair_statement(sel, assumptions.mgmt_fee_pct.value if assumptions.mgmt_fee_pct is not None else 0.0)
     stmt_occ = sel.occupancy
+    hb = None
+    if hotel_mode:
+        # the hotel's unit row, room-night occupancy and checks from the hotel section; a missing input stops here
+        hb = build_hotel(hotel, sel, property_yaml, source_file=f"batches/{manifest.as_of_label}/hotel/{loan_id}.json"
+                         if manifest is not None else None)
+        if hb.row is None:
+            fl = [ValidationFlag(rule_code="V-IN-60", severity=Severity.FAIL, message=f"hotel: {m}", loan_id=loan_id,
+                                 field="hotel") for m in hb.missing]
+            fl += [ValidationFlag(rule_code=c, severity=Severity(sv), message=f"hotel: {m}", loan_id=loan_id,
+                                  field="hotel", observed=o, threshold=t) for c, sv, m, o, t in hb.warnings
+                   if sv == "fail"]
+            raise AssemblyError("hotel inputs missing or unusable: not valued", tb.std_flags + fl)
+        hotel_warnings.extend(hb.warnings)
+        assumptions, more = hotel_assumptions(assumptions, hb)
+        hotel_warnings.extend(more)
+        stmt_occ = rr_occ = hb.occupancy  # room-night occupancy, never a lease or statement-carrier occupancy
+        prop = prop.model_copy(update={"unit_count": hb.keys})
     if stmt_occ is None and not unit_kernel:
         stmt_occ_rr = (physical_occupancy(rr_rows, False, sel.start) + physical_occupancy(rr_rows, False, sel.end)) / 2.0
     else:
@@ -424,6 +456,8 @@ def build_engine_input(
     opts = LineOptions(pt, facts.kernel, power_pass_through=power)
     opex_lines = build_opex_lines(sel, assumptions, a_start, opts)
     opex_lines = _with_recoverable_basis(opex_lines, sel, raw_osar if sel.from_osar else raw_ops)
+    if hotel_mode:  # the FF&E reserve and other capital lines are never an expense: the model's reserve line is the one
+        opex_lines = tuple(ln for ln in opex_lines if ln.code not in CAPITAL_LINE_CODES)
     if proxy:
         opex_lines = tuple(ln.model_copy(update={"recoverable_basis": "total_expense_ratio"})
                            if ln.pct_of_egi is None else ln for ln in proxy_pool_lines(opex_lines, power))
@@ -465,8 +499,11 @@ def build_engine_input(
     # unit kernels: market rent has no override layer (user, 2026-11-25; storage and seniors as multifamily, V-IN-54), so
     # the mix is built from the library's assumptions before overrides.  Other overrides still reach the engine.
     rr_date = rent_roll_date or loan_row.rent_roll_date
-    mix = build_unit_mix(rr_rows, facts, assumptions, rent_roll_date=rr_date,
-                         market_bounds=_unit_market_bounds(catalog), indexed=market_indexed) if unit_kernel else None
+    if hotel_mode:  # the one hotel row, from the hotel section: never the rent-roll unit mix
+        mix = UnitMixResult((hb.row,), {}, (), {})
+    else:
+        mix = build_unit_mix(rr_rows, facts, assumptions, rent_roll_date=rr_date,
+                             market_bounds=_unit_market_bounds(catalog), indexed=market_indexed) if unit_kernel else None
     # indexed appraisal market rent (plan 3.6, P3-P4): a leased type's basis survives only while its figure is still the
     # indexed one (an override replaces it); a unit kernel's basis is what the unit mix used.  Written only when used.
     leased_basis = {u: b for u, b in assumptions.market_rent_basis.items()
@@ -496,16 +533,24 @@ def build_engine_input(
                                        "line; recoveries computed as usual", None, None))
         tenants_all = tuple(t.model_copy(update={"recovery_steps": ()}) for t in tenants_all)
 
+    cap_noi = cap_t12(ops_rows, ops_provs, osar_rows, osar_provs, sel, as_of, source=settings.cap_noi_source)
+    if hotel_mode and (sel.from_osar or (cap_noi is not None and cap_noi.source == "osar")):
+        # the package's statement is restated before the reserve at import; an OSAR's NOI is the servicer's and is not
+        hotel_warnings.append(("V-IN-64", "warn", "the NOI the direct cap capitalises is the OSAR's, which is not "
+                               "restated: check it is before the FF&E reserve, so the reserve is not deducted twice",
+                               cap_noi.noi if cap_noi is not None else None, None))
+
     # ---- input rules
     ctx = InputContext(
         loan_id=loan_id, as_of=as_of, hold_years=settings.hold_years,
-        has_rent_roll=True, has_operations=tb.operations is not None and bool(tb.operations.rows),
+        has_rent_roll=None if hotel_mode else True, has_operations=tb.operations is not None and bool(tb.operations.rows),
         has_osar=(tb.osar is not None and bool(tb.osar.rows)) or (osar_extract is not None and osar_extract.status is ReviewStatus.REVIEWED),
         standardization_flags=list(tb.std_flags),
-        mappings_used=[t.mapping for t in (tb.rent_roll, tb.operations, tb.osar) if t is not None],
+        mappings_used=[t.mapping for t in ((None if hotel_mode else tb.rent_roll), tb.operations, tb.osar)
+                       if t is not None],
         property_yaml=property_yaml, property_yaml_present=True, registered_types=registered_types or REGISTERED_TYPES,
         cbsa_code=prop.cbsa_code, kernel=facts.kernel.value,
-        rent_roll=rr_rows, rent_roll_locators=[p.locator for p in tb.rent_roll.row_provs], rent_roll_source=tb.rent_roll.source_file,
+        rent_roll=rr_rows, rent_roll_locators=[p.locator for p in rr_provs], rent_roll_source=rr_source,
         rent_roll_date=rent_roll_date or loan_row.rent_roll_date, nra=property_yaml.nra_sf,
         nra_from_rent_roll=bool(prop.nra_sf and property_yaml.nra_sf and prop.nra_sf != property_yaml.nra_sf),
         operations=list(ops_rows), operations_source=tb.operations.source_file if tb.operations else None,
@@ -514,10 +559,13 @@ def build_engine_input(
         recovery=parts.recovery, recovery_structure=parts.recovery.structure.value, osar_extract=osar_extract,
         recovery_warnings=sched_warnings + rec_sched_warnings + stmt_warnings + rec_warnings + history_gross_warnings(hist, structure) + history_warnings(hist),
         assumptions=parts.assumptions, catalog=catalog, unresolved_fields=list(unresolved_fields), market_rent_source=mr_source,
-        series=series, series_expected=origination is not None, q0=quarter_of(origination.date) if origination is not None else None,
+        # a hotel has no index approach (no NCREIF hotel index is used, weight 0: user 2026-11-27), so a missing series
+        # is not a failed approach (V-IN-30) on a hotel
+        series=series, series_expected=origination is not None and not hotel_mode, q0=quarter_of(origination.date) if origination is not None else None,
         override_flags=list(ovs.flags), extract=ex_obj, extract_present=ex_obj is not None, pdf_sha256=pdf_sha256,
         unit_mix=list(mix.rows) if mix is not None else [], market_rent_warnings=mr_warnings,
         market_basis_warnings=[f for f in market_basis_flags if not _roll_covered(f, mix)],
+        hotel_warnings=hotel_warnings, hotel_facts=dict(hb.facts) if hb is not None else {},
     )
     flags = run_input(ctx, cfg)
 
@@ -534,7 +582,7 @@ def build_engine_input(
         tenants=() if parts.recovery.structure_basis == "t12_ratio" else tenants_all,
         assumptions=parts.assumptions, opex_lines=parts.opex_lines,
         other_income_lines=income_lines, base_period=base_period, recovery=parts.recovery, capital_items=parts.capital_items,
-        cap_noi=cap_t12(ops_rows, ops_provs, osar_rows, osar_provs, sel, as_of, source=settings.cap_noi_source),
+        cap_noi=cap_noi,
         origination=origination, ncreif=series, weights=parts.weights, confidence=confidence, confidence_deductions=used,
         overrides=ovs.entries, loan=loan, input_flags=tuple(flags),
     )

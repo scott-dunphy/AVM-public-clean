@@ -79,6 +79,10 @@ class InputContext:
     series: IndexSeries | None = None
     series_expected: bool = False  # an origination exists, so the index approach needs a series
     q0: int | None = None
+    # hotel (V-IN-60..65, 2026-11-27): (d_code, severity, message, observed, threshold) from avm.ingest.hotel, and the
+    # room revenue figures V-IN-62 compares (implied_room_revenue, room_revenue, statement_room_revenue)
+    hotel_warnings: list[tuple[str, str, str, float | None, float | None]] = field(default_factory=list)
+    hotel_facts: dict[str, float] = field(default_factory=dict)
     # overrides (V-IN-37, 40, 41)
     override_flags: list[ValidationFlag] = field(default_factory=list)
     # appraisal

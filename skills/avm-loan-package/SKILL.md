@@ -14,6 +14,10 @@ Two outputs; ask which only if the user's words do not say:
 - **Loan package (`avm.loan_package.v1`).** One JSON for the whole property with the inputs already prepared; it
   replaces the documents. The rest of this file, from "Two ways to work", is about the package.
 
+**A hotel is always a loan package**, never document JSONs: the app values a hotel on the package's `hotel`
+section (keys, room-night occupancy, ADR, room revenue), which document JSONs do not carry. A hotel prepared from
+document JSONs is flagged and not valued. Put no document JSONs in a hotel's subfolder. See "`hotel`" below.
+
 ## Document JSONs
 
 Read `references/document_read.schema.json`, `references/document_read_rules.md` (MetIQ's own reading rules, one
@@ -185,7 +189,7 @@ assumption library and market data and runs the valuation. **You report only wha
 market assumptions, and never fill a figure the documents do not give: leave optional fields out.
 
 Read `references/loan_package.schema.json` (the exact schema) and `references/example_industrial.json` (a complete
-package) before writing. Check every package with `references/validate_package.py` before saving it (step 6).
+package; `references/example_hotel.json` for a hotel) before writing. Check every package with `references/validate_package.py` before saving it (step 6).
 
 ## Two ways to work
 
@@ -234,7 +238,8 @@ has document JSONs, the app uses those instead of the package.)
    List them in `documents` (`file_name`, `kind`, `sha256` from step 0): every file hashed in step 0, `other`
    included. In a subfolder with its own subfolders, `file_name` is the path as printed in step 0.
 2. Fill `property` from the appraisal (and the rent roll for NRA when the appraisal lacks it).
-3. Transcribe the rent roll into `rent_roll`, one row per suite or unit type.
+3. Transcribe the rent roll into `rent_roll`, one row per suite or unit type. **A hotel has no rent roll:** write
+   no `rent_roll` rows and fill `hotel` instead (see "`hotel`" below).
 4. Transcribe the operating statement into `operations`, one row per line per period.
 5. Fill `appraisal` with the appraisal's figures, each with its page and the words as printed.
 6. Write the package to a file, run the checker on it, fix what it reports, then save or return it. Put anything
@@ -262,14 +267,15 @@ has document JSONs, the app uses those instead of the package.)
 ## `property`
 
 `loan_id` (same as above), `property_name`, `address`, `city`, `state` (2 letters), `zip` (text), `property_type`,
-`nra_sf` (net rentable SF; required, > 0). Optional: `subtype`, `unit_count` (apartments, storage units, seniors
-units), `year_built`, `year_renovated`, `fiscal_year_end_month`, `recovery_structure`, `critical_kw` (data centers
+`nra_sf` (net rentable SF; required, > 0; a hotel alone may leave it out when no document prints the building's
+square feet, and never puts its room count there). Optional: `subtype`, `unit_count` (apartments, storage units,
+seniors units; for a hotel leave it out or give the keys), `year_built`, `year_renovated`, `fiscal_year_end_month`, `recovery_structure`, `critical_kw` (data centers
 only, when stated), `cbsa_code` (5 digits, only when the appraisal prints it; otherwise leave it out: the app finds
 it from the ZIP with the Census ZIP-to-CBSA crosswalk). `zip`: the property's 5-digit street ZIP as text (see
 "ZIP and market" above).
 
-`property_type`: `office`, `multifamily`, `self_storage`, `seniors`, `industrial`, `retail` (shopping center),
-`mall`, `data_center`, `other`.
+`property_type`: `office`, `multifamily`, `self_storage`, `seniors`, `hotel` (a hotel or motel: rooms sold by the
+night), `industrial`, `retail` (shopping center), `mall`, `data_center`, `other`. A hotel is `hotel`, never `other`.
 `subtype`: see "Subtypes" below.
 `recovery_structure` (how leases recover expenses): `net`, `base_year`, `gross`, `none`.
 
@@ -333,6 +339,63 @@ value is refused.
   property's market rent ahead of its assumption library, so put in the roll's own figure.
 - For long apartment rolls the floor-plan summary is usually on the last 1-3 pages: use it.
 
+## `hotel` (hotels only, required for a hotel)
+
+A hotel is valued on its rooms, not on leases. A hotel package has **no `rent_roll` rows** (no tenant rows, no
+placeholder "operator" or "hotel" row, no lease dates) and gives `hotel` instead; the app refuses a hotel package
+that has rent roll rows or no `hotel`, and refuses `hotel` on any other property type.
+
+```json
+"hotel": {
+  "keys": {"value": 185, "page": 2, "quote": "185 guest rooms"},
+  "source_file": "2025 operating statement.pdf", "source_date": "2025-12-31",
+  "periods": [{
+    "period_start": "2025-01-01", "period_end": "2025-12-31",
+    "occupancy": {"value": 0.781, "page": 3, "quote": "Occupancy 78.1%"},
+    "rooms_sold": {"value": 52737, "page": 3, "quote": "Rooms sold 52,737"},
+    "adr": {"value": 180.00, "page": 3, "quote": "ADR $180.00"},
+    "room_revenue": {"value": 9492660, "page": 3, "quote": "Rooms revenue 9,492,660"},
+    "management_fee": {"value": 366000, "page": 4, "quote": "Base management fee"},
+    "franchise_fee": {"value": 474633, "page": 4, "quote": "Franchise fees"},
+    "incentive_fee": {"value": 150000, "page": 4, "quote": "Incentive management fee"},
+    "ffe_reserve": {"value": 488000, "page": 4, "quote": "FF&E reserve"}
+  }]
+}
+```
+
+- `keys`: the number of guest rooms, as printed. **Keys are never square feet:** they go here and nowhere else.
+  `property.nra_sf` is the building's square feet when a document prints them, and is left out when none does.
+- `source_file`, `source_date`: the document the figures are from (as in `documents`) and its date.
+- `periods`: one per operating statement period, with the **same `period_start` and `period_end`** as that period's
+  `operations` rows. Give every period the documents print. When the statement prints months or quarters and no
+  twelve-month column, give `rooms_sold` and `room_revenue` for every month or quarter: the app adds them up for
+  the trailing twelve months (it never averages occupancy or ADR across periods, and never estimates them).
+  - `occupancy`: room-night occupancy as a decimal (78.1% -> 0.781), as printed. And/or `rooms_sold` (occupied or
+    sold room nights) and `rooms_available` (available room nights, when printed). Give what is printed; at least
+    one of `occupancy` or `rooms_sold` is needed.
+  - `adr`: average daily rate in dollars, as printed. When the document prints no ADR, leave it out and give
+    `room_revenue` and `rooms_sold`: the app divides them.
+  - `room_revenue`: the rooms department revenue of the period (dollars).
+  - `management_fee`, `franchise_fee`, `incentive_fee`, `ffe_reserve`: the period's dollars, each as printed and
+    each on its own. Leave out a fee the statement does not print.
+- **Never invent or estimate** keys, occupancy, ADR, room revenue or square feet. A figure the documents do not give
+  is left out; the app then flags the loan (V-IN-60) and does not value it, which is the right outcome.
+
+In `operations` for a hotel:
+
+- Rooms revenue is `base_rent` (once). It must equal the hotel period's `room_revenue`; the app checks that keys x
+  days in the period x occupancy x ADR, `room_revenue` and the statement's `base_rent` agree within 2%.
+- Every other department (food and beverage, parking, spa, telephone, other operated departments, rentals) is its
+  own revenue row: `parking` for parking, `other_income` for the rest, the department's name in `line_label`. Never
+  add rooms revenue into them.
+- Expenses as printed, one row per line. Fees stay apart: `management_fee` is the base management fee only;
+  `franchise_fee` (franchise, royalty, brand and program fees) and `incentive_fee` (incentive management fee) are
+  rows of their own, section `opex`. Never add the three together and never put them inside another expense line.
+- The FF&E reserve (or replacement reserve, escrow contribution) is `reserves`, section `capital`, never an
+  expense. Keep the printed `total_opex` and `noi` as printed; the app restates an NOI printed after the reserve so
+  the reserve is deducted once.
+- No `rent_schedule`, no `occupancy_pct` from a lease, no TI or leasing commissions for the hotel itself.
+
 ## `operations`
 
 One row per statement line per period: `period_start`, `period_end` (`YYYY-MM-DD`, first and last day of the
@@ -354,7 +417,8 @@ never drop a year-to-date column. Budget columns: `period_type` `budget`. Leave 
   overhead fee billed to tenants, only when printed as its own line), `percentage_rent`, `parking`, `utility_reimbursement` (RUBS), `power_reimbursement` (data center power),
   `other_income`, and the deductions `vacancy_loss`, `credit_loss` (bad debt), `concessions` (also loss to lease).
 - opex: `real_estate_taxes`, `insurance`, `utilities`, `power`, `repairs_maintenance`, `payroll`,
-  `management_fee`, `general_admin`, `marketing`, `janitorial`, `dietary` (seniors), `other_opex`.
+  `management_fee`, `general_admin`, `marketing`, `janitorial`, `dietary` (seniors), `other_opex`; hotels only:
+  `franchise_fee`, `incentive_fee`.
 - subtotal: `egi`, `total_opex`, `noi`, `ncf`.
 - capital (below NOI): `ti`, `lc`, `capex`, `reserves`.
 
@@ -462,6 +526,9 @@ The rent roll's printed future rent steps (an "OBR"/"future rent" schedule per t
 
 - Rent roll: total SF and total annual rent match the roll's printed totals (unit mix: unit counts and occupied
   units match).
+- Hotel: no `rent_roll` rows; `hotel.keys` is the room count and `property.nra_sf` is not; each hotel period has an
+  `operations` period with the same dates; keys x days x occupancy x ADR is the room revenue, which is the
+  statement's `base_rent`.
 - Statement, every period: EGI = revenue less deductions; total opex = sum of opex lines (plus any capital lines
   printed inside it); NOI = EGI - total opex. If a printed total does not tie, keep the lines as printed and say so
   in `notes`.

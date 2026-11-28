@@ -235,6 +235,10 @@ def test_ncreif_folder_holds_no_credentials():
     unconfirmed for anything beyond the private repositories (its status note was deleted 2026-11-27)."""
     folder = REPO / "avm_data" / "reference" / "ncreif"
     files = [p for p in folder.rglob("*") if p.is_file()]
+    # git-ignored copies made by the web app (2026-11-28) are never committed, so they are outside this check: the
+    # Excel export of the series (a binary workbook) and the uploads kept for audit
+    files = [p for p in files if "uploads" not in p.relative_to(folder).parts
+             and not (p.name.startswith("ncreif_series_export") and p.suffix == ".xlsx")]
     assert files, "the NCREIF folder should hold its README and licence note"
     suspicious_names = ("cred", "secret", "token", "password", ".env", ".pem", ".key", ".p12", ".pfx")
     named = [p.relative_to(folder).as_posix() for p in files if any(s in p.name.lower() for s in suspicious_names)]

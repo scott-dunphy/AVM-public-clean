@@ -17,6 +17,9 @@
   The other writes are adding (never replacing) uploaded loan documents, below, and preparing a loan's
   batch inputs from those documents (``POST /api/loans/{loan_id}/prepare``, the same step as
   ``avm prepare-loan``; it never overwrites a hand-edited file).
+* The NCREIF series behind the index approach can be downloaded as Excel and replaced by a manual upload from the
+  Assumption library page (``avm.web.ncreif_series_api``: ``GET /api/ncreif/series.xlsx``, ``POST /api/ncreif/upload``;
+  a check first, then a save that replaces only the vintages in the file and keeps the uploaded file for audit).
 * A single-loan run keeps its bridge workbook and JSON under
   ``batches/{batch}/single/{loan_id}/{as_of}_{UTC time}/bridge/`` (outside ``output/``, which belongs to the
   atomic batch run) and returns download links (``/files/{batch}/single/...``).
@@ -1669,10 +1672,11 @@ def create_app(
                                workbook_disposition(key, loan_id))
         return stream_file(key, "application/json", f'inline; filename="{loan_id}.json"')
 
-    from avm.web import loan_terms_api, rent_index_api
+    from avm.web import loan_terms_api, ncreif_series_api, rent_index_api
 
     loan_terms_api.register(app, root, _check_label, _check_loan, loan_batch)
     rent_index_api.register(app, root)
+    ncreif_series_api.register(app, root)
     return app
 
 

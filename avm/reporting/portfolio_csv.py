@@ -202,7 +202,7 @@ def valuation_row(result: EngineResult, workbook_path: str | None = None) -> Val
         ncreif_appreciation=(ix.A - 1.0) if ix else None,
         current_balance=bal,
         ltv=(bal / V) if (bal is not None and V) else None,
-        value_psf=(V / p.nra_sf) if V is not None else None,
+        value_psf=(V / p.nra_sf) if V is not None and p.nra_sf else None,  # a hotel's square feet may be unknown
         n_fail=n_fail,
         n_warn=n_warn,
         ai_extracted_inputs=_count_ai_extracted(inp.model_dump(mode="json")),

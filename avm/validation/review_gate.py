@@ -13,6 +13,8 @@ already raised (thresholds come from those rules and ``avm.yaml``).  A serious f
 3. approach dispersion above the V-EN-08 threshold: V-EN-08;
 4. (removed 2026-11-20: the appraisal is third-party and taken as correct, so its
    fields are not range-checked or citation-checked).
+5. a hotel input that needs a person (2026-11-27): V-IN-63 (fees), V-IN-64 (FF&E reserve),
+   V-IN-65 (no hotel rows in the assumptions library).
 
 A loan with serious flags becomes ``FINAL`` only through a human sign-off: ``avm extract-approve``
 for a draft appraisal extract (the next run no longer raises V-APP-01), or ``avm review-approve``
@@ -37,7 +39,11 @@ from avm.contracts import (
 DROPPED_APPROACH_RULE = "V-EN-16"
 DISPERSION_RULE = "V-EN-08"
 
-_CRITERION_BY_CODE = {DROPPED_APPROACH_RULE: 2, DISPERSION_RULE: 3}
+HOTEL_REVIEW_RULES = ("V-IN-63", "V-IN-64", "V-IN-65")
+"""Hotel inputs a person must look at (2026-11-27): fees not on their own, the FF&E reserve from the library, no hotel
+rows in the library.  The loan is valued and is NEEDS_REVIEW until signed off."""
+
+_CRITERION_BY_CODE = {DROPPED_APPROACH_RULE: 2, DISPERSION_RULE: 3, **{c: 5 for c in HOTEL_REVIEW_RULES}}
 
 
 def serious_flags(flags: Iterable[ValidationFlag], extract: AppraisalExtract | None = None) -> list[SeriousFlag]:
@@ -85,6 +91,6 @@ def review_status(serious: Iterable[SeriousFlag], signoff_valid: bool = False) -
     return ReviewGate.NEEDS_REVIEW if any(True for _ in serious) and not signoff_valid else ReviewGate.FINAL
 
 
-__all__ = ["DISPERSION_RULE", "DROPPED_APPROACH_RULE", "review_status", "review_status_label",
+__all__ = ["DISPERSION_RULE", "DROPPED_APPROACH_RULE", "HOTEL_REVIEW_RULES", "review_status", "review_status_label",
            "serious_flags", "uses_placeholders",
            "signoff_applies"]

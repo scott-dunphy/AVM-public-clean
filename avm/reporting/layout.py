@@ -706,8 +706,8 @@ class Layout:
 
     def _reserve_quantity(self) -> tuple[float, str]:
         p = self.inp.property
-        if p.property_type in (PropertyType.MULTIFAMILY, PropertyType.SENIORS):
-            return self._model_quantity()
+        if p.property_type in (PropertyType.MULTIFAMILY, PropertyType.SENIORS, PropertyType.HOTEL):
+            return self._model_quantity()  # a hotel's reserve is per key (hotel.py: UnitModule.reserve_quantity)
         return float(p.nra_sf), "sf"
 
     # ================================================================ Assumptions
@@ -1379,7 +1379,9 @@ class Layout:
             r = self.next_row(sh)
             self.label(sh, r, 0, u.unit_type)
             self.inp_cell(sh, r, 1, u.units, "int", key="um.n" if i == 0 else None)
-            self.inp_cell(sh, r, 2, u.occupied, "int", key="um.o" if i == 0 else None)
+            # a hotel row carries its room-night occupancy exactly (UnitTypeRow.occupancy_rate): keys x occupancy
+            self.inp_cell(sh, r, 2, u.occupied if u.occupancy_rate is None else u.occupied_units,
+                          "int" if u.occupancy_rate is None else "num2", key="um.o" if i == 0 else None)
             self.inp_cell(sh, r, 3, u.in_place_monthly, "money2", key="um.ip" if i == 0 else None)
             self.inp_cell(sh, r, 4, u.market_monthly, "money2", key="um.mr" if i == 0 else None)
             self.inp_cell(sh, r, 5, u.sf_per_unit, "num", key="um.sf" if i == 0 else None)
@@ -3277,7 +3279,8 @@ class Layout:
         row("Property", Ref("in.name"), None)
         row("Property type", Ref("in.ptype"), None)
         row("As-of date", Ref("in.as_of"), "date")
-        row("NRA (SF)", Ref("in.nra"), "int")
+        # a hotel's square feet may be unknown: blank, never 0 (code review 2026-11-28)
+        row("NRA (SF)", Ref("in.nra") if inp.property.nra_sf else "", "int")
         rr = self.next_row(sh)
         self.label(sh, rr, 0, "Loan status")
         self.static(sh, rr, 1, meta.status.value)
@@ -3320,7 +3323,10 @@ class Layout:
                 row("V-EN-21 result", Ref("bm.v21"))
         row("LTV = balance / reconciled value", IF(OR_(Ref("in.balance").eq(""), V.eq("")), "", Ref("in.balance") / V), "pct")
         self.section(sh, "Key ratios")
-        row("Value per SF", IF(V.eq(""), "", V / Ref("in.nra")), "money2")
+        if inp.property.nra_sf:  # a hotel's square feet may be unknown: no value per SF then (never per key count)
+            row("Value per SF", IF(V.eq(""), "", V / Ref("in.nra")), "money2")
+        else:
+            row("Value per SF", "", "money2")
         if self.full:
             row("In-place occupancy", Ref("ip.occ"), "pct")
             row("NOI in place", Ref("ip.noi"))
@@ -3357,7 +3363,7 @@ class Layout:
             self.static(sh, rr, 1, "; ".join(f"({f.criterion}) {f.rule_code or f.field}" for f in meta.serious_flags)
                         or "none")
         pt = inp.property.property_type
-        if pt in (PropertyType.SENIORS, PropertyType.DATA_CENTER):
+        if pt in (PropertyType.SENIORS, PropertyType.DATA_CENTER, PropertyType.HOTEL):
             self.next_row(sh)
             self.note(sh, "Going concern: this value includes business value (operations) as well as real estate (H.1).")
 

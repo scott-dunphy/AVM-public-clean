@@ -91,9 +91,17 @@ def build_origination(ex: AppraisalExtract, quantity: float | None = None) -> Or
                 note=f"base rent + recoveries {ex.base_rent.value + ex.recoveries.value:,.0f} + other {oth:,.0f} "
                      f"!= EGI {ex.egi.value:,.0f}: stated before vacancy, so EGI - other income used"))
     return Origination(value=ex.value_as_is, date=ex.effective_date.value, noi=ex.noi, noi_basis=ex.noi_basis, cap_rate=ex.cap_rate,
-                       occupancy=ex.occupancy, quantity=quantity if quantity is not None else ex.nra_sf.value, rent_and_recoveries_net=rr, base_rent=ex.base_rent,
+                       occupancy=ex.occupancy, quantity=quantity if quantity is not None else _nra(ex), rent_and_recoveries_net=rr, base_rent=ex.base_rent,
                        recoveries=ex.recoveries, other_income=ex.other_income, egi=ex.egi, vacancy_pct=ex.vacancy_pct,
                        total_opex=ex.total_opex, discount_rate=ex.discount_rate, exit_cap_rate=ex.exit_cap_rate)
+
+
+def _nra(ex: AppraisalExtract) -> float:
+    """The appraisal's square feet; only a hotel's may be absent, and a hotel's quantity is its keys (given by the
+    caller), so this is reached with a value."""
+    if ex.nra_sf is None:
+        raise ValueError("appraisal extract has no nra_sf and no unit quantity was given")
+    return ex.nra_sf.value
 
 
 def find_appraisal_pdf(origination: Path) -> Path | None:
