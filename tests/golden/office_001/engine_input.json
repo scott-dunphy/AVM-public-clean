@@ -2255,9 +2255,9 @@
     }
   },
   "weights": {
-    "dcf": 0.5,
-    "cap": 0.25,
-    "index": 0.25
+    "dcf": 0.3,
+    "cap": 0.4,
+    "index": 0.3
   },
   "confidence": {
     "dcf": 1.0,
@@ -2333,5 +2333,5 @@
       "billed_recoveries": null
     }
   ],
-  "input_hash": "ce5de50a02d5d7dba95456ba102e4dcfe4aa351e0f6b564e99def4b4193182f0"
+  "input_hash": "501560011e72e515b9d49026dc2eac6e678bde24933f1e1977318de93e445639"
 }

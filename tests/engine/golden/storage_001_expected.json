@@ -3,7 +3,7 @@
     "loan_id": "storage_001",
     "as_of": "2026-09-30",
     "engine_version": "0.1.0",
-    "input_hash": "9c7c259a99c2a69d6af9760f4fcf180c283419e953fca95fb7c20565e33f83eb",
+    "input_hash": "71dcfe552090bdad07e7dde76714ba2cfa6f5c8e6c6666dd80c4ac87afc264c1",
     "config_hash": null,
     "run_at": null,
     "status": "OK_WITH_WARNINGS"
@@ -1682,9 +1682,9 @@
       }
     },
     "weights": {
-      "dcf": 0.4,
+      "dcf": 0.3,
       "cap": 0.4,
-      "index": 0.2
+      "index": 0.3
     },
     "confidence": {
       "dcf": 1.0,
@@ -1719,7 +1719,7 @@
         "approach": "index"
       }
     ],
-    "input_hash": "9c7c259a99c2a69d6af9760f4fcf180c283419e953fca95fb7c20565e33f83eb"
+    "input_hash": "71dcfe552090bdad07e7dde76714ba2cfa6f5c8e6c6666dd80c4ac87afc264c1"
   },
   "schedule": {
     "periods": [
@@ -2299,28 +2299,28 @@
       {
         "approach": "dcf",
         "value": 5130239.964679734,
-        "base_weight": 0.4,
+        "base_weight": 0.3,
         "confidence": 1.0,
-        "weight": 0.425531914893617
+        "weight": 0.32967032967032966
       },
       {
         "approach": "cap",
         "value": 5227826.0869565215,
         "base_weight": 0.4,
         "confidence": 1.0,
-        "weight": 0.425531914893617
+        "weight": 0.43956043956043955
       },
       {
         "approach": "index",
         "value": 4928348.140223135,
-        "base_weight": 0.2,
+        "base_weight": 0.3,
         "confidence": 0.7,
-        "weight": 0.14893617021276592
+        "weight": 0.23076923076923075
       }
     ],
-    "value": 5141696.979027384,
-    "value_rounded": 5142000.0,
-    "dispersion": 0.058244962306206585
+    "value": 5126544.542454272,
+    "value_rounded": 5127000.0,
+    "dispersion": 0.05841711590591482
   },
   "bridge": {
     "mode": "noi_collapsed",
@@ -2342,13 +2342,13 @@
       {
         "n": 3,
         "label": "Property-specific yield and reconciliation (closure)",
-        "amount": -93420.23836391978,
-        "amount_rounded": -93420.0,
-        "cumulative": 341696.97902738396
+        "amount": -108572.67493703216,
+        "amount_rounded": -108572.0,
+        "cumulative": 326544.5424542716
       }
     ],
     "v0": 4800000.0,
-    "v1": 5141696.979027384,
+    "v1": 5126544.542454272,
     "check": 0.0,
     "state0": null,
     "state1": null,
@@ -2470,23 +2470,23 @@
         "driver": "market_rent",
         "case": "-10%",
         "value_dcf": 4367469.606203828,
-        "value": 4817113.847761041,
+        "value": 4875081.7869127635,
         "delta_dcf": -762770.3584759058,
-        "delta_value": -324583.1312663434
+        "delta_value": -251462.7555415081
       },
       {
         "driver": "market_rent",
         "case": "+10%",
         "value_dcf": 5893010.32315564,
-        "value": 5466280.110293726,
+        "value": 5378007.297995779,
         "delta_dcf": 762770.3584759058,
-        "delta_value": 324583.1312663425
+        "delta_value": 251462.75554150715
       },
       {
         "driver": "renewal_probability",
         "case": "-0.10",
         "value_dcf": 5130239.964679734,
-        "value": 5141696.979027384,
+        "value": 5126544.542454272,
         "delta_dcf": 0.0,
         "delta_value": 0.0
       },
@@ -2494,7 +2494,7 @@
         "driver": "renewal_probability",
         "case": "+0.10",
         "value_dcf": 5130239.964679734,
-        "value": 5141696.979027384,
+        "value": 5126544.542454272,
         "delta_dcf": 0.0,
         "delta_value": 0.0
       },
@@ -2502,7 +2502,7 @@
         "driver": "downtime_months",
         "case": "-3",
         "value_dcf": 5130239.964679734,
-        "value": 5141696.979027384,
+        "value": 5126544.542454272,
         "delta_dcf": 0.0,
         "delta_value": 0.0
       },
@@ -2510,7 +2510,7 @@
         "driver": "downtime_months",
         "case": "+3",
         "value_dcf": 5130239.964679734,
-        "value": 5141696.979027384,
+        "value": 5126544.542454272,
         "delta_dcf": 0.0,
         "delta_value": 0.0
       },
@@ -2518,23 +2518,23 @@
         "driver": "opex_growth",
         "case": "-0.01",
         "value_dcf": 5332413.616178397,
-        "value": 5227728.320090645,
+        "value": 5193195.19679449,
         "delta_dcf": 202173.65149866324,
-        "delta_value": 86031.34106326103
+        "delta_value": 66650.65434021875
       },
       {
         "driver": "opex_growth",
         "case": "+0.01",
         "value_dcf": 4911616.530417341,
-        "value": 5048665.7304050885,
+        "value": 5054470.882807328,
         "delta_dcf": -218623.43426239304,
-        "delta_value": -93031.24862229545
+        "delta_value": -72073.65964694321
       },
       {
         "driver": "recovery_efficiency",
         "case": "-0.10",
         "value_dcf": 5130239.964679734,
-        "value": 5141696.979027384,
+        "value": 5126544.542454272,
         "delta_dcf": 0.0,
         "delta_value": 0.0
       },
@@ -2542,7 +2542,7 @@
         "driver": "recovery_efficiency",
         "case": "+0.10",
         "value_dcf": 5130239.964679734,
-        "value": 5141696.979027384,
+        "value": 5126544.542454272,
         "delta_dcf": 0.0,
         "delta_value": 0.0
       },
@@ -2550,7 +2550,7 @@
         "driver": "in_place_escalation",
         "case": "g_ip = 0",
         "value_dcf": 5130239.964679734,
-        "value": 5141696.979027384,
+        "value": 5126544.542454272,
         "delta_dcf": 0.0,
         "delta_value": 0.0
       },
@@ -2558,23 +2558,23 @@
         "driver": "stabilized_occupancy",
         "case": "-0.05",
         "value_dcf": 4698611.747526022,
-        "value": 4958025.397259846,
+        "value": 4984249.5258101905,
         "delta_dcf": -431628.2171537122,
-        "delta_value": -183671.58176753763
+        "delta_value": -142295.0166440811
       },
       {
         "driver": "stabilized_occupancy",
         "case": "+0.05",
         "value_dcf": 5561744.958496334,
-        "value": 5325316.12533232,
+        "value": 5268798.936020183,
         "delta_dcf": 431504.9938166002,
-        "delta_value": 183619.14630493615
+        "delta_value": 142254.3935659118
       },
       {
         "driver": "ti_lc",
         "case": "-25%",
         "value_dcf": 5130239.964679734,
-        "value": 5141696.979027384,
+        "value": 5126544.542454272,
         "delta_dcf": 0.0,
         "delta_value": 0.0
       },
@@ -2582,7 +2582,7 @@
         "driver": "ti_lc",
         "case": "+25%",
         "value_dcf": 5130239.964679734,
-        "value": 5141696.979027384,
+        "value": 5126544.542454272,
         "delta_dcf": 0.0,
         "delta_value": 0.0
       }

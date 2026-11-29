@@ -68,7 +68,7 @@ def test_cap_deduct_window(office_input):
     from avm.contracts import CapitalItem
 
     items = (
-        CapitalItem(date=date(2026, 9, 1), amount=1.0, description="before start"),
+        CapitalItem(date=date(2026, 9, 1), amount=1.0, description="before start (deducted, as DCF period 1)"),
         CapitalItem(date=date(2026, 10, 1), amount=10.0, description="month 0"),
         CapitalItem(date=date(2028, 9, 30), amount=100.0, description="inside"),
         CapitalItem(date=date(2028, 10, 1), amount=1000.0, description="month 24"),
@@ -76,7 +76,7 @@ def test_cap_deduct_window(office_input):
     inp = office_input.model_copy(update={"capital_items": items})
     from avm.engine.capital import cap_deduct
 
-    assert cap_deduct(inp) == 110.0
+    assert cap_deduct(inp) == 111.0
 
 
 def test_cap_noi_inferred_and_no_statement(office_input):

@@ -41,7 +41,7 @@ hold_years: 7
 index: {sigma_base: 0.04, min_prop_count: 10}
 weights:
   office: {dcf: 0.6, cap: 0.2, index: 0.2}
-  industrial: {cap: 0.30, index: 0.25}
+  industrial: {cap: 0.45, index: 0.25}
 validation:
   V-IN-08: {threshold: 0.03}
   V-IN-32: {severity: info}
@@ -57,7 +57,7 @@ validation:
     assert config.severity(c, "V-IN-08", "fail") is Severity.FAIL
     # weights merge over the defaults (whole type and partial type)
     assert c.weights[PropertyType.OFFICE] == {Approach.DCF: 0.6, Approach.CAP: 0.2, Approach.INDEX: 0.2}
-    assert c.weights[PropertyType.INDUSTRIAL] == {Approach.DCF: 0.45, Approach.CAP: 0.30, Approach.INDEX: 0.25}
+    assert c.weights[PropertyType.INDUSTRIAL] == {Approach.DCF: 0.30, Approach.CAP: 0.45, Approach.INDEX: 0.25}
     assert c.weights[PropertyType.MALL] == DEFAULT_WEIGHTS[PropertyType.MALL]
     assert config.config_hash(c) != config.config_hash(Config())
 

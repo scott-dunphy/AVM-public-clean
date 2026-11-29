@@ -80,7 +80,9 @@ def project_line(
     ob = occ_base(inp)
     out = []
     for t in range(grid.k):
-        var = (1.0 - v) + (v * occupancy[t] / ob if ob > 0 else v)
+        # a scaled line (data center power, x SF_leased_t / SF_leased_base) already moves with occupancy: no
+        # variable share on top, as DataCenterModule.power_cost (the reimbursement) does not apply one
+        var = 1.0 if scale is not None else (1.0 - v) + (v * occupancy[t] / ob if ob > 0 else v)
         amt = line.base_amount * grid.delta * G[t] * var
         if scale is not None:
             amt *= scale[t]

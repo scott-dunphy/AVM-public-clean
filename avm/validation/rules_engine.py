@@ -429,9 +429,36 @@ def v_en_20(res: EngineResult, p):
     limit = f"limit {x:.0%}" if x is not None else "extension pinned, setting off"
     msg = (f"hold extended from {h} to {n // k} years: year {h + 1} NOI {drop:,.0f} is {fall:.0%} below year {h} "
            f"NOI {last:,.0f} ({limit}); the sale is priced on year {h + 2} NOI {after:,.0f}")
-    if x is not None and after < (1.0 - x) * last:
-        msg += f", still more than {x:.0%} below year {h}"
     return [Hit(msg, field="dcf.hold_extension_years", observed=fall, threshold=x, approach=Approach.DCF)]
+
+
+@rule("V-EN-24", W, "engine", "Terminal NOI depressed: the capitalized NOI is not positive, or after the one-year hold "
+      "extension it is still more than the configured share below the set hold's last year (the hold extends once at most)")
+def v_en_24(res: EngineResult, p):
+    """2026-11-29 (user): the hold extends once at most; a rollover that carries into the capitalized year (staggered
+    expirations in years 11 and 12) is warned, not extended again or floored."""
+    d = res.dcf
+    if d is None or d.noi_terminal is None:
+        return []
+    st, k = res.inputs.settings, _ppy(res)
+    term, yt = d.noi_terminal, d.hold_periods // k + 1
+    if term <= 0:
+        return [Hit(f"terminal NOI (year {yt}) {term:,.0f} is not positive: the reversion is {d.tv_net:,.0f} "
+                    f"after selling cost", field="dcf.noi_terminal", observed=term, threshold=0.0, approach=Approach.DCF)]
+    x = st.hold_extension_noi_drop
+    if not d.hold_extension_years or x is None:
+        return []
+    noi = list(_lines(res).get("noi", ()))
+    if st.cap_noi_net_of_reserves:
+        noi = [a - b for a, b in zip(noi, _lines(res).get("reserves", ()))]
+    h = st.hold_years
+    last = sum(noi[(h - 1) * k:h * k])
+    if last <= 0 or term >= (1.0 - x) * last:
+        return []
+    fall = 1 - term / last
+    return [Hit(f"terminal NOI (year {yt}) {term:,.0f} is {fall:.0%} below year {h} NOI {last:,.0f} after the one-year "
+                f"hold extension (limit {x:.0%}); the hold extends once at most, so the sale is priced on the depressed "
+                f"year", field="dcf.noi_terminal", observed=fall, threshold=x, approach=Approach.DCF)]
 
 
 __all__: list[str] = []

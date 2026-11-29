@@ -193,7 +193,7 @@ def test_office_engine_input_matches_hand_calc(office_engine_input):
     assert inp.base_period.fiscal_year_label == 2026
     assert inp.origination.value.value == 11_000_000 and inp.origination.date == date(2024, 8, 15)
     assert inp.ncreif.quarters[0] == quarter_of(inp.origination.date) and inp.ncreif.quarters[-1] == quarter_of(AS_OF)
-    assert inp.weights == {"dcf": 0.5, "cap": 0.25, "index": 0.25}
+    assert inp.weights == {"dcf": 0.3, "cap": 0.4, "index": 0.3}  # 30/40/30 (user, 2026-11-28)
 
 
 def test_office_locators_use_spreadsheet_rows(office_engine_input):

@@ -21,6 +21,7 @@ from avm.contracts import (
     EngineResult,
     GrowthSchedule,
     IndexAltRow,
+    PropertyType,
     RecoveryStructure,
     Sensitivities,
     SensitivityGrid,
@@ -107,7 +108,10 @@ def market_rent(inp: EngineInput, factor: float) -> EngineInput:
     """Market rent x factor (leased unit types and unit-kernel market rents)."""
     out = _map_unit_types(inp, lambda u: _scale_field(u, ("market_rent",), lambda v: v * factor))
     if inp.unit_mix:
-        mix = tuple(r.model_copy(update={"market_monthly": r.market_monthly * factor}) for r in inp.unit_mix)
+        # seniors and hotel project from the in-place rate (their kernels never read market_monthly)
+        rate_kernel = inp.property.property_type in (PropertyType.SENIORS, PropertyType.HOTEL)
+        mix = tuple(r.model_copy(update={"in_place_monthly": r.in_place_monthly * factor} if rate_kernel else
+                                 {"market_monthly": r.market_monthly * factor}) for r in inp.unit_mix)
         out = out.model_copy(update={"unit_mix": mix})
     return out
 
@@ -193,9 +197,14 @@ def stabilized_occupancy(inp: EngineInput, d: float) -> EngineInput:
 
 
 def ti_lc(inp: EngineInput, factor: float) -> EngineInput:
-    """TI and LC (new and renewal) x factor."""
+    """TI and LC (new and renewal) x factor; the multifamily turn cost per unit too."""
     names = ("ti_new", "ti_renewal", "lc_new", "lc_renewal")
-    return _map_unit_types(inp, lambda u: _scale_field(u, names, lambda v: v * factor))
+    out = _map_unit_types(inp, lambda u: _scale_field(u, names, lambda v: v * factor))
+    tc = out.assumptions.turn_cost_per_unit
+    if tc is not None:
+        out = out.model_copy(update={"assumptions": out.assumptions.model_copy(
+            update={"turn_cost_per_unit": _sv(tc, tc.value * factor)})})
+    return out
 
 
 TORNADO_CASES: tuple[tuple[str, str, Callable[[EngineInput], EngineInput]], ...] = (

@@ -211,7 +211,7 @@ vals = {"dcf": (vd, dcf(r + .005, xc + .005)[-1], dcf(r - .005, xc - .005)[-1]),
         "cap": (ip["value"], ip["noi_t12"] / (0.065 + .005) - 150000, ip["noi_t12"] / (0.065 - .005) - 150000)}
 yrs = (AS_OF - date(2024, 8, 15)).days / 365.25; sig = min(0.25, 0.05 + 0.02 * yrs)
 vals["index"] = (ix["value"], ix["value"] * (1 - sig), ix["value"] * (1 + sig))
-w0 = {"dcf": 0.5, "cap": 0.25, "index": 0.25}
+w0 = {a.value: w for a, w in DEFAULT_WEIGHTS[PropertyType.OFFICE].items()}  # 30/40/30 (user, 2026-11-28)
 V = sum(w0[k] * vals[k][0] for k in vals); lo = min(sum(w0[k] * vals[k][1] for k in vals), V * 0.95); hi = max(sum(w0[k] * vals[k][2] for k in vals), V * 1.05)
 recon = ReconResult(approaches=tuple(ReconApproach(approach=k, value=v[0], low=v[1], high=v[2], base_weight=w0[k], confidence=1.0, weight=w0[k]) for k, v in vals.items()),
     value=V, low=lo, high=hi, value_rounded=float(round(V, -3)), dispersion=(max(v[0] for v in vals.values()) - min(v[0] for v in vals.values())) / V)

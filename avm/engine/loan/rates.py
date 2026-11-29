@@ -49,6 +49,8 @@ class CurveView:
         pts = sorted(curve.points, key=lambda r: r.date)
         if len(pts) < 2:
             raise IncompleteTerms(("curve: at least two discount factors",))
+        if any(r.df <= 0.0 for r in pts) or any(a.date == b.date for a, b in zip(pts, pts[1:])):
+            raise IncompleteTerms(("curve: discount factors must be positive with one per date",))
         self.curve_date = curve.curve_date
         self._x = [r.date.toordinal() for r in pts]
         self._lnd = [math.log(r.df) for r in pts]
@@ -71,6 +73,8 @@ class CurveView:
 
     def fwd(self, a: date, b: date) -> tuple[float, bool]:
         """Simple Actual/360 forward over ``[a, b)``: ``(DF(a)/DF(b) - 1) x 360 / days``."""
+        if b <= a:
+            raise IncompleteTerms((f"rate window: empty accrual {a.isoformat()} to {b.isoformat()}",))
         da, ea = self.df(a)
         db, eb = self.df(b)
         return (da / db - 1.0) * 360.0 / (b - a).days, ea or eb
@@ -168,10 +172,9 @@ class FloatingPricer:
         return s + sum(v for eff, v in self.bumps if eff <= d)
 
     def _base_spread(self, d: date) -> float:
-        """The loan's margin at ``d`` (the spread, or the latest spread step), plus for Prime the Prime proxy spread:
-        Prime is the 1-month forward plus the proxy, and the loan margin is added on top (plan 3.4)."""
+        """The loan's margin at ``d`` (the spread, or the latest spread step).  For Prime the proxy spread is part of
+        the index (added in ``coupon``), not of the margin, so an index floor applies to implied Prime (plan 3.4)."""
         t = self.terms
-        idx = t.index.value
         spread = t.spread.value if t.spread is not None else 0.0
         best: date | None = None
         for step in t.rate_steps:  # spread steps only; a rate step is ignored on a floater (V-LN-14)
@@ -180,10 +183,11 @@ class FloatingPricer:
             if best is None or step.effective >= best:
                 best = step.effective
                 spread = step.value
-        if idx is RateIndex.PRIME:
-            proxy = self.prime_spread if self.prime_spread is not None else (self._prime_const or 0.0)
-            return proxy + spread
         return spread
+
+    def _prime_proxy(self) -> float:
+        """Prime = the 1-month forward plus this proxy spread (plan 3.4)."""
+        return self.prime_spread if self.prime_spread is not None else (self._prime_const or 0.0)
 
     def _index(self, reset_acc) -> tuple[float, str]:
         """The index value set at a reset, and its source (``curve``, ``flat``, ``given``)."""
@@ -234,6 +238,8 @@ class FloatingPricer:
         if self.curve is None:
             raise IncompleteTerms(("curve",))
         val, src = self._index(self._reset_acc(acc))
+        if idx is RateIndex.PRIME:  # implied Prime, so the index floor applies to Prime and not to the raw forward
+            val += self._prime_proxy()
         floor = t.index_floor.value if t.index_floor is not None else None
         if floor is not None:
             val = max(val, floor)

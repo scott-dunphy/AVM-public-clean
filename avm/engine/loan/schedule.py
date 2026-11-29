@@ -266,6 +266,7 @@ def _run(ctx: _Ctx, accruals: list[Accrual], balance: float, st: _State, pricer)
             else:  # table
                 kind = "table"
                 principal = _table_principal(ctx, acc, balance, interest)
+        principal = min(principal, balance)  # never repay more than the balance, even on a row that takes a draw
         if principal >= balance - _PAYOFF_TOL and draw_in == 0.0:
             principal = balance
             kind = "final"
@@ -294,13 +295,13 @@ def _run(ctx: _Ctx, accruals: list[Accrual], balance: float, st: _State, pricer)
 
 def _first_payment(ctx: _Ctx, acc: Accrual, balance: float, rate: float) -> float:
     """The level payment for the first amortizing row: the original one when a fixed-rate loan is already amortizing
-    and no rate step has been reached, otherwise sized on the balance here over the periods left."""
+    and no rate step has been reached (or the loan does not recast on a step), otherwise sized on the balance here over the periods left."""
     t = ctx.terms
     elapsed = ctx.elapsed.get(acc.m, 0)
     drawn_before = any(m < acc.m for m in ctx.draws)
     if not _is_floating(t) and t.original_balance is not None and elapsed > 0 and not drawn_before:
         rate_stepped_before = any(s.kind == "rate" and s.effective <= acc.accrual_start for s in t.rate_steps)
-        if not rate_stepped_before:
+        if not rate_stepped_before or not ctx.recast:  # no recast: the step changes interest, not the payment
             return size_payment(t.original_balance.value, t.note_rate.value, ctx.n_total, ctx.p, ctx.sizing,
                                 ctx.round_cents)
     return size_payment(balance, rate, ctx.n_total - elapsed, ctx.p, ctx.sizing, ctx.round_cents)
@@ -376,7 +377,13 @@ def _schedule(inp: LoanInput, ext: _Ext) -> LoanSchedule:
                             total_interest=0.0, total_principal=0.0, opening_balance=opening, opening_date=balance_date,
                             contractual_balance_at_opening=None)
 
+    first = max(t.first_payment_date.value, balance_date)  # the forecast rows: a seasoned loan's past is not counted
+    n_rows = ((maturity.year - first.year) * 12 + (maturity.month - first.month)) // p + 1
+    if n_rows > inp.settings.max_rows:  # a mistyped maturity would otherwise build thousands of rows
+        raise IncompleteTerms((f"maturity_date: {n_rows} periods exceed settings max_rows {inp.settings.max_rows}",))
     accruals = _accruals(t, p, maturity)
+    if any(a.accrual_end < a.accrual_start for a in accruals if a.due > balance_date):
+        raise IncompleteTerms(("maturity_date: before the first accrual start",))
     ctx = _ctx(t, inp.settings.round_payment_cents, maturity, p)
     ctx.draws = _draws(t, balance_date, accruals)
     for d, pct, _bump in ext.boundaries:  # the fee is paid on the first payment date on or after the extension date
@@ -442,7 +449,8 @@ def build_extended(inp: LoanInput) -> LoanSchedule | None:
         return None
     _check(inp)
     ext = _extension_plan(t, list(t.extensions))
-    if t.maturity_date.value <= t.balance_date.value:
+    base = _extension_plan(t, [o for o in t.extensions if o.exercised])  # inside an exercised extension term counts
+    if base.maturity <= t.balance_date.value:
         return None
     return _schedule(inp, ext)
 

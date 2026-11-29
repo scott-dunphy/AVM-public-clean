@@ -152,7 +152,7 @@ def value(
         comps[POWER_KEY] = recoveries.power_in_place(inp)
     rev = sum(comps.values())
     cl = inp.assumptions.credit_loss_pct.value * rev
-    fee = opex.fee_pct(inp) * (rev - cl)
+    fee = opex.fee_pct(inp) * max(0.0, rev - cl)  # as cashflow: a negative EGI pays no fee
     fixed = sum(line.statement_amount for line in opex.fixed_lines(inp))
     noi = rev - cl - fixed - fee
     if cap_rate is None:

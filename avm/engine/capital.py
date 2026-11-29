@@ -5,7 +5,8 @@
   ``x = months_between(analysis_start, d)`` and is booked in ``per(x)``;
   items dated before ``analysis_start`` book in period 1; items at or after
   the horizon (``x >= K·m``) are not in the projection.
-* ``cap_deduct``: undiscounted sum of items with ``x`` in ``[0, 24)`` (B.8).
+* ``cap_deduct``: undiscounted sum of items with ``x < 24`` (B.8); an item dated before ``analysis_start``
+  (immediate deferred maintenance) is deducted, as the DCF books it in period 1.
 
 Pure: stdlib + ``avm.contracts`` only.
 """
@@ -39,11 +40,12 @@ def capital_items(inp: EngineInput, grid: Grid) -> list[float]:
 
 
 def cap_deduct(inp: EngineInput) -> float:
-    """B.8 ``CapDeduct``: scheduled items dated in months ``[0, 24)`` of ``analysis_start``, undiscounted."""
+    """B.8 ``CapDeduct``: scheduled items dated before month 24 of ``analysis_start`` (earlier dates included, as in
+    the DCF's period 1), undiscounted."""
     total = 0.0
     for item in inp.capital_items:
         x = months_between(inp.analysis_start, item.date)
-        if 0.0 <= x < CAP_DEDUCT_MONTHS:
+        if x < CAP_DEDUCT_MONTHS:
             total += item.amount
     return total
 

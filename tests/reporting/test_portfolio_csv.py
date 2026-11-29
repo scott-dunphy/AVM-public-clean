@@ -41,10 +41,10 @@ def test_columns_exact_order(tmp_path, sample_result):
     row = dict(zip(rows[0], rows[1]))
     r = sample_result
     assert row["loan_id"] == "office_001" and row["status"] == "OK"
-    assert float(row["value_reconciled"]) == r.reconciliation.value_rounded == 11861000.0  # index value V0 x A (B.10 revised); cap on the T12 NOI
+    assert float(row["value_reconciled"]) == r.reconciliation.value_rounded == 11714000.0  # index value V0 x A (B.10 revised); cap on the T12 NOI
     assert float(row["value_reconciled_unrounded"]) == r.reconciliation.value
     assert float(row["value_dcf"]) == r.dcf.value and float(row["value_cap"]) == r.in_place.value
-    assert float(row["weight_dcf"]) == 0.5 and row["recovery_source"] == "operating_statement"
+    assert float(row["weight_dcf"]) == 0.3 and row["recovery_source"] == "operating_statement"
     assert float(row["noi_year1"]) == r.schedule.lines["noi"][0]
     assert float(row["ltv"]) == pytest.approx(6_900_000 / r.reconciliation.value)
     assert float(row["change_pct"]) == pytest.approx(r.reconciliation.value / 11_000_000 - 1)

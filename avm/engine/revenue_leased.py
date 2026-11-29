@@ -18,6 +18,7 @@ Pure: stdlib + ``avm.contracts`` only.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 from avm.contracts import (
@@ -143,13 +144,25 @@ def build_detail(inp: EngineInput, grid: Grid, unit_types: tuple[str, ...] = ())
                 steps = max(0, int(((t - 0.5) * m - gen.start) / 12))
                 ov = overlap(gen.start, gen.expiry, t, m)
                 base_roll[t - 1] += gen.area * gen.start_rent / 12.0 * (1.0 + lp.lease_escalation) ** steps * ov
-                free[t - 1] += gen.area * gen.start_rent / 12.0 * overlap(gen.start, gen.start + gen.free, t, m)
+                free[t - 1] += (gen.area * gen.start_rent / 12.0 * (1.0 + lp.lease_escalation) ** steps
+                                * overlap(gen.start, min(gen.start + gen.free, gen.expiry), t, m))
                 down[t - 1] += gen.area * lp.market_rent * G_mkt[t - 1] / 12.0 * overlap(gen.prev_expiry, gen.start, t, m)
                 if is_primary:
                     occ_rl[t - 1] += gen.area * ov / (m * nra)
             assert gen.booked_period is not None
             ti[gen.booked_period - 1] += gen.ti
             lc[gen.booked_period - 1] += gen.lc
+
+    def add_tail(gens: list[Generation], lp: LeasingParams) -> None:
+        """The last lease of a chain expiring before the horizon with its successor starting past it: the space is
+        vacant from that expiry to the horizon (downtime at market), though no generation is emitted for it."""
+        if not gens:
+            return
+        last = gens[-1]
+        if not math.isfinite(last.expiry) or last.expiry >= K * m:
+            return
+        for t in range(1, K + 1):
+            down[t - 1] += last.area * lp.market_rent * G_mkt[t - 1] / 12.0 * overlap(last.expiry, K * m, t, m)
 
     for gkey, nra in groups.items():
         gcoh = [c for c in inp.cohorts if c.quantity_unit == gkey]
@@ -164,9 +177,12 @@ def build_detail(inp: EngineInput, grid: Grid, unit_types: tuple[str, ...] = ())
                 vac_u = sum(x.area for x in gcoh if x.bucket == VACANT and x.unit_type == c.unit_type)
                 share = c.area / vac_u if vac_u > 0 else 0.0  # several VACANT cohorts of one type share pro rata
                 gens = lease_up_generations(lu * share, lp, grid, g_mkt, g_lc)
+                # lease-up that cannot start inside the horizon is vacant throughout, as the structural area
+                st_all = st if gens else st + lu
                 for t in range(1, K + 1):
-                    struct[t - 1] += st * share * lp.market_rent * G_mkt[t - 1] / 12.0 * m
+                    struct[t - 1] += st_all * share * lp.market_rent * G_mkt[t - 1] / 12.0 * m
                 add_rolled(gens, lp, is_primary, nra)
+                add_tail(gens, lp)
                 detail_gens[c.cohort_id] = gens
                 for gen in gens:
                     rows.append(_row(c.cohort_id, c.unit_type, c.bucket, gen))
@@ -196,6 +212,7 @@ def build_detail(inp: EngineInput, grid: Grid, unit_types: tuple[str, ...] = ())
                     if is_primary:
                         occ_ip[t - 1] += c.area * overlap(s0, x0, t, m) / (m * nra)
                 add_rolled(gens, lp, is_primary, nra)
+                add_tail(gens, lp)
                 detail_gens[c.cohort_id] = gens
                 for gen in gens:
                     rows.append(_row(c.cohort_id, c.unit_type, c.bucket, gen))
@@ -215,6 +232,7 @@ def build_detail(inp: EngineInput, grid: Grid, unit_types: tuple[str, ...] = ())
                     if is_primary:
                         occ_ip[t - 1] += c.area * ov0 / (m * nra)
                 add_rolled(gens, lp, is_primary, nra)
+                add_tail(gens, lp)
                 detail_gens[c.cohort_id] = gens
                 for gen in gens:
                     rows.append(_row(c.cohort_id, c.unit_type, c.bucket, gen))
@@ -228,6 +246,7 @@ def build_detail(inp: EngineInput, grid: Grid, unit_types: tuple[str, ...] = ())
                 if is_primary:
                     occ_ip[t - 1] += c.area * ov0 / (m * nra)
             add_rolled(gens, lp, is_primary, nra)
+            add_tail(gens, lp)
             detail_gens[c.cohort_id] = gens
             for gen in gens:
                 rows.append(_row(c.cohort_id, c.unit_type, c.bucket, gen))

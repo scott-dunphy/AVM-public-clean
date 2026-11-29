@@ -44,7 +44,7 @@ def test_dropped_approach():
     rows = {a.approach: a for a in r.approaches}
     assert [a.approach for a in r.approaches] == [D, C, I]
     assert rows[C].value is None and rows[C].weight == 0.0
-    assert rows[D].weight == pytest.approx(0.5 / 0.75) and rows[I].weight == pytest.approx(0.25 / 0.75)
+    assert rows[D].weight == pytest.approx(W[D] / (W[D] + W[I])) and rows[I].weight == pytest.approx(W[I] / (W[D] + W[I]))
     # zero confidence also drops (V-APP-01 -> index confidence 0)
     r2 = reconcile(VALUES, W, {I: 0.0}, CFG)
     rows2 = {a.approach: a for a in r2.approaches}

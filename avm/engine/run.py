@@ -181,7 +181,13 @@ def value_loan(inp: EngineInput, deps: Deps | None = None, *, sensitivities: boo
 
     idx: IndexResult | None = None
     index_error: str | None = None
-    if d.index_fn is not None and inp.origination is not None and inp.ncreif is not None             and inp.origination.date <= inp.as_of:
+    # an origination after the as-of date has no appraisal-to-today path: no index and no bridge (V-EN-23 warns)
+    orig_ok = inp.origination is not None and inp.origination.date <= inp.as_of
+    if (inp.origination is not None and not orig_ok and d.index_fn is not None and inp.ncreif is not None
+            and inp.weights.get(Approach.INDEX, 0.0) > 0):  # only where an index approach would otherwise run
+        index_error = (f"origination date {inp.origination.date.isoformat()} is after the as-of date "
+                       f"{inp.as_of.isoformat()}")
+    if d.index_fn is not None and orig_ok and inp.ncreif is not None:
         try:
             idx = d.index_fn(inp.origination, inp.ncreif, inp.as_of, st.index)
         except ValueError as e:  # the index cannot be built for this origination and date: the approach is skipped
@@ -196,7 +202,7 @@ def value_loan(inp: EngineInput, deps: Deps | None = None, *, sensitivities: boo
     recon: ReconResult | None = d.reconcile_fn(values, dict(inp.weights), confidence, st)
 
     bridge: BridgeResult | None = None
-    if d.bridge_fn is not None and inp.origination is not None and recon is not None:
+    if d.bridge_fn is not None and orig_ok and recon is not None:
         dcap = 0.0
         if inp.ncreif is not None:
             dd = direct_cap.ncreif_cap_delta(inp.ncreif, inp.origination.date, inp.as_of)

@@ -144,7 +144,8 @@ def test_prime_uses_the_one_month_forward_plus_the_prime_spread():
         update={"settings": floater(c).settings.model_copy(update={"prime_proxy_spread": 0.02})}))
     assert s.periods[0].rate == pytest.approx(0.06, abs=1e-9)  # 4.00 + 2.00
     assert "proxy:prime" in s.curve_notes and s.periods[0].rate_source == "proxy"
-    assert s.spread_base == pytest.approx(0.02)
+    assert s.spread_base == pytest.approx(0.0)  # the proxy is in the index rate (implied Prime), not the margin
+    assert s.periods[0].index_rate == pytest.approx(0.06, abs=1e-9)
 
 
 def test_prime_without_a_spread_derives_it_from_the_current_index():

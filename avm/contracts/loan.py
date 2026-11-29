@@ -373,8 +373,8 @@ class LoanSchedule(Contract):
     opening_date: date
     contractual_balance_at_opening: float | None = None
     spread_base: float | None = None
-    """Floating loans: the spread the workbook starts from (the Prime proxy spread when the index is Prime; the loan
-    spread otherwise; 0 for an all-in proxy).  Informational; the rows are the result."""
+    """Floating loans: the loan margin the workbook starts from (for Prime the proxy spread is in the index rate, not
+    here; 0 for an all-in proxy).  Informational; the rows are the result."""
     curve_notes: tuple[str, ...] = ()
     """Floating loans: facts the rules layer reports as V-LN-10 (``proxy:<index>``, ``window_moved``,
     ``extrapolated``, ``rate_step_ignored``).  Not hashed; the schedule is recomputed from the input."""

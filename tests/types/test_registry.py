@@ -46,11 +46,10 @@ def test_ncreif_strings_exact():
 
 
 def test_base_weights_sum_to_one():
-    b14 = {
-        PropertyType.OFFICE: (0.50, 0.25, 0.25), PropertyType.INDUSTRIAL: (0.45, 0.35, 0.20),
-        PropertyType.RETAIL: (0.45, 0.35, 0.20), PropertyType.MALL: (0.55, 0.30, 0.15),
-        PropertyType.DATA_CENTER: (0.55, 0.30, 0.15), PropertyType.MULTIFAMILY: (0.35, 0.45, 0.20),
-        PropertyType.SELF_STORAGE: (0.40, 0.40, 0.20), PropertyType.SENIORS: (0.40, 0.40, 0.20),
+    b14 = {  # 30% DCF, 40% direct cap, 30% index (user, 2026-11-28)
+        t: (0.30, 0.40, 0.30) for t in (
+            PropertyType.OFFICE, PropertyType.INDUSTRIAL, PropertyType.RETAIL, PropertyType.MALL,
+            PropertyType.DATA_CENTER, PropertyType.MULTIFAMILY, PropertyType.SELF_STORAGE, PropertyType.SENIORS)
     }  # fmt: skip
     for m in registry.all_modules():
         w = m.base_weights

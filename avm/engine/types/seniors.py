@@ -49,7 +49,7 @@ class SeniorsModule(UnitModule):
         stab = required_value(inp, "stab_months")
         out = {}
         for j, u in enumerate(inp.unit_mix):
-            o0 = u.occupied / u.units if u.units else 0.0
+            o0 = u.occupied_units / u.units if u.units else 0.0  # exact when the row carries an occupancy rate
             out[u.unit_type if u.unit_type not in out else f"{u.unit_type}#{j}"] = ramp(o0, occ_star, stab, grid)
         return out
 

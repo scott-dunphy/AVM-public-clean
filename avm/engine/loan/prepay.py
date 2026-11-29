@@ -45,6 +45,8 @@ def prepay_cost(t: LoanTerms, schedule: LoanSchedule, on: date) -> PrepayQuote:
     bal = balance_on(schedule, on)
     if bal is None or on >= schedule.maturity_date:
         return PrepayQuote(on=on, status="no_balance", balance=0.0, note="on or after maturity: nothing to prepay")
+    if bal <= 0.0:
+        return PrepayQuote(on=on, status="no_balance", balance=0.0, note="loan already repaid: nothing to prepay")
     exit_pct = t.exit_fee_pct.value if t.exit_fee_pct is not None else None
     exit_fee = bal * exit_pct if exit_pct is not None else None
     per = _period_on(t, on)
@@ -70,7 +72,8 @@ def prepay_cost(t: LoanTerms, schedule: LoanSchedule, on: date) -> PrepayQuote:
 
 
 def anniversaries(t: LoanTerms, schedule: LoanSchedule) -> tuple[date, ...]:
-    """Each anniversary of the funding date (or the first payment date) before maturity."""
+    """Each anniversary of the funding date (or the first payment date) after the schedule opens and before
+    maturity (a past anniversary of a seasoned loan has no balance to quote)."""
     from avm.contracts.periods import add_months
 
     if t.funding_date is None and not schedule.periods:  # a zero balance has no rows to start from
@@ -82,7 +85,8 @@ def anniversaries(t: LoanTerms, schedule: LoanSchedule) -> tuple[date, ...]:
         d = add_months(start, 12 * k)
         if d >= schedule.maturity_date:
             break
-        out.append(d)
+        if d > schedule.opening_date:
+            out.append(d)
         k += 1
     return tuple(out)
 

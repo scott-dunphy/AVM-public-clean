@@ -253,6 +253,10 @@ class LeasedModule(BaseModule):
                 if getattr(row, name) is not None:
                     continue
                 for parent in self._chain(u)[1:]:
+                    pover = self._unit_overrides(inp, parent)  # the parent's type-specific value wins, as for itself
+                    if pover.get(name) is not None:
+                        updates[name] = pover[name]
+                        break
                     prow = inp.assumptions.unit_types.get(parent)
                     if prow is not None and getattr(prow, name) is not None:
                         updates[name] = getattr(prow, name)

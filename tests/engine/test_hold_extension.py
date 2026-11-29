@@ -72,3 +72,48 @@ def test_v_en_20_reports_a_pinned_extension_without_a_limit():
     res = value_loan(g, sensitivities=False, extend=1)
     (f,) = [f for f in run_engine(res) if f.rule_code == "V-EN-20"]
     assert "extension pinned, setting off" in f.message and "limit" not in f.message and f.threshold is None
+
+
+def _staggered(inp):
+    """Office golden: suite cohorts end in month 126 (year 11) and month 134 (year 12), the long one in month 200; no
+    renewals, so the capitalized year 12 still carries the second rollover."""
+    exp = {"office|3": 126.0, "office|5": 134.0, "office|BEYOND": 200.0}
+    cs = []
+    for c in inp.cohorts:
+        if c.cohort_id in exp:
+            x = exp[c.cohort_id]
+            yr = int((x - 1e-9) // 12) + 1
+            c = c.model_copy(update={"months_to_expiry": x, "bucket": yr, "cohort_id": f"{c.unit_type}|{yr}|{c.cohort_id}",
+                                     "renewal_prob": 0.0})
+        cs.append(c)
+    return inp.model_copy(update={"cohorts": tuple(cs)})
+
+
+def test_v_en_24_warns_when_the_capitalized_year_is_still_depressed_after_the_one_extension():
+    from avm.validation import run_engine
+
+    res = value_loan(_staggered(golden_office_input()), sensitivities=False)
+    assert res.dcf.hold_extension_years == 1  # extends once at most
+    (f,) = [f for f in run_engine(res) if f.rule_code == "V-EN-24"]
+    assert f.observed == res.dcf.noi_terminal and res.dcf.noi_terminal < 0 and "not positive" in f.message
+    # the plain office golden (no extension, positive terminal NOI) is clean
+    assert not [f for f in run_engine(value_loan(golden_office_input(), sensitivities=False)) if f.rule_code == "V-EN-24"]
+
+
+def test_v_en_24_warns_on_a_positive_terminal_noi_still_below_the_limit():
+    from avm.validation import run_engine
+
+    g = golden_office_input()
+    exp = {"office|3": 126.0, "office|5": 140.0, "office|BEYOND": 126.0}  # year-11 rollover, a vacancy tail in year 12
+    cs = []
+    for c in g.cohorts:
+        if c.cohort_id in exp:
+            x = exp[c.cohort_id]
+            yr = int((x - 1e-9) // 12) + 1
+            c = c.model_copy(update={"months_to_expiry": x, "bucket": yr, "cohort_id": f"{c.unit_type}|{yr}|{c.cohort_id}",
+                                     "renewal_prob": 0.0})
+        cs.append(c)
+    res = value_loan(g.model_copy(update={"cohorts": tuple(cs)}), sensitivities=False)
+    assert res.dcf.hold_extension_years == 1 and res.dcf.noi_terminal > 0
+    (f,) = [f for f in run_engine(res) if f.rule_code == "V-EN-24"]
+    assert f.threshold == 0.30 and f.observed > 0.30 and "once at most" in f.message

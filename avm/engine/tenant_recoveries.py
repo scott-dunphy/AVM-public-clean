@@ -285,7 +285,7 @@ def _calibration(inp: EngineInput, terms: list, nra: float):
         return 1.0, None, None, est, occ_rr, 0.0, None, stops
     adj = [i for i, (tn, s, _, st, src) in enumerate(terms)
            if own_terms(tn, inp) and s is RecoveryStructure.BASE_YEAR and src in ADJUSTABLE
-           and st is not None and st != INF]
+           and st is not None and st != INF and not tn.starts_later and not fixed(tn)]  # only stops base_at sees
     shift = 0.0
     if adj:
         def moved(dl):
@@ -327,7 +327,7 @@ def _terms(inp: EngineInput, nra: float, rec_opex: Sequence[float] | None, grid:
         share = _share(inp, tn, nra)
         if own_terms(tn, inp) and s is RecoveryStructure.BASE_YEAR:
             stop, src = tenant_stop(inp, tn, nra, rec_opex, grid)
-            if src in ADJUSTABLE and tn.billed_recoveries is not None and share > 0:
+            if src in ADJUSTABLE and tn.billed_recoveries is not None and share > 0 and not tn.starts_later:
                 # what the tenant is billed now implies its stop (lease-by-lease practice when no abstract gives it);
                 # its share of the lines recovered on their own (taxes) comes out of the bill first
                 billed = max(0.0, tn.billed_recoveries - share * recoveries.pass_through_base(inp))
@@ -385,7 +385,7 @@ def build(inp: EngineInput, grid: Grid, rec_opex: Sequence[float], rev: RevenueS
             terms="rent_roll" if own else "building", base_year=tn.base_year,
             stop=stop if stop is not None and stop != INF else None, stop_source=src, billed=tn.billed_recoveries,
             stop_estimated=st_est if (own and s is RecoveryStructure.BASE_YEAR and src in ADJUSTABLE
-                                      and st_est is not None and st_est != INF) else None,
+                                      and st_est is not None and st_est != INF and not tn.starts_later) else None,
             base_annual=_annual_at(inp, tn, s, share, stop, recoveries.rec_opex_base(inp)), by_period=tuple(vals)))
     rolled = [0.0] * K
     if rc.market_structure:  # rolled space by its unit type's market structure

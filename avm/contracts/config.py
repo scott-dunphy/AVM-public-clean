@@ -150,18 +150,19 @@ def _w(dcf: float, cap: float, index: float) -> dict[Approach, float]:
 
 
 DEFAULT_WEIGHTS: dict[PropertyType, dict[Approach, float]] = {
-    PropertyType.OFFICE: _w(0.50, 0.25, 0.25),
-    PropertyType.INDUSTRIAL: _w(0.45, 0.35, 0.20),
-    PropertyType.RETAIL: _w(0.45, 0.35, 0.20),
-    PropertyType.MALL: _w(0.55, 0.30, 0.15),
-    PropertyType.DATA_CENTER: _w(0.55, 0.30, 0.15),
-    PropertyType.MULTIFAMILY: _w(0.35, 0.45, 0.20),
-    PropertyType.SELF_STORAGE: _w(0.40, 0.40, 0.20),
-    PropertyType.SENIORS: _w(0.40, 0.40, 0.20),
+    PropertyType.OFFICE: _w(0.30, 0.40, 0.30),
+    PropertyType.INDUSTRIAL: _w(0.30, 0.40, 0.30),
+    PropertyType.RETAIL: _w(0.30, 0.40, 0.30),
+    PropertyType.MALL: _w(0.30, 0.40, 0.30),
+    PropertyType.DATA_CENTER: _w(0.30, 0.40, 0.30),
+    PropertyType.MULTIFAMILY: _w(0.30, 0.40, 0.30),
+    PropertyType.SELF_STORAGE: _w(0.30, 0.40, 0.30),
+    PropertyType.SENIORS: _w(0.30, 0.40, 0.30),
     PropertyType.HOTEL: _w(0.55, 0.45, 0.00),  # no NCREIF hotel index (user, 2026-11-27): index weight 0
-    PropertyType.OTHER: _w(0.45, 0.35, 0.20),  # H.2 #16: treated like a net-leased type
+    PropertyType.OTHER: _w(0.30, 0.40, 0.30),  # H.2 #16: treated like a net-leased type
 }
-"""Base weights dcf/cap/index by type (B.14 table)."""
+"""Base weights dcf/cap/index by type (B.14 table).  30% DCF, 40% direct cap, 30% index for every type with an
+index approach (user, 2026-11-28); hotel keeps no index weight."""
 
 DEFAULT_CONFIDENCE_DEDUCTIONS: tuple[ConfidenceDeduction, ...] = (
     ConfidenceDeduction(flag_code="V-IN-24", approach=Approach.DCF, deduction=0.10),

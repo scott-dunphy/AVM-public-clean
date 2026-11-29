@@ -132,20 +132,6 @@ def _calendar(debt: DebtResult) -> dict[str, Any]:
     return {"first": first, "m0": m0, "io_thru": io_thru, "elapsed0": elapsed0, "p": p}
 
 
-def _margin_at(t: LoanTerms, d: date) -> float:
-    """The loan's margin at ``d`` (the engine's ``FloatingPricer._base_spread`` without the Prime proxy): the spread,
-    or the latest spread step on or before ``d``."""
-    spread = t.spread.value if t.spread is not None else 0.0
-    best: date | None = None
-    for st in t.rate_steps:
-        if st.kind != "spread" or st.effective > d:
-            continue
-        if best is None or st.effective >= best:
-            best = st.effective
-            spread = st.value
-    return spread
-
-
 def _spread_bumps(t: LoanTerms) -> list[tuple[date, float]]:
     """The extension spread steps as ``(date, added spread)``: an exercised option starts on the maturity before it
     (the engine's ``_extension_plan`` chain) and adds its ``spread_step`` from that date (plan 3.3, P5)."""
@@ -223,8 +209,6 @@ def build(L: Layout, debt: DebtResult) -> None:
     first_start = s.periods[0].accrual_start
     base_bumps = sum(v for d_, v in bumps if d_ <= first_start)
     spread_base_wb = (s.spread_base if s.spread_base is not None else 0.0) - base_bumps
-    # Prime: the engine's base spread is the Prime proxy plus the loan margin; the proxy is what the steps add to
-    prime_proxy = (spread_base_wb - _margin_at(t, first_start)) if floating and t.index.value is RateIndex.PRIME else 0.0
     n_total = (t.amort_months.value // p) if t.amort_months is not None else 0
     for name in (LOAN, SCHEDULE):
         L.book.sheet(name)
@@ -264,7 +248,7 @@ def build(L: Layout, debt: DebtResult) -> None:
         L.inp_cell(ln, r, 1, val, fmt, key=key)
         L.text(ln, r, 2, "from the terms and the calendar")
     if floating:
-        idx_is_proxy = t.index.value in (RateIndex.PRIME, RateIndex.OTHER)
+        idx_is_proxy = t.index.value is RateIndex.OTHER  # Prime's index cell is implied Prime, so its floor applies
         reset_m = t.reset_months.value if t.reset_months is not None else p
         ra = t.assumed_amort_rate.value if t.assumed_amort_rate is not None else _first_amort_rate(s)
         float_inputs = [
@@ -274,7 +258,6 @@ def build(L: Layout, debt: DebtResult) -> None:
             ("All-in floor", "ln.allin", t.all_in_floor.value if t.all_in_floor is not None else -999.0, "rate4"),
             ("Rate cap", "ln.cap", t.rate_cap.value if t.rate_cap is not None else 999.0, "rate4"),
             ("Spread (base)", "ln.spread", spread_base_wb, "rate4"),
-            ("Prime proxy spread (added to each spread step)", "ln.pprox", prime_proxy, "rate4"),
             ("Reset periods", "ln.resetp", max(1, reset_m // p), "int"),
             ("Lookback days", "ln.lookback", t.lookback_days.value if t.lookback_days is not None else 0, "int"),
             ("Assumed amortization rate", "ln.ra", ra if ra is not None else 0.0, "rate4"),
@@ -286,7 +269,7 @@ def build(L: Layout, debt: DebtResult) -> None:
                 L.text(ln, r, 1, str(val))
             else:
                 L.inp_cell(ln, r, 1, val, fmt, key=key)
-            L.text(ln, r, 2, "from the curve (plan 3.4)" if key in ("ln.spread", "ln.pprox") else "from the terms")
+            L.text(ln, r, 2, "from the curve (plan 3.4)" if key == "ln.spread" else "from the terms")
     for i, st in enumerate(steps, start=1):
         kind = "Spread step" if floating else "Rate step"
         for lbl, key, val, fmt in ((f"{kind} {i} effective", f"ln.se{i}", date_serial(st.effective), "date"),
@@ -574,8 +557,8 @@ def _schedule_row(L: Layout, sch: str, r: int, k: int, pr, p: int, n_rows: int, 
     if floating:
         L.inp_cell(sch, r, 23, pr.index_rate if pr.index_rate is not None else 0.0, "rate4", key=f"ls.idx.{k}")
         spread: Any = Ref("ln.spread")
-        for i, _st in enumerate(steps, start=1):  # a spread step replaces the margin; Prime adds the proxy to it
-            spread = IF(c("start").ge(Ref(f"ln.se{i}")), Ref(f"ln.sv{i}") + Ref("ln.pprox"), spread)
+        for i, _st in enumerate(steps, start=1):  # a spread step replaces the margin (Prime's proxy is in the index cell)
+            spread = IF(c("start").ge(Ref(f"ln.se{i}")), Ref(f"ln.sv{i}"), spread)
         for j in range(1, n_bumps + 1):  # extension spread steps add to the spread from their date
             spread = spread + IF(c("start").ge(Ref(f"ln.bd{j}")), Ref(f"ln.bv{j}"), 0)
         L.f(sch, r, 24, spread, "rate4", key=f"ls.spr.{k}")
@@ -599,7 +582,8 @@ def _schedule_row(L: Layout, sch: str, r: int, k: int, pr, p: int, n_rows: int, 
     # then carried.  Fixed: re-sized on a rate change when recast is on.  Floating recast: re-sized at each reset.
     prev_s: Any = lit(0.0) if k == 1 else c("s", -1)
     n_left = Ref("ln.n") - c("elapsed")
-    first_pmt = IF(AND(Ref("ln.orig_on").eq(1), c("elapsed").gt(0), c("stepped").eq(0), c("dbefore").eq(0)),
+    first_pmt = IF(AND(Ref("ln.orig_on").eq(1), c("elapsed").gt(0), OR(c("stepped").eq(0), Ref("ln.recast").eq(0)),
+                       c("dbefore").eq(0)),
                    _size(Ref("ln.orig"), Ref("ln.rate"), Ref("ln.n"), None),
                    _size(c("begin"), c("rate"), n_left, None))
     recast_pmt = _size(c("begin"), c("rate"), n_left, None)

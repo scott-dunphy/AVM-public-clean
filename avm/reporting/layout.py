@@ -1433,8 +1433,14 @@ class Layout:
                 rr = self.next_row(sh)
                 self.label(sh, rr, 0, row.cohort_id)
                 self.static(sh, rr, 1, row.generation, "int")
+                last = not any(o.cohort_id == row.cohort_id and o.generation > row.generation for o in rows)
                 for t in range(1, self.K + 1):
-                    self.f(sh, rr, col0 + t - 1, self._block_expr(bkey, i, row, t), fmt,
+                    expr = self._block_expr(bkey, i, row, t)
+                    if bkey == "down" and last:  # vacant from the chain's last expiry to the horizon (revenue_leased)
+                        C = lambda dc, k=f"ro.{i}": Ref(k, dc=dc - 3)  # noqa: E731
+                        expr = expr + C(6) * C(20) * self.G(GrowthKey.MARKET_RENT, t) / 12 * overlap(
+                            C(17), Ref("in.K") * Ref("in.m"), self.P("ro.t", t), Ref("in.m"))
+                    self.f(sh, rr, col0 + t - 1, expr, fmt,
                            key=f"rb.{bkey}" if (i == 0 and t == 1) else None)
             if not rows:
                 rr = self.next_row(sh)
@@ -1684,7 +1690,8 @@ class Layout:
                     return Num(0)
                 return (Ref(f"co.{ci}.rent") / 12 * POWER(1 + C(27), self.P("ro.y", t) - 1)
                         * overlap(0, MIN(Ref(f"co.{ci}.fr"), C(17)), tt, m))
-            return C(6) * C(21) / 12 * overlap(C(16), C(16) + C(11), tt, m)
+            steps = MAX(0, INT(((tt - 0.5) * m - C(16)) / 12))
+            return C(6) * C(21) / 12 * POWER(1 + C(28), steps) * overlap(C(16), MIN(C(16) + C(11), C(17)), tt, m)
         if bkey == "down":
             if gen == 0:
                 return Num(0)
@@ -1854,10 +1861,11 @@ class Layout:
             power_scaled = ppt and ln.code is LineCode.POWER and self.dc_power
             for t in range(1, self.K + 1):
                 occ_t = self.P("cf.occupancy", t)
-                expr = Ref(k, dc=6) * Ref("in.delta") * self.G(ln.growth_key, t) * (
-                    (1 - Ref(k, dc=12)) + Ref(k, dc=12) * IF(occ_base.gt(0), occ_t / occ_base, 1))
-                if power_scaled:
-                    expr = expr * self.P("rc.power_ratio", t)
+                if power_scaled:  # the SF ratio moves it with occupancy; no variable share on top (opex.project_line)
+                    expr = Ref(k, dc=6) * Ref("in.delta") * self.G(ln.growth_key, t) * self.P("rc.power_ratio", t)
+                else:
+                    expr = Ref(k, dc=6) * Ref("in.delta") * self.G(ln.growth_key, t) * (
+                        (1 - Ref(k, dc=12)) + Ref(k, dc=12) * IF(occ_base.gt(0), occ_t / occ_base, 1))
                 self.f(sh, rr, col0 + t - 1, expr, "money", key="ox.line.0" if (i == 0 and t == 1) else None,
                        engine=self.lines.get(f"opex.{code}", (None,) * self.K)[t - 1] if f"opex.{code}" in self.lines else ...)
         self.section(sh, "Percent-of-EGI lines (management fee; never recoverable)")
@@ -1884,9 +1892,9 @@ class Layout:
             self.f(sh, rr, 2, Ref(f"in.ox.{ln.code.value}"), "money")
             self.inp_cell(sh, rr, 9, ln.pct_of_egi, "pct")
         rr = self.next_row(sh)
-        self.label(sh, rr, 0, "Management fee = phi x EGI_t")
+        self.label(sh, rr, 0, "Management fee = phi x MAX(0, EGI_t)")
         for t in range(1, self.K + 1):
-            self.f(sh, rr, col0 + t - 1, Ref("ox.phi") * self.P("cf.egi", t), "money", key="ox.fee" if t == 1 else None,
+            self.f(sh, rr, col0 + t - 1, Ref("ox.phi") * MAX(0, self.P("cf.egi", t)), "money", key="ox.fee" if t == 1 else None,
                    engine=self.lines["management_fee"][t - 1] if "management_fee" in self.lines else ...)
         self.section(sh, "Totals")
         nf = max(1, self.n_fixed)
@@ -2313,11 +2321,12 @@ class Layout:
                     self.f(sh, rr, 7, Ref("rc.stop0"), "money")
                 else:
                     self.f(sh, rr, 7, Ref("rc.stop0"), "money")
+                less = ", less the shift" if row.stop_estimated is not None else ""
                 self.text(sh, rr, 8, {"expense_stop": "printed stop $/SF x NRA", "statement_year": "statement pool of the base year",
-                                      "projected": "model pool of the base year", "backcast": "earliest known pool at opex growth, less the shift",
-                                      "forward": "latest known pool carried forward at opex growth, less the shift",
+                                      "projected": "model pool of the base year", "backcast": "earliest known pool at opex growth" + less,
+                                      "forward": "latest known pool carried forward at opex growth" + less,
                                       "billed": "RecOpex_base - billed / share",
-                                      "building": "building stop Stop_0" + (", less the shift" if own_j else "")}
+                                      "building": "building stop Stop_0" + less}
                            .get(row.stop_source or "", row.stop_source))
             self.text(sh, rr, 9, "; ".join(f"{c}: {a:,.0f}" for c, a in tn.cohort_areas.items()))
             if row.billed is not None:
@@ -2673,7 +2682,8 @@ class Layout:
             "money", ip.other_income_base if ip else ...)
         row("Rev_ip", "ip.rev", total([Ref(k) for k in comp_keys]), "money", ip.rev_in_place if ip else ...)
         row("Credit loss = cl x Rev_ip", "ip.cl", Ref("as.credit_loss_pct") * Ref("ip.rev"), "money", ip.credit_loss if ip else ...)
-        row("Management fee = phi x (Rev_ip - CL)", "ip.fee", Ref("ox.phi") * (Ref("ip.rev") - Ref("ip.cl")), "money",
+        row("Management fee = phi x MAX(0, Rev_ip - CL)", "ip.fee", Ref("ox.phi") * MAX(0, Ref("ip.rev") - Ref("ip.cl")),
+            "money",
             ip.management_fee if ip else ...)
         row("Fixed base opex (statement)", "ip.fixed", Ref("ox.fixedbase"), "money", ip.fixed_opex if ip else ...)
         row("NOI in place", "ip.noi", Ref("ip.rev") - Ref("ip.cl") - Ref("ip.fixed") - Ref("ip.fee"), "money",
@@ -2696,8 +2706,8 @@ class Layout:
             self.inp_cell(sh, rr, 2, ip.cap_rate if ip else None, "rate", key="ip.cap", override=src is CapSource.OVERRIDE)
         self.book.name("Rate_CapInPlace", sh, rr, 2)
         ci_amt, ci_x = self.col_range("in.ci.amt", self.n_ci), self.col_range("in.ci.x", self.n_ci)
-        row("Capital deduction (scheduled items in [0, window) months)", "ip.deduct",
-            SUMPRODUCT(ci_x.ge(0) * ci_x.lt(Ref("in.deduct_window")) * ci_amt), "money", ip.cap_deduct if ip else ...)
+        row("Capital deduction (scheduled items before month window; earlier dates included, as DCF period 1)",
+            "ip.deduct", SUMPRODUCT(ci_x.lt(Ref("in.deduct_window")) * ci_amt), "money", ip.cap_deduct if ip else ...)
         row("NOI / cap - deduction (0 if cap <= 0)", "ip.raw",
             IF(Ref("ip.cap").gt(0), Ref("ip.noi_cap") / Ref("ip.cap") - Ref("ip.deduct"), 0), "money")
         val_eng = ip.value if ip is not None and ip.value is not None else ...

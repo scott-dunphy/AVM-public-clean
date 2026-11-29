@@ -3,7 +3,7 @@
     "loan_id": "office_001",
     "as_of": "2026-09-30",
     "engine_version": "0.1.0-sample-not-engine",
-    "input_hash": "ce5de50a02d5d7dba95456ba102e4dcfe4aa351e0f6b564e99def4b4193182f0",
+    "input_hash": "501560011e72e515b9d49026dc2eac6e678bde24933f1e1977318de93e445639",
     "config_hash": null,
     "run_at": null,
     "status": "OK"
@@ -2312,9 +2312,9 @@
       }
     },
     "weights": {
-      "dcf": 0.5,
-      "cap": 0.25,
-      "index": 0.25
+      "dcf": 0.3,
+      "cap": 0.4,
+      "index": 0.3
     },
     "confidence": {
       "dcf": 1.0,
@@ -2343,7 +2343,7 @@
         "approach": null
       }
     ],
-    "input_hash": "ce5de50a02d5d7dba95456ba102e4dcfe4aa351e0f6b564e99def4b4193182f0"
+    "input_hash": "501560011e72e515b9d49026dc2eac6e678bde24933f1e1977318de93e445639"
   },
   "schedule": {
     "periods": [
@@ -3040,28 +3040,28 @@
       {
         "approach": "dcf",
         "value": 12285739.58057709,
-        "base_weight": 0.5,
+        "base_weight": 0.3,
         "confidence": 1.0,
-        "weight": 0.5
+        "weight": 0.3
       },
       {
         "approach": "cap",
         "value": 11672153.846153846,
-        "base_weight": 0.25,
+        "base_weight": 0.4,
         "confidence": 1.0,
-        "weight": 0.25
+        "weight": 0.4
       },
       {
         "approach": "index",
         "value": 11199368.183232045,
-        "base_weight": 0.25,
+        "base_weight": 0.3,
         "confidence": 1.0,
-        "weight": 0.25
+        "weight": 0.3
       }
     ],
-    "value": 11860750.297635019,
-    "value_rounded": 11861000.0,
-    "dispersion": 0.09159381743005443
+    "value": 11714393.86760428,
+    "value_rounded": 11714000.0,
+    "dispersion": 0.09273816551015629
   },
   "bridge": {
     "mode": "full",
@@ -3104,13 +3104,13 @@
       {
         "n": 6,
         "label": "Property-specific yield and reconciliation (closure)",
-        "amount": -281336.52407040633,
-        "amount_rounded": -281337.0,
-        "cumulative": 860750.2976350188
+        "amount": -427692.95410114527,
+        "amount_rounded": -427693.0,
+        "cumulative": 714393.8676042799
       }
     ],
     "v0": 11000000.0,
-    "v1": 11860750.297635019,
+    "v1": 11714393.86760428,
     "check": 0.0,
     "state0": {
       "occ": 0.85,
@@ -3125,7 +3125,7 @@
       "rev_occ": 35.1795,
       "other": 60000.0,
       "opex": 684015.4,
-      "cap": 0.06602993742783368,
+      "cap": 0.06685489738959627,
       "quantity": 50000.0
     },
     "dcap_ncreif": -0.0005000000000000004

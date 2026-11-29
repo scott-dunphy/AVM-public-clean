@@ -310,6 +310,7 @@ def engine_trigger(code: str, b: EngineResult) -> EngineResult:
         "V-EN-18": setk("inputs", "base_period", "recoveries", lambda x: x * 1.5),  # model 1/3 below the trailing 12
         "V-EN-19": tenants_off,  # used basis differs from the configured one
         "V-EN-20": setk("dcf", "hold_extension_years", 1),
+        "V-EN-24": setk("dcf", "noi_terminal", -1.0),
         "V-EN-23": setk("index_error", "no NCREIF series for the CBSA at the origination date"),
     }
     return _res(b, fns[code])

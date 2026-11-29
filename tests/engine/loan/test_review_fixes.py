@@ -30,7 +30,8 @@ def test_prime_adds_the_loan_margin_on_top_of_the_proxy():
     # flat 4% forward; the Prime proxy is 7.20% - 4.00% = 3.20% of spread, so the first row is 4% + 3.20% + 1.00%
     s = build_schedule(_prime())
     assert s.periods[0].rate == pytest.approx(0.082, abs=TOL)
-    assert s.spread_base == pytest.approx(0.042, abs=TOL)  # proxy plus margin, what the workbook starts from
+    assert s.spread_base == pytest.approx(0.01, abs=TOL)  # the margin; the proxy is in the index (implied Prime)
+    assert s.periods[0].index_rate == pytest.approx(0.072, abs=TOL)
 
 
 def test_prime_without_a_margin_is_the_proxy_alone():

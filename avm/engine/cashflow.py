@@ -118,7 +118,7 @@ def build(inp: EngineInput, grid: Grid, rev: RevenueSchedule) -> CashFlow:
     cl = [cl_pct * (basis[t] - tv[t]) for t in range(K)]
     egi = [base[t] - free[t] + rec[t] + power[t] + oi_total[t] - gv[t] - cl[t] for t in range(K)]
     phi = opex.fee_pct(inp)
-    fee = [phi * e for e in egi]
+    fee = [phi * max(0.0, e) for e in egi]  # a negative EGI (deep vacancy, free rent) earns no fee, never pays one
     fixed_total = [sum(v[t] for v in projected.values()) for t in range(K)]
     total_opex = [fixed_total[t] + fee[t] for t in range(K)]
     noi = [egi[t] - total_opex[t] for t in range(K)]
