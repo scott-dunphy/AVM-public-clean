@@ -318,7 +318,7 @@ def create_app(
     # ------------------------------------------------------------ pages and assets
     @app.get("/", include_in_schema=False)
     def home():
-        return RedirectResponse("/valuations", status_code=307)
+        return RedirectResponse("/monitor", status_code=307)
 
     def page(name: str) -> HTMLResponse:
         return HTMLResponse(_static_text(PAGES[name]).replace("{{FOOTER}}", FOOTER_NOTE))
@@ -548,6 +548,24 @@ def create_app(
                              "points_medium": WEIGHTS[m][0], "points_high": WEIGHTS[m][1]} for m in THRESHOLDS]}
 
     assessments: dict[str, Any] = {"stamp": None, "by_loan": {}}
+    val_summary_cache: dict[str, Any] = {"stamp": None, "by_loan": {}}
+
+    def cached_val_map() -> dict[str, dict[str, Any]]:
+        """Cache latest valuation summaries across keystrokes; invalidate on run DB or batch file changes."""
+        from avm.monitor.detail import latest_valuations_map
+
+        with db.read() as con:
+            db_sig = (
+                con.execute("SELECT MAX(id), COUNT(*) FROM runs").fetchone(),
+                con.execute("SELECT COUNT(*) FROM run_files WHERE kind = 'workbook'").fetchone(),
+            )
+        docs = documents.list("batches/")
+        fs_sig = tuple((d.key, d.size, d.modified) for d in docs
+                       if d.key.endswith(".xlsx") or "/single/" in d.key)
+        stamp = (db_sig, fs_sig)
+        if val_summary_cache["stamp"] != stamp:
+            val_summary_cache.update(stamp=stamp, by_loan=latest_valuations_map(db, documents))
+        return val_summary_cache["by_loan"]
 
     def history_stamp() -> tuple:
         """Changes whenever document history is recorded (and each day, for the data-age check)."""
@@ -573,6 +591,7 @@ def create_app(
         from avm.monitor.metrics import history_loan_ids
 
         names = {d["loan_id"]: d for d in api_loans()["loans"]}
+        val_map = cached_val_map()
         ql = q.strip().lower()
         rows = []
         stamp = history_stamp()
@@ -582,14 +601,21 @@ def create_app(
                 continue  # the search narrows the list before any loan is assessed
             a = cached_assessment(lid, stamp)
             ptype = info.get("property_type") or a.get("property_type") or ""
+            lv = val_map.get(lid) or {}
             rows.append({"loan_id": lid, "property_name": info.get("property_name") or "", "property_type": ptype,
                          "rating": a["rating"], "band": a["band"], "latest": a["latest"],
+                         "latest_value": lv.get("value_reconciled"),
+                         "latest_value_as_of": lv.get("as_of"),
+                         "implied_cap": lv.get("implied_cap"),
+                         "workbook_url": lv.get("workbook_url"),
                          "flags": [{k: f[k] for k in ("metric", "label", "severity", "value_text")} for f in a["flags"]],
                          "noi_yoy": next((c["value"] for c in a["checks"] if c["metric"] == "noi_yoy"), None),
                          "occupancy_change": next((c["value"] for c in a["checks"]
                                                    if c["metric"] == "occupancy_change"), None),
                          "rollover_12m": (a["rollover"] or {}).get("share_12m"),
                          "rollover_sf_12m": (a["rollover"] or {}).get("sf_share_12m"),
+                         "walt_years": (a["rollover"] or {}).get("walt_years"),
+                         "mtm_spread": (a["rollover"] or {}).get("mtm_spread"),
                          "has_history": bool(a["trailing_12"] or a["rent_rolls"] or a["appraisal"])})
         types = sorted({r["property_type"] for r in rows if r["property_type"]})
         if min_rating:
@@ -605,6 +631,7 @@ def create_app(
 
     @app.get("/api/monitor/loans/{loan_id}")
     def api_monitor_loan(loan_id: str):
+        from avm.monitor.detail import latest_valuation, loan_summary
         from avm.monitor.metrics import loan_assessment
 
         _check_loan(loan_id)
@@ -612,6 +639,8 @@ def create_app(
         info = next((d for d in api_loans()["loans"] if d["loan_id"] == loan_id), {})
         a["property_name"] = info.get("property_name") or ""
         a["property_type"] = info.get("property_type") or a.get("property_type") or ""
+        a["latest_valuation"] = latest_valuation(db, documents, loan_id)
+        a["loan_summary"] = loan_summary(db, loan_id)
         return a
 
     @app.get("/api/monitor/loans/{loan_id}/statements")
@@ -626,12 +655,12 @@ def create_app(
         return statements(db, loan_id, size_sf=s[0] if s else None, units=s[1] if s else None)
 
     @app.get("/api/monitor/loans/{loan_id}/rent-rolls")
-    def api_monitor_rent_rolls(loan_id: str):
+    def api_monitor_rent_rolls(loan_id: str, from_date: str = "", to_date: str = ""):
         """Every rent roll with its tenants and statistics, and the tenant changes between rolls."""
         from avm.monitor.detail import rent_rolls
 
         _check_loan(loan_id)
-        return rent_rolls(db, loan_id)
+        return rent_rolls(db, loan_id, from_date=from_date or None, to_date=to_date or None)
 
     @app.get("/api/monitor/loans/{loan_id}/loan")
     def api_monitor_loan(loan_id: str):

@@ -3,56 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loan monitor: loan</title>
+<title>Loan workspace</title>
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body class="dash">
 <header class="top"><div class="wrap">
   <span class="brand">MetLife Investment Management<small>Collateral valuation</small></span>
   <nav>
+    <a href="/monitor" aria-current="page">Portfolio</a>
+    <span class="nav-sep" aria-hidden="true"></span>
     <a href="/valuate">Value a loan</a>
-    <a href="/valuations">Valuations</a>
     <a href="/batches">Batches</a>
+    <a href="/valuations">Valuations</a>
     <a href="/flags">Flags</a>
-    <a href="/monitor" aria-current="page">Loan monitor</a>
-    <a href="/assumptions">Assumption library</a>
+    <span class="nav-sep" aria-hidden="true"></span>
+    <a href="/assumptions">Assumptions</a>
+    <a href="/rent-index">Rent growth</a>
   </nav>
 </div></header>
 <main><div class="wrap">
-  <p class="muted"><a href="/monitor">All loans</a></p>
-  <form id="jump" class="controls">
-    <label>Go to loan <input id="jump-q" list="loan-ids" type="search" placeholder="Loan ID or name" autocomplete="off"></label>
-    <datalist id="loan-ids"></datalist>
-    <button type="submit">Open</button>
-  </form>
+  <div class="loan-toolbar">
+    <p class="muted"><a href="/monitor">All loans</a></p>
+    <form id="jump" class="controls">
+      <label>Switch loan <input id="jump-q" list="loan-ids" type="search" placeholder="Loan ID or name" autocomplete="off"></label>
+      <datalist id="loan-ids"></datalist>
+      <button type="submit">Open</button>
+    </form>
+  </div>
   <div id="status"></div>
   <div id="head"></div>
-  <div class="tabs" role="tablist" aria-label="Loan dashboard">
-    <button type="button" role="tab" id="t-overview" aria-controls="tab-overview" data-tab="overview">Overview</button>
+  <div class="tabs" role="tablist" aria-label="Loan workspace">
+    <button type="button" role="tab" id="t-overview" aria-controls="tab-overview" data-tab="overview">Summary</button>
+    <button type="button" role="tab" id="t-tenancy" aria-controls="tab-tenancy" data-tab="tenancy">Tenancy &amp; rollover</button>
     <button type="button" role="tab" id="t-statements" aria-controls="tab-statements" data-tab="statements">Operating statements</button>
-    <button type="button" role="tab" id="t-rentrolls" aria-controls="tab-rentrolls" data-tab="rentrolls">Rent rolls</button>
     <button type="button" role="tab" id="t-valuations" aria-controls="tab-valuations" data-tab="valuations">Valuations</button>
-    <button type="button" role="tab" id="t-mla" aria-controls="tab-mla" data-tab="mla">Appraisal MLA</button>
-    <button type="button" role="tab" id="t-schedule" aria-controls="tab-schedule" data-tab="schedule">Rent schedule</button>
     <button type="button" role="tab" id="t-loan" aria-controls="tab-loan" data-tab="loan">Loan</button>
   </div>
+  <section id="tab-tenancy" role="tabpanel" aria-labelledby="t-tenancy" class="hidden"></section>
   <section id="tab-statements" role="tabpanel" aria-labelledby="t-statements" class="hidden"></section>
-  <section id="tab-rentrolls" role="tabpanel" aria-labelledby="t-rentrolls" class="hidden"></section>
   <section id="tab-valuations" role="tabpanel" aria-labelledby="t-valuations" class="hidden"></section>
-  <section id="tab-mla" role="tabpanel" aria-labelledby="t-mla" class="hidden"></section>
-  <section id="tab-schedule" role="tabpanel" aria-labelledby="t-schedule" class="hidden"></section>
   <section id="tab-loan" role="tabpanel" aria-labelledby="t-loan" class="hidden"></section>
   <section id="tab-overview" role="tabpanel" aria-labelledby="t-overview">
-  <section id="flags"></section>
-  <h2>Operating performance</h2>
-  <div id="charts-ops" class="chart-grid"></div>
-  <h2>Occupancy and rent</h2>
-  <div id="charts-roll" class="chart-grid"></div>
-  <section id="leases"></section>
-  <h2>All checks</h2>
-  <div id="checks"></div>
-  <h2>Figures</h2>
-  <div id="tables"></div>
+    <section id="flags"></section>
+    <h2>Performance &amp; leasing pulse</h2>
+    <div id="charts-ops" class="chart-grid"></div>
+    <div id="charts-roll" class="chart-grid"></div>
+    <section id="leases"></section>
+    <section id="appraisal-summary"></section>
+    <details class="block" id="checks-fold">
+      <summary id="checks-summary">All surveillance checks</summary>
+      <div id="checks"></div>
+    </details>
+    <details class="block" id="tables-fold">
+      <summary>Source trailing-12 statements &amp; rent rolls</summary>
+      <div id="tables"></div>
+    </details>
   </section>
 </div></main>
 <footer><div class="wrap">{{FOOTER}}</div></footer>

@@ -262,8 +262,8 @@ def tornado(inp: EngineInput, base: EngineResult, deps=None) -> tuple[TornadoRow
 
 
 def index_alt(inp: EngineInput, base: EngineResult, index_fn) -> tuple[IndexAltRow, ...]:  # noqa: ANN001
-    """Alternative indexed values (needs ``index_fn``, origination and a series)."""
-    if index_fn is None or inp.origination is None or inp.ncreif is None:
+    """Alternative indexed values (needs ``index_fn``, origination on/before as-of, and a series)."""
+    if index_fn is None or inp.origination is None or inp.ncreif is None or inp.origination.date > inp.as_of:
         return ()
     cfg = inp.settings.index
     ser = inp.ncreif

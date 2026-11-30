@@ -54,15 +54,20 @@ POWER_KEY = "power_reimbursement"
 def ncreif_cap_delta(series: IndexSeries, d0: date, as_of: date) -> float | None:
     """``ncreif_cap(q1) − ncreif_cap(q0)``; q1 = as-of quarter capped at the last published one.
 
-    ``None`` when the series does not contain ``q0`` or any quarter <= q1.
+    ``None`` when ``as_of < d0``, ``q1 < q0`` (origination quarter not yet published), or the series does not
+    contain ``q0`` or any quarter in ``[q0, q1]``.
     """
+    if as_of < d0:
+        return None
     q0 = quarter_of(d0)
     q1 = min(quarter_of(as_of), series.last_published)
+    if q1 < q0:
+        return None
     qs = series.quarters
     if q0 not in qs:
         return None
     i0 = qs.index(q0)
-    cands = [i for i, q in enumerate(qs) if q <= q1]
+    cands = [i for i, q in enumerate(qs) if q0 <= q <= q1]
     if not cands:
         return None
     i1 = max(cands)

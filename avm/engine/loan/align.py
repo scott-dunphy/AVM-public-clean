@@ -59,8 +59,9 @@ def align(schedule: LoanSchedule, grid: Grid) -> DebtAligned:
         running = end_bal.get(t, running)
         ds, i_, pr, bl = sums.get(t, [0.0, 0.0, 0.0, 0.0])
         periods.append(DebtByPeriod(t=t, debt_service=ds, interest=i_, principal=pr, balloon=bl, end_balance=running))
-    # a row is attributed by its last accrued day, so a maturity on the day after the horizon is inside it
-    beyond = schedule.maturity_date - timedelta(days=1) > grid.periods[-1].end
+    # a row is attributed by its last accrued day, so a maturity on the day after the horizon is inside it;
+    # an early payoff inside the horizon also leaves no balance beyond the horizon
+    beyond = schedule.maturity_date - timedelta(days=1) > grid.periods[-1].end and matures_in is None
     return DebtAligned(
         frequency=grid.frequency, hold_years=grid.hold_years, analysis_start=grid.analysis_start, pre_grid=pre,
         periods=tuple(periods), balance_at_horizon=(balance_at_k if beyond else None),

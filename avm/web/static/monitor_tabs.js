@@ -1,31 +1,76 @@
-// Loan dashboard tabs: operating statement history, rent roll history, valuation history and the appraisal's market
-// leasing assumptions and the rent roll's printed rent schedules (each loaded on first open).
+// Loan workspace tabs: Tenancy & rollover hub (rollover wall, WALT/MTM/concentration trends,
+// period-pair tenancy diffs, searchable/sortable rent roll explorer, printed schedules, appraisal MLA),
+// Operating statements, Valuations, and Loan terms & schedule (each loaded on first open).
 "use strict";
 (() => {
   const { api, el, clear, money, pct, table, showError, text } = AVM;
-  const { lineChart, usdShort, pctShort } = MON;
+  const { lineChart, rolloverWallChart, usdShort, pctShort } = MON;
   const loanId = decodeURIComponent(window.location.pathname.split("/").filter(Boolean)[1] || "");
   const base = `/api/monitor/loans/${encodeURIComponent(loanId)}`;
   const loaded = {};
-  const TABS = ["overview", "statements", "rentrolls", "valuations", "mla", "schedule", "loan"];
+  const TABS = ["overview", "tenancy", "statements", "valuations", "loan"];
+  const LEGACY_TAB = { rentrolls: "tenancy", mla: "tenancy", schedule: "tenancy" };
 
   const signed = (v, d = 1) => v === null || v === undefined ? "" : (v >= 0 ? "+" : "") + (v * 100).toFixed(d) + "%";
+  const signedPts = (v, d = 1) => v === null || v === undefined ? "" : (v >= 0 ? "+" : "") + (v * 100).toFixed(d) + " pts";
+  const signedMoney = (v) => v === null || v === undefined ? "" : (Math.abs(v) < 0.5 ? "$0" : (v > 0 ? "+" : "-") + money(Math.abs(v)));
+  const signedSf = (v) => v === null || v === undefined ? "" : (Math.abs(v) < 0.5 ? "0 SF" : (v > 0 ? "+" : "-") + Math.round(Math.abs(v)).toLocaleString("en-US") + " SF");
   const usd2 = (v) => v === null || v === undefined ? "" : "$" + Number(v).toFixed(2);
-  const card = (n, l) => el("div", { class: "card" }, el("div", { class: "n" }, n || "–"), el("div", { class: "l" }, l));
+  const sfFmt = (v) => (v === null || v === undefined || v === "" ? "" : Math.round(Number(v)).toLocaleString("en-US"));
+  const card = (n, l, sub, cls) => el("div", { class: "card" },
+    el("div", { class: cls ? `n ${cls}` : "n" }, n || "–"),
+    el("div", { class: "l" }, l),
+    sub ? el("div", { class: "sub" }, sub) : null);
   const moveCls = (v, worseIfUp) => v === null || v === undefined || Math.abs(v) < 0.05 ? "num" :
     ((v > 0) !== Boolean(worseIfUp) ? "num up" : "num down") + (Math.abs(v) >= 0.15 ? " mover" : "");
   const isCost = (code, section) => section === "opex" || code === "total_opex" || ["vacancy_loss", "credit_loss", "concessions"].includes(code);
   const pretty = (code) => (code || "").split("_").join(" ");
 
+  function yearsBetween(a, b) {
+    if (!a || !b) return null;
+    const da = Date.parse(String(a).slice(0, 10)), db = Date.parse(String(b).slice(0, 10));
+    if (Number.isNaN(da) || Number.isNaN(db)) return null;
+    return (db - da) / (365.25 * 86400000);
+  }
+
+  let overviewCache = null;
+  async function mlaFull() {
+    if (overviewCache === null) {
+      overviewCache = await (window.AVM_LOAN_OVERVIEW || api(base));
+    }
+    return overviewCache;
+  }
+
   // ------------------------------------------------------------ tabs
-  function show(tab) {
+  let pendingAnchor = null;
+  function show(rawTab) {
+    let tab = rawTab;
+    if (rawTab in LEGACY_TAB) {
+      pendingAnchor = rawTab === "mla" ? "sec-mla" : rawTab === "schedule" ? "sec-schedule" : null;
+      tab = LEGACY_TAB[rawTab];
+    }
     if (!TABS.includes(tab)) tab = "overview";
     for (const t of TABS) {
-      document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
-      document.getElementById(`t-${t}`).setAttribute("aria-selected", String(t === tab));
+      const panel = document.getElementById(`tab-${t}`);
+      const btn = document.getElementById(`t-${t}`);
+      if (panel) panel.classList.toggle("hidden", t !== tab);
+      if (btn) btn.setAttribute("aria-selected", String(t === tab));
     }
-    if (tab !== "overview" && !loaded[tab]) { loaded[tab] = true; ({ statements, rentrolls, valuations, mla, schedule, loan })[tab](); }
+    if (tab !== "overview" && !loaded[tab]) {
+      loaded[tab] = true;
+      ({ tenancy, statements, valuations, loan })[tab]();
+    } else if (pendingAnchor) {
+      openSection(pendingAnchor);
+      pendingAnchor = null;
+    }
     history.replaceState(null, "", window.location.pathname + window.location.search + (tab === "overview" ? "" : "#" + tab));
+  }
+
+  function openSection(id) {
+    const node = document.getElementById(id);
+    if (!node) return;
+    if (node.tagName === "DETAILS") node.open = true;
+    node.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   // ------------------------------------------------------------ operating statements
@@ -64,9 +109,8 @@
     }
     box.appendChild(grid);
 
-    // line items over time
     const ends = s.trailing_12_ends.slice(-6);
-    const cols = [{ key: "line_code", label: "Line", cls: "label", fmt: (v, r) => el("span", { class: ["egi", "noi", "total_opex"].includes(v) ? "mover" : null }, pretty(v)) },
+    const cols = [{ key: "line_code", label: "Line", cls: "label", fmt: (v) => el("span", { class: ["egi", "noi", "total_opex"].includes(v) ? "mover" : null }, pretty(v)) },
       ...ends.map((e) => ({ key: e, label: `T12 to ${e}`, num: true, fmt: (v, r) => money(r.values[e]) }))];
     if (s.same_months) {
       cols.push({ key: "recent", label: `${s.same_months.months} mo to ${s.same_months.to}`, num: true, fmt: (v) => money(v) });
@@ -78,7 +122,6 @@
     box.appendChild(el("h3", {}, "Line items over time"));
     box.appendChild(el("p", { class: "muted" }, "Each line as coded, summed over each trailing 12. Changes of 15% or more are in bold; green is better, red worse."));
     const t = table(cols, s.line_history, { kind: "wide", label: "Line items over time" });
-    // colour the change column after rendering (worse = cost up or revenue down)
     t.querySelectorAll("tbody tr").forEach((tr, i) => {
       const r = s.line_history[i]; if (!r) return;
       const v = s.same_months ? r.recent_yoy : r.yoy;
@@ -135,17 +178,7 @@
     }
   }
 
-  // ------------------------------------------------------------ appraisal market leasing assumptions
-  // As the appraisal states them (as read). v2: profiles x terms, the assignments, and the rent-roll match. The terms
-  // are used by the valuation when the appraisal toggles are on (Value a Loan / batch settings); v1 rows are recorded only.
-  let mlaPayload = null;  // cached only once loaded: a failed load is retried, never shown as "none"
-  async function mlaFull() {
-    if (mlaPayload === null) mlaPayload = await api(base);
-    return mlaPayload;
-  }
-  async function mlaData() {
-    return (await mlaFull()).appraisal_mla || [];
-  }
+  // ------------------------------------------------------------ appraisal market leasing assumptions (v2 + v1)
   const MLA_LABELS = {
     market_rent: "Market rent", market_rent_growth: "Market rent growth", rent_escalation: "Rent escalation",
     renewal_probability: "Renewal probability", renewal_rent_adjustment: "Renewal rent vs market",
@@ -175,7 +208,6 @@
     if (e.unit === "sf") return e.value.toLocaleString("en-US") + " SF";
     return e.value.toLocaleString("en-US", { maximumFractionDigits: 2 });
   }
-  // v2: a suite's tooltip is the terms of the profile it was matched to (the same cells as the profile grid)
   function mlaSuiteTip(d, suite) {
     if (!d || !(d.mla_matches || []).length) return "";
     const m = d.mla_matches.find((x) => x.suite_id === suite);
@@ -186,7 +218,6 @@
     const cells = [...profileCells(p, termIndex(d)).values()].filter((c) => !IDENT_KEYS.includes(c.key));
     return [`Appraisal MLA profile: ${p.label || p.profile_id}`, `Match: ${how}`].concat(cells.map((c) => `${c.label}: ${c.text}`)).join("\n");
   }
-  // A tenant's tooltip: the appraisal's assumptions for the tenant's space type (both MetIQ's classification).
   function mlaTooltip(entries, spaceType) {
     const mine = entries.filter((e) => spaceType && e.space_type === spaceType);
     if (!mine.length) return entries.length ? `No appraisal leasing assumptions for ${spaceType || "this space"}` : "";
@@ -195,7 +226,6 @@
       .map((n) => mine.find((e) => e.space_type_label === l && e.name === n))
       .filter(Boolean).map((e) => `${MLA_LABELS[e.name]}: ${mlaValue(e)}`)).join("\n")).join("\n\n");
   }
-  // one term's cell: "6% yrs 1-5 / 3% yrs 6-10" when stepped, the plain value when it covers the whole term (0 = whole term)
   function mlaStepped(rows) {
     const sorted = [...rows].sort((x, y) => (x.from_year || 0) - (y.from_year || 0));
     const whole = (e) => !e.from_year && !e.to_year;
@@ -209,8 +239,6 @@
   const mlaTip = (o) => (o && o.page ? `page ${o.page}${o.quote ? ": " + o.quote : ""}` : "");
   const sfText = (v) => (v === null || v === undefined || v === "" ? "" : Number(v).toLocaleString("en-US") + " SF");
 
-  // ------------------------------------------------------------ profiles (v2: 2026-11-26 simplified)
-  // Plain-English match statuses and sources (the raw value stays in the tooltip)
   const MATCH_LABELS = {
     named_suite: "Appraisal names the suite", named_tenant: "Appraisal names the tenant", floor: "By floor",
     size_band: "By suite size", space_type: "Only profile for its space type", retail_role: "By retail role",
@@ -221,10 +249,10 @@
     space_type_join: "Matched by space type", none: "Not matched" };
   const sourceLabel = (s) => SOURCE_LABELS[s] || s || "";
   const BASIS_LABELS = { dcf_input: "DCF input table", conclusion: "Narrative conclusion" };
-  const IDENT_KEYS = ["#space", "#floors", "#size", "#area"];  // identify a profile: never folded into "same for all"
+  const IDENT_KEYS = ["#space", "#floors", "#size", "#area"];
   const IDENT_LABELS = { "#space": "Space type", "#floors": "Floors", "#size": "Suite size", "#area": "Area" };
   const termIndexCache = new WeakMap();
-  function termIndex(d) {  // profile_id -> term name -> the rows (cached per payload)
+  function termIndex(d) {
     if (termIndexCache.has(d)) return termIndexCache.get(d);
     const idx = new Map();
     for (const t of d.appraisal_mla_terms || []) {
@@ -236,8 +264,6 @@
     termIndexCache.set(d, idx);
     return idx;
   }
-  // One profile's cells by key: {key, label, text, tip}. Blank cells are left out. Recovery type and structure are one
-  // cell: the printed text, with the normalised structure in parentheses when both exist.
   function profileCells(p, idx) {
     const byName = idx.get(p.profile_id) || new Map();
     const cells = new Map();
@@ -263,7 +289,6 @@
     }
     return cells;
   }
-  // Profiles sort by their lowest assignment row, then floors, then label. A profile with no assignment sorts last.
   function sortProfiles(profiles, assigns) {
     const minRow = new Map();
     for (const a of assigns) {
@@ -278,9 +303,6 @@
       return byText(x.floors, y.floors) || byText(x.label || x.profile_id, y.label || y.profile_id);
     });
   }
-  // Splits the leased profiles' rows. "Same for all": a row every leased profile states the same way, none blank (the
-  // identity rows never fold). "Market rent, renewal" is "same as market rent" when it equals market rent in every
-  // profile. What is left is a grid: one row per profile, one column per row that differs.
   function splitRows(leased, idx) {
     const cellsOf = new Map(leased.map((p) => [p.profile_id, profileCells(p, idx)]));
     const cell = (p, k) => cellsOf.get(p.profile_id).get(k);
@@ -310,16 +332,12 @@
     const cols = varying.filter((k) => leased.some((p) => cell(p, k))).map((k) => ({ key: k, label: labelOf(k) }));
     return { same, cols, cellsOf };
   }
-  // A list of rows (label, text, tip) as a two-column table; the tip is the page and quote
   function valueList(rows, label) {
     return table([
       { key: "label", label: "Assumption", cls: "label" },
       { key: "text", label: "Value", fmt: (v, r) => (r.tip ? el("span", { title: r.tip }, v) : v) },
     ], rows, { kind: "summary", label });
   }
-  // Suite to profile: the rent-roll suites (mla_matches) left-joined to the appraisal's assignments on the exact suite
-  // id; the assignments with no rent-roll suite follow under "In the appraisal only". Vacant, at expiry and source show
-  // as columns only when they vary (a blank counts as a value); otherwise one caption says them.
   function suiteTable(box, d, tenants) {
     const profileName = new Map((d.appraisal_mla_profiles || []).map((p) => [p.profile_id, p.label || p.profile_id]));
     const pl = (id) => (id ? profileName.get(id) || id : "");
@@ -339,7 +357,6 @@
       profile: pl(a.profile_id) || "No profile", how: "", note: "No rent-roll suite with this id" }));
     const all = matched.concat(only);
     const distinct = (vals) => [...new Set(vals)];
-    // a suite with no assignment has no value to vary: only the assigned suites count (the caption says so)
     const assigned = all.filter((r) => r.a);
     const unassigned = assigned.length < all.length;
     const where = unassigned ? " (where the appraisal assigns the suite)" : "";
@@ -354,7 +371,6 @@
       { key: "suite", label: "Suite", cls: "label", fmt: (v, r) => el("span", { title: r.a ? mlaTip(r.a) : "" }, v) },
       { key: "tenant", label: "Tenant", cls: "mid" },
     ];
-    // Floor only when some row has one (an empty column is noise).
     if (all.some((r) => r.floor)) cols.push({ key: "floor", label: "Floor" });
     cols.push(
       { key: "area", label: "Area (SF)", num: true, fmt: (v) => (v ? Number(v).toLocaleString("en-US") : "") },
@@ -362,11 +378,10 @@
       { key: "how", label: "How matched", fmt: (v, r) => (r.m ? el("span", { title: `Match: ${r.m.status}` }, v) : v) },
       { key: "note", label: "Note", cls: "mid" },
     );
-    // The appraisal's vacancy is as of its date of value, not today's rent roll: say so in the header.
     if (vacant.length > 1) cols.push({ key: "vacant", label: "Vacant at appraisal", fmt: (v, r) => (r.a ? (r.a.vacant ? "yes" : "no") : "") });
     if (expiry.length > 1) cols.push({ key: "at_expiry", label: "At expiry", fmt: (v, r) => (r.a ? r.a.at_expiry || "" : "") });
     if (sources.length > 1) cols.push({ key: "source", label: "Source", fmt: (v, r) => (r.m ? sourceLabel(r.m.source) : "") });
-    box.appendChild(el("h3", {}, "Suite to profile"));
+    box.appendChild(el("h4", {}, "Suite to profile"));
     box.appendChild(el("p", { class: "muted" }, captions.length ? `${captions.join(". ")}.` : "Each suite on the latest rent roll, and the appraisal profile it follows. A suite with no profile takes the appraisal average for its space type."));
     box.appendChild(table(cols, matched, { kind: "wide", label: "Suites on the rent roll matched to appraisal profiles (scrolls sideways)", empty: "No rent-roll suites matched." }));
     if (only.length) {
@@ -374,7 +389,6 @@
       box.appendChild(table(cols, only, { kind: "wide", label: "Appraisal assignments with no rent-roll suite (scrolls sideways)" }));
     }
   }
-
   function mlaV2(box, d, tenants) {
     const profiles = d.appraisal_mla_profiles || [], assigns = d.appraisal_mla_assignments || [];
     const file = d.appraisal_mla_file;
@@ -384,19 +398,19 @@
     const propCells = profiles.filter((p) => p.scope === "property")
       .flatMap((p) => [...profileCells(p, idx).values()].filter((c) => c.key !== "#space"));
     if (propCells.length) {
-      box.appendChild(el("h3", {}, "Property"));
+      box.appendChild(el("h4", {}, "Property"));
       box.appendChild(valueList(propCells, "Property leasing assumptions"));
     }
     const leased = sortProfiles(profiles.filter((p) => p.scope !== "property"), assigns);
     const { same, cols, cellsOf } = splitRows(leased, idx);
     if (same.length) {
-      box.appendChild(el("h3", {}, "Same for all profiles"));
+      box.appendChild(el("h4", {}, "Same for all profiles"));
       const who = leased.length === 1 ? "The one leased profile states" : `All ${leased.length} leased profiles state`;
       box.appendChild(el("p", { class: "muted" }, `${who} these the same way. Hover for each profile's page and quote.`));
       box.appendChild(valueList(same, "Same for all profiles"));
     }
-    if (cols.length && leased.length > 1) {  // one profile: the same list already says all of it
-      box.appendChild(el("h3", {}, "By profile"));
+    if (cols.length && leased.length > 1) {
+      box.appendChild(el("h4", {}, "By profile"));
       box.appendChild(el("p", { class: "muted" }, "The figures that differ between profiles. Hover a figure for its page and quote."));
       const gridCols = [{ key: "label", label: "Profile", cls: "label" }].concat(cols.map((c) => ({
         key: c.key, label: c.label, fmt: (v, r) => {
@@ -409,25 +423,15 @@
     }
     suiteTable(box, d, tenants);
   }
-
-  async function mla() {
-    const box = document.getElementById("tab-mla");
-    box.appendChild(el("p", { class: "muted" }, "Loading the appraisal's leasing assumptions…"));
-    const rentLoad = api(`${base}/rent-rolls`).catch(() => null);  // the suite names for the suite table; without them it shows the appraisal's
-    let d;
-    try { d = await mlaFull(); } catch (e) { clear(box); showError(box, e); return; }
-    const rr = await rentLoad;
-    const tenants = rr && rr.rolls && rr.rolls.length ? rr.rolls[0].tenants : [];
-    clear(box);
-    box.appendChild(el("h2", {}, "Appraisal market leasing assumptions"));
+  function renderMlaContent(box, d, tenants) {
     if ((d.appraisal_mla_profiles || []).length) { mlaV2(box, d, tenants); return; }
     const entries = d.appraisal_mla || [];
     if (!entries.length) {
-      box.appendChild(el("p", { class: "muted" }, "Not available: this loan's batch gave no appraisal market leasing assumptions."));
+      box.appendChild(el("p", { class: "muted" }, "No appraisal market leasing assumptions recorded for this loan."));
       return;
     }
     if (entries[0].file_name) box.appendChild(el("p", { class: "muted" }, `From ${entries[0].file_name}.`));
-    box.appendChild(el("p", { class: "muted" }, "As the appraisal states them (as read), one column per space type. This read is the earlier, one-column-per-space-type form: the valuation uses it for market rent when the appraisal market rent setting is on, and not for other leasing terms. Hover a figure for its page and quote."));
+    box.appendChild(el("p", { class: "muted" }, "As the appraisal states them (as read), one column per space type. Hover a figure for its page and quote."));
     const spaces = [...new Set(entries.map((e) => e.space_type_label))].sort((x, y) => (x === "") - (y === ""));
     const byKey = new Map(entries.map((e) => [`${e.space_type_label}\u0000${e.name}`, e]));
     const names = Object.keys(MLA_LABELS).filter((n) => n !== "recovery_structure" && entries.some((e) => e.name === n));
@@ -441,22 +445,14 @@
     box.appendChild(table(cols, names.map((n) => ({ name: n, label: MLA_LABELS[n] })), { kind: "wide", label: "Appraisal market leasing assumptions (scrolls sideways)" }));
   }
 
-
-  // ------------------------------------------------------------ printed rent schedules (2026-11-23)
   const BASIS = { total_month: "/mo", total_year: "/yr", psf_year: "/SF/yr", psf_month: "/SF/mo" };
-  async function schedule() {
-    const box = document.getElementById("tab-schedule");
-    box.appendChild(el("p", { class: "muted" }, "Loading the rent roll's printed schedules…"));
-    let rows;
-    try { rows = (await api(base)).rent_schedule || []; } catch (e) { clear(box); showError(box, e); return; }
-    clear(box);
-    box.appendChild(el("h2", {}, "Printed rent and recovery schedules"));
+  function renderScheduleContent(box, rows) {
     if (!rows.length) {
-      box.appendChild(el("p", { class: "muted" }, "Not available: the latest rent roll gave no future rent or recovery steps."));
+      box.appendChild(el("p", { class: "muted" }, "The latest rent roll did not print future rent or recovery steps."));
       return;
     }
     if (rows[0].file_name) box.appendChild(el("p", { class: "muted" }, `From ${rows[0].file_name}.`));
-    box.appendChild(el("p", { class: "muted" }, "As the rent roll prints them (as read; a charge printed for several suites split by area). The valuation uses a suite's rent steps when the step in force ties to its current rent, and recovery steps when a charge steps after the as-of date. Ambiguous entries are not used: those suites keep the default rent and escalation. Warnings V-IN-48 on the valuation say what was applied. Hover a row for its page and quote."));
+    box.appendChild(el("p", { class: "muted" }, "As the rent roll prints them (as read; a charge printed for several suites split by area). Ambiguous entries are not used. Hover a row for its page and quote."));
     const cols = [
       { key: "suite_id", label: "Suite", cls: "label" },
       { key: "kind", label: "Kind", fmt: (v) => v === "lease_through" ? "lease runs to" : v },
@@ -471,97 +467,638 @@
     box.appendChild(table(cols, rows, { kind: "wide", label: "Printed rent schedules (scrolls sideways)" }));
   }
 
-  // ------------------------------------------------------------ rent rolls
-  async function rentrolls() {
-    const box = document.getElementById("tab-rentrolls");
-    box.appendChild(el("p", { class: "muted" }, "Loading rent rolls…"));
+  // ------------------------------------------------------------ Tenancy & Rollover Hub (Phase 2)
+  function mtmBadge(v) {
+    if (v === null || v === undefined) return "";
+    const txt = signed(v);
+    const cls = v > 0.10 ? "down mover" : v < -0.05 ? "up" : null;
+    return cls ? el("span", { class: cls, title: v > 0 ? "Above market (roll-down risk)" : "Below market (mark-to-market upside)" }, txt) : txt;
+  }
+
+  function poolTenantsClient(rows, asOf, totalNra, totalRent) {
+    const groups = new Map();
+    rows.forEach((t, idx) => {
+      if (t.status !== "occupied") return;
+      const key = (t.tenant_name || "").trim().toLowerCase().replace(/\s+/g, " ") || `__suite_${t.suite_id || idx}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(t);
+    });
+    const out = [];
+    for (const ts of groups.values()) {
+      const name = (ts.find((x) => x.tenant_name) || {}).tenant_name || "(unnamed)";
+      const suites = [...new Set(ts.map((x) => x.suite_id).filter(Boolean))].sort();
+      const area = ts.reduce((a, x) => a + (x.area_sf || 0), 0);
+      const rent = ts.reduce((a, x) => a + (x.rent_annual || 0), 0);
+      const exps = ts.map((x) => x.lease_exp).filter(Boolean).sort();
+      const rentPsf = area > 0 && rent > 0 ? rent / area : (ts.length === 1 ? ts[0].rent_psf_year : null);
+      const mktRows = ts.filter((x) => (x.market_rent_psf_year || 0) > 0);
+      let mktPsf = null;
+      if (mktRows.length) {
+        const w = mktRows.reduce((a, x) => a + (x.area_sf || 0), 0);
+        mktPsf = w > 0
+          ? mktRows.reduce((a, x) => a + x.market_rent_psf_year * (x.area_sf || 0), 0) / w
+          : mktRows.reduce((a, x) => a + x.market_rent_psf_year, 0) / mktRows.length;
+      }
+      const mtm = rentPsf !== null && mktPsf ? (rentPsf - mktPsf) / mktPsf : null;
+      const exp = exps[0] || null;
+      const remYrs = exp ? Math.max(0, yearsBetween(asOf, exp) ?? 0) : null;
+      const recov = [...new Set(ts.map((x) => [x.recovery_type, x.recovery_structure].filter(Boolean).join(" / ")).filter(Boolean))].join("; ");
+      out.push({
+        tenant_name: name, suite_id: suites.join(", "), suite_count: ts.length, status: "occupied",
+        area_sf: area || null, nra_share: totalNra > 0 && area > 0 ? area / totalNra : null,
+        rent_annual: rent || null, rent_share: totalRent > 0 && rent > 0 ? rent / totalRent : null,
+        rent_psf_year: rentPsf, market_rent_psf_year: mktPsf, mtm_spread: mtm,
+        lease_exp: exp, rem_years: remYrs, recovery: recov,
+      });
+    }
+    return out;
+  }
+
+  async function tenancy() {
+    const box = document.getElementById("tab-tenancy");
+    box.appendChild(el("p", { class: "muted" }, "Loading tenancy and rollover data…"));
+    const ovLoad = mlaFull().catch(() => null);
     let d;
-    // the tooltips' data loads alongside; if it fails the tenants show without tooltips
-    const mlaLoad = mlaFull().catch(() => null);
-    try { d = await api(`${base}/rent-rolls`); } catch (e) { showError(box, e); return; }
-    const mlaD = await mlaLoad, mlaAll = (mlaD && mlaD.appraisal_mla) || [];
+    try { d = await api(`${base}/rent-rolls`); } catch (e) { clear(box); showError(box, e); return; }
+    const ov = await ovLoad;
+    const mlaAll = (ov && ov.appraisal_mla) || [];
+    const maturity = ov && ov.loan_summary ? ov.loan_summary.maturity : null;
     clear(box);
-    if (!d.rolls.length) { box.appendChild(el("p", { class: "muted" }, "Not available: this loan's batch gave no rent roll data.")); return; }
-    const latest = d.rolls[0], st = latest.stats || {}, sn = latest.snapshot;
+
+    if (!d.rolls.length) {
+      box.appendChild(el("h2", {}, "Tenancy & rollover"));
+      box.appendChild(el("p", { class: "muted" }, "Not available: no rent roll data recorded for this loan yet."));
+      if (ov && ((ov.appraisal_mla_profiles || []).length || (ov.appraisal_mla || []).length)) {
+        const det = el("details", { class: "block", id: "sec-mla" }, el("summary", {}, "Appraisal market leasing assumptions (MLA)"));
+        renderMlaContent(det, ov, []);
+        box.appendChild(det);
+      }
+      if (pendingAnchor) { openSection(pendingAnchor); pendingAnchor = null; }
+      return;
+    }
+
+    const latest = d.rolls[0], st = latest.stats || {}, sn = latest.snapshot, roll = latest.rollover;
     const units = Boolean(sn.unit_count);
-    box.appendChild(el("h2", {}, "Rent rolls"));
+    let activeComparison = d.comparison || null;
+
+    box.appendChild(el("h2", {}, "Tenancy & rollover"));
+
+    // --- KPI Strip
+    const prevRoll = d.rolls.length > 1 ? d.rolls[1] : null;
+    const occDelta = prevRoll && sn.occupancy !== null && prevRoll.snapshot.occupancy !== null
+      ? signedPts(sn.occupancy - prevRoll.snapshot.occupancy) + ` vs ${prevRoll.snapshot.as_of_date}` : null;
+    const mtmSub = st.wtd_market_psf ? `Mkt ${usd2(st.wtd_market_psf)}/SF` : null;
+    const waltSub = [
+      st.expired_count ? `${st.expired_count} expired` : null,
+      st.mtm_or_undated ? `${st.mtm_or_undated} MTM` : null,
+    ].filter(Boolean).join(" · ") || null;
+
     box.appendChild(el("div", { class: "cards" },
-      card(pct(sn.occupancy), `occupancy, ${sn.as_of_date}`),
-      card(money(sn.inplace_rent_annual), "in-place rent a year"),
-      card(units ? money(sn.rent_unit_month) : usd2(sn.rent_psf_year), units ? "rent per occupied unit a month" : "rent per occupied SF a year"),
-      st.walt_years !== undefined && st.walt_years !== null ? card(st.walt_years.toFixed(1) + " yrs", "lease term left (rent-weighted)") : "",
-      st.top_tenant_share ? card(pct(st.top_tenant_share), "largest tenant's share of rent") : "",
-      card(String(d.rolls.length), "rent rolls")));
+      card(pct(sn.occupancy), `occupancy (${sn.as_of_date})`, occDelta),
+      card(money(sn.inplace_rent_annual), "in-place rent / yr",
+        st.tenants ? `${st.tenants} tenants · ${st.occupied_suites}/${st.suites} suites` : null),
+      card(units ? money(sn.rent_unit_month) : usd2(sn.rent_psf_year),
+        units ? "rent / occupied unit / mo" : "rent / occupied SF / yr", mtmSub),
+      st.walt_years !== undefined && st.walt_years !== null
+        ? card(`${st.walt_years.toFixed(1)} yrs`, "WALT (rent-weighted)", waltSub) : null,
+      st.mtm_spread !== undefined && st.mtm_spread !== null
+        ? card(signed(st.mtm_spread), "mark-to-market vs mkt",
+            st.mtm_spread > 0.05 ? "above market (roll-down risk)" : st.mtm_spread < -0.05 ? "below market (upside)" : "near market",
+            st.mtm_spread > 0.10 ? "span-down" : st.mtm_spread < -0.05 ? "span-up" : null) : null,
+      st.top_tenant_share !== undefined && st.top_tenant_share !== null
+        ? card(pct(st.top_tenant_share), "largest tenant (pooled)",
+            st.top5_share ? `Top 5: ${pct(st.top5_share)}` : null) : null,
+      roll && roll.total_rent
+        ? card(pct(roll.share_12m), "rollover 12m (rent)",
+            roll.share_24m !== null && roll.share_24m !== undefined ? `24m: ${pct(roll.share_24m)}` : null) : null,
+    ));
+
+    // --- Section 1: Lease Rollover & Expiration Wall
+    let rerenderRolloverWall = () => {};
+    if (roll && (roll.by_year || []).length) {
+      let wallMode = "rent_share";
+      let wallCompare = Boolean(activeComparison);
+      let openYear = null;
+
+      const wallControls = el("div", { class: "pill-bar" });
+      const modeBtns = [
+        ["rent_share", "% of Rent"],
+        ...(roll.total_sf ? [["sf_share", "% of SF"]] : []),
+        ["rent", "Annual $"],
+      ].map(([m, lbl]) => {
+        const b = el("button", { type: "button", class: "pill", "aria-pressed": String(m === wallMode) }, lbl);
+        b.addEventListener("click", () => {
+          wallMode = m;
+          modeBtns.forEach(([mm, bb]) => bb.setAttribute("aria-pressed", String(mm === wallMode)));
+          rerenderRolloverWall();
+        });
+        wallControls.appendChild(b);
+        return [m, b];
+      });
+
+      const cmpChk = el("input", { type: "checkbox", checked: wallCompare || null });
+      const cmpWrap = el("label", { class: "check-inline" }, cmpChk, "Compare with prior roll");
+      cmpChk.addEventListener("change", () => { wallCompare = cmpChk.checked; rerenderRolloverWall(); });
+      if (d.rolls.filter((r) => r.tenants.length).length >= 2) wallControls.appendChild(cmpWrap);
+
+      box.appendChild(el("div", { class: "section-bar" }, el("h3", {}, "Lease expiration wall & rollover schedule"), wallControls));
+
+      const wallMount = el("div", {});
+      box.appendChild(wallMount);
+
+      rerenderRolloverWall = () => {
+        clear(wallMount);
+        // Only apply the user's period-pair comparison to the latest rollover wall when its target roll IS the latest roll.
+        const wallCmp = (activeComparison && activeComparison.to === sn.as_of_date) ? activeComparison : d.comparison;
+        const shift = wallCmp ? wallCmp.rollover_shift : null;
+        const priorLabel = wallCmp ? `Prior roll (${wallCmp.from})` : "Prior roll";
+        const sfTitle = (roll.vacant_sf || 0) > 0 ? "% of NRA" : "% of leased SF";
+        const modeTitle = wallMode === "sf_share" ? sfTitle : wallMode === "rent" ? "Annual $" : "% of Rent";
+
+        wallMount.appendChild(rolloverWallChart(`Lease expiration wall (${modeTitle})`, roll, {
+          mode: wallMode, shift, compare: wallCompare && Boolean(shift), priorLabel, maturity,
+        }));
+
+        // Maturity & holdover callout strip
+        const notes = [];
+        if (maturity && roll.total_rent) {
+          const matIso = String(maturity).slice(0, 10);
+          const beforeMat = (latest.tenants || [])
+            .filter((t) => t.status === "occupied" && (t.rent_annual || 0) > 0 && t.lease_exp && t.lease_exp.slice(0, 10) <= matIso)
+            .reduce((a, t) => a + t.rent_annual, 0);
+          notes.push(`Maturity rollover: ${pct(beforeMat / roll.total_rent)} of in-place rent expires on or before loan maturity (${matIso}).`);
+        }
+        if ((roll.expired_rent || 0) > 0) {
+          notes.push(`Holdover / already expired: ${money(roll.expired_rent)}/yr (${pct(roll.expired_share)} of rent).`);
+        }
+        if ((roll.mtm_rent || 0) > 0) {
+          notes.push(`MTM / no expiry date: ${money(roll.mtm_rent)}/yr (${pct(roll.mtm_share)} of rent).`);
+        }
+        if (notes.length) wallMount.appendChild(el("p", { class: "callout-info" }, notes.join(" ")));
+
+        // Rollover breakdown table with cumulative %, shift vs prior (including cleared prior years), MTM by year, and tenant drill-down
+        const shiftBy = new Map((shift || []).map((s) => [s.year, s]));
+        const hasSf = Boolean(roll.total_sf);
+        const hasMtm = roll.by_year.some((r) => r.mtm_spread !== null && r.mtm_spread !== undefined);
+        const baseMap = new Map(roll.by_year.map((r) => [r.year, r]));
+        if (wallCompare && shift) {
+          for (const sh of shift) {
+            if ((sh.prior_share || 0) > 0 && !baseMap.has(sh.year)) {
+              baseMap.set(sh.year, {
+                year: sh.year, rent: 0, share: 0, sf: 0, sf_share: 0,
+                in_place_psf: null, market_psf: null, mtm_spread: null,
+                bucket: sh.year === "no date" ? "mtm" : "future", has_expired: false,
+                tenant_count: 0, tenants: [],
+              });
+            }
+          }
+        }
+        let cumRent = 0;
+        const yearRows = [...baseMap.values()].sort((a, b) => {
+          const rank = (r) => (r.year === "no date" ? 0 : r.bucket === "expired" ? 1 : 2);
+          if (rank(a) !== rank(b)) return rank(a) - rank(b);
+          return String(a.year).localeCompare(String(b.year));
+        }).map((r) => {
+          cumRent += r.share || 0;
+          const sh = shiftBy.get(r.year);
+          return { ...r, cum_share: cumRent, delta_share: sh ? sh.delta_share : null };
+        });
+
+        const drillBox = el("div", {});
+        const showDrill = (yrRow) => {
+          clear(drillBox);
+          if (!yrRow || openYear !== yrRow.year) return;
+          drillBox.appendChild(el("div", { class: "sub-panel" },
+            el("div", { class: "section-bar" },
+              el("h4", {}, `Leases in ${yrRow.year === "no date" ? "MTM / no date" : yrRow.year} (${yrRow.tenant_count} tenant(s))`),
+              el("button", { type: "button", class: "link", onclick: () => { openYear = null; rerenderRolloverWall(); } }, "Close")),
+            table([
+              { key: "tenant_name", label: "Tenant", cls: "mid" },
+              { key: "suite_id", label: "Suite(s)" },
+              { key: "area_sf", label: "SF", num: true, fmt: sfFmt },
+              { key: "rent_annual", label: "Rent / yr", num: true, fmt: (v) => money(v) },
+              { key: "share", label: "% Rent", num: true, fmt: (v) => pct(v) },
+              { key: "rent_psf_year", label: "$/SF", num: true, fmt: usd2 },
+              { key: "market_rent_psf_year", label: "Mkt $/SF", num: true, fmt: usd2 },
+              { key: "mtm_spread", label: "MTM %", num: true, fmt: mtmBadge },
+              { key: "lease_exp", label: "Expires", cls: "nowrap" },
+            ], yrRow.tenants || [], { kind: "summary", label: `Tenants expiring in ${yrRow.year}` })));
+        };
+
+        wallMount.appendChild(table([
+          { key: "year", label: "Expires", cls: "nowrap", fmt: (v, r) => (v === "no date" ? "MTM / no date" : r.bucket === "expired" ? `${v} (expired)` : r.has_expired ? `${v} (incl. expired)` : v) },
+          { key: "rent", label: "Rent / yr", num: true, fmt: (v) => money(v) },
+          { key: "share", label: "% Rent", num: true, fmt: (v) => pct(v) },
+          ...(wallCompare && shift && wallCmp ? [{ key: "delta_share", label: `Δ vs ${wallCmp.from}`, num: true,
+            fmt: (v) => {
+              if (v === null || v === undefined || Math.abs(v) < 0.0005) return "0.0 pts";
+              const cls = v > 0.03 ? "down" : v < -0.03 ? "up" : null;
+              return cls ? el("span", { class: cls }, signedPts(v)) : signedPts(v);
+            } }] : []),
+          { key: "cum_share", label: "Cumul. %", num: true, fmt: (v) => pct(v) },
+          ...(hasSf ? [
+            { key: "sf", label: "SF", num: true, fmt: sfFmt },
+            { key: "sf_share", label: "% SF", num: true, fmt: (v) => pct(v) },
+          ] : []),
+          { key: "in_place_psf", label: "Exp $/SF", num: true, fmt: usd2 },
+          ...(hasMtm ? [
+            { key: "market_psf", label: "Mkt $/SF", num: true, fmt: usd2 },
+            { key: "mtm_spread", label: "MTM %", num: true, fmt: mtmBadge },
+          ] : []),
+          { key: "tenant_count", label: "Tenants", cls: "nowrap", fmt: (v, r) => (r.tenants && r.tenants.length
+            ? el("button", { type: "button", class: "link", onclick: () => { openYear = openYear === r.year ? null : r.year; rerenderRolloverWall(); } },
+                `${v} tenant${v === 1 ? "" : "s"} ${openYear === r.year ? "▾" : "▸"}`)
+            : String(v || 0)) },
+        ], yearRows, { kind: "wide", label: "Lease rollover breakdown by year" }));
+        wallMount.appendChild(drillBox);
+        if (openYear) showDrill(yearRows.find((r) => r.year === openYear));
+      };
+      rerenderRolloverWall();
+    }
+
+    // --- Section 2: Tenancy Metrics Over Time (4 charts, including fixed WALT trend!)
+    box.appendChild(el("h3", {}, "Tenancy metrics over time"));
     const asc = d.rolls.slice().reverse();
     const grid = el("div", { class: "chart-grid" });
-    grid.appendChild(lineChart("Occupancy", [{ name: "Occupancy", cls: "s1", points: asc.map((r) => ({ x: r.snapshot.as_of_date, y: r.snapshot.occupancy })) }], pctShort, { yMax: 1 }));
-    grid.appendChild(lineChart(units ? "Rent per occupied unit a month" : "Rent per occupied SF a year", [{ name: "Rent", cls: "s2",
-      points: asc.map((r) => ({ x: r.snapshot.as_of_date, y: units ? r.snapshot.rent_unit_month : r.snapshot.rent_psf_year })) }],
-      (v) => "$" + v.toFixed(units ? 0 : 2)));
-    if (asc.some((r) => r.stats && r.stats.walt_years !== null)) {
-      grid.appendChild(lineChart("Lease term left and concentration", [
+    const appOccRef = ov && ov.appraisal && ov.appraisal.occupancy !== null && ov.appraisal.occupancy !== undefined
+      ? { value: ov.appraisal.occupancy, label: `Appraisal ${pct(ov.appraisal.occupancy)}` } : null;
+    grid.appendChild(lineChart("Occupancy over time", [
+      { name: "Occupancy", cls: "s1", points: asc.map((r) => ({ x: r.snapshot.as_of_date, y: r.snapshot.occupancy })) },
+    ], pctShort, { yMax: 1, refLine: appOccRef }));
+
+    const hasMarketSeries = !units && asc.some((r) => r.stats && r.stats.wtd_market_psf);
+    const rentSeries = [{ name: "In-place rent", cls: "s2",
+      points: asc.map((r) => ({ x: r.snapshot.as_of_date, y: units ? r.snapshot.rent_unit_month
+        : (hasMarketSeries && r.stats && r.stats.wtd_inplace_psf_matched != null ? r.stats.wtd_inplace_psf_matched : r.snapshot.rent_psf_year) })) }];
+    if (hasMarketSeries) {
+      rentSeries.push({ name: "Market rent", cls: "s3",
+        points: asc.map((r) => ({ x: r.snapshot.as_of_date, y: r.stats && r.stats.wtd_market_psf })) });
+    }
+    grid.appendChild(lineChart(units ? "In-place rent / occupied unit / month" : (hasMarketSeries ? "In-place vs. market rent ($/SF/yr)" : "In-place rent ($/SF/yr)"),
+      rentSeries, (v) => "$" + v.toFixed(units ? 0 : 2)));
+
+    if (asc.some((r) => r.stats && r.stats.walt_years !== null && r.stats.walt_years !== undefined)) {
+      const remLoanYrs = maturity && sn.as_of_date ? Math.max(0, yearsBetween(sn.as_of_date, maturity) ?? 0) : null;
+      const matRef = remLoanYrs !== null && remLoanYrs > 0
+        ? { value: remLoanYrs, label: `Loan term left (${remLoanYrs.toFixed(1)} yrs)` } : null;
+      grid.appendChild(lineChart("WALT over time (rent-weighted years)", [
+        { name: "WALT (yrs)", cls: "s1", points: asc.map((r) => ({ x: r.snapshot.as_of_date, y: r.stats && r.stats.walt_years })) },
+      ], (v) => v.toFixed(1) + "y", { yMin: 0, refLine: matRef }));
+    }
+
+    if (asc.some((r) => r.stats && r.stats.top_tenant_share !== null && r.stats.top_tenant_share !== undefined)) {
+      grid.appendChild(lineChart("Tenant concentration over time (pooled)", [
         { name: "Top tenant share", cls: "s3", points: asc.map((r) => ({ x: r.snapshot.as_of_date, y: r.stats && r.stats.top_tenant_share })) },
         { name: "Top 5 share", cls: "s4", points: asc.map((r) => ({ x: r.snapshot.as_of_date, y: r.stats && r.stats.top5_share })) },
       ], pctShort, { yMin: 0, yMax: 1 }));
     }
     box.appendChild(grid);
-    if (d.rolls.length < 2) box.appendChild(el("p", { class: "muted" }, "One rent roll so far: changes appear once a later rent roll is prepared."));
 
-    box.appendChild(el("h3", {}, "Each rent roll"));
+    // --- Section 3: Tenancy Changes Between Rent Rolls (Interactive Period-Pair Selector)
+    const rollsWithTenants = d.rolls.filter((r) => r.tenants && r.tenants.length);
+    if (rollsWithTenants.length >= 2) {
+      const diffSec = el("section", {});
+      box.appendChild(diffSec);
+      const datesDesc = rollsWithTenants.map((r) => r.snapshot.as_of_date);
+      const fromSel = el("select", { id: "rr-from" }, ...datesDesc.map((dt) => el("option", { value: dt }, dt)));
+      const toSel = el("select", { id: "rr-to" }, ...datesDesc.map((dt) => el("option", { value: dt }, dt)));
+      if (activeComparison) {
+        fromSel.value = activeComparison.from;
+        toSel.value = activeComparison.to;
+      } else {
+        fromSel.value = datesDesc[1];
+        toSel.value = datesDesc[0];
+      }
+
+      const diffBody = el("div", {});
+      function renderDiff(c) {
+        clear(diffBody);
+        if (!c) { diffBody.appendChild(el("p", { class: "muted" }, "Choose two different rent roll dates to compare.")); return; }
+        const sm = c.summary || {};
+        const netAbsCls = (sm.net_absorption_sf || 0) > 0 ? "span-up" : (sm.net_absorption_sf || 0) < 0 ? "span-down" : null;
+        const netRentCls = (sm.net_rent_delta || 0) > 0 ? "span-up" : (sm.net_rent_delta || 0) < 0 ? "span-down" : null;
+        diffBody.appendChild(el("div", { class: "cards" },
+          card(signedSf(sm.net_absorption_sf || 0), "net absorption",
+            `+${sfFmt(sm.new_sf + sm.expansion_sf)} / -${sfFmt(sm.departed_sf + sm.contraction_sf)} SF`, netAbsCls),
+          card(signedMoney(sm.net_rent_delta || 0), "net rent change / yr",
+            `New ${money(sm.new_rent)} · Left -${money(sm.departed_rent)}`, netRentCls),
+          card(sm.retention_rate_rent !== null && sm.retention_rate_rent !== undefined ? pct(sm.retention_rate_rent) : "n/a",
+            "scheduled expiry retention",
+            sm.expiring_in_window_rent > 0 ? `${money(sm.renewed_in_window_rent)} of ${money(sm.expiring_in_window_rent)} retained` : "No scheduled expiries in window"),
+          card(`${c.new.length} / ${c.departed.length}`, "new / departed tenants",
+            `${(c.area_changed || []).length} exp/con · ${c.extended.length} extended`),
+        ));
+
+        if ((c.possible_renames || []).length) {
+          const items = c.possible_renames.map((p) => `Suite ${p.suite_id}: "${p.from_tenant}" → "${p.to_tenant}"`).join("; ");
+          diffBody.appendChild(el("div", { class: "msg warn" },
+            `Possible tenant rename on the same suite (verify before treating as turnover): ${items}.`));
+        }
+
+        const who = [
+          { key: "tenant_name", label: "Tenant", cls: "mid" },
+          { key: "suite_id", label: "Suite(s)" },
+          { key: "area_sf", label: "SF", num: true, fmt: sfFmt },
+          { key: "rent_annual", label: "Rent / yr", num: true, fmt: (v) => money(v) },
+          { key: "rent_psf_year", label: "$/SF", num: true, fmt: usd2 },
+          { key: "lease_exp", label: "Lease ends", cls: "nowrap" },
+        ];
+        diffBody.appendChild(el("div", { class: "chart-grid" },
+          el("div", {}, el("h4", {}, `New tenants (${c.new.length})`), table(who, c.new, { kind: "summary", empty: "None." })),
+          el("div", {}, el("h4", {}, `Departed tenants (${c.departed.length})`), table(who, c.departed, { kind: "summary", empty: "None." }))));
+
+        if ((c.area_changed || []).length || (c.shortened || []).length) {
+          const panels = [];
+          if ((c.area_changed || []).length) {
+            panels.push(el("div", {}, el("h4", {}, `Expansions & contractions (${c.area_changed.length})`), table([
+              { key: "tenant_name", label: "Tenant", cls: "mid" },
+              { key: "kind", label: "Move", fmt: (v) => el("span", { class: v === "expansion" ? "badge st-OK" : "badge sev-fail" }, v) },
+              { key: "from_sf", label: "Was SF", num: true, fmt: sfFmt },
+              { key: "to_sf", label: "Now SF", num: true, fmt: sfFmt },
+              { key: "delta_sf", label: "Δ SF", num: true, fmt: (v) => el("span", { class: v > 0 ? "up" : "down" }, signedSf(v)) },
+              { key: "rent_delta", label: "Δ Rent", num: true, fmt: (v) => signedMoney(v) },
+            ], c.area_changed, { kind: "summary", empty: "None." })));
+          }
+          if ((c.shortened || []).length) {
+            panels.push(el("div", {}, el("h4", {}, `Early terminations / shortened (${c.shortened.length})`), table([
+              { key: "tenant_name", label: "Tenant", cls: "mid" },
+              { key: "suite_id", label: "Suite(s)" },
+              { key: "from", label: "Was ending", cls: "nowrap" },
+              { key: "to", label: "Now ends", cls: "nowrap" },
+            ], c.shortened, { kind: "summary", empty: "None." })));
+          }
+          diffBody.appendChild(el("div", { class: "chart-grid" }, panels));
+        }
+
+        diffBody.appendChild(el("div", { class: "chart-grid" },
+          el("div", {}, el("h4", {}, `Rent changed (${c.rent_changed.length})`), table([
+            { key: "tenant_name", label: "Tenant", cls: "mid" },
+            { key: "from", label: "Was", num: true, fmt: (v) => money(v) },
+            { key: "to", label: "Now", num: true, fmt: (v) => money(v) },
+            { key: "delta", label: "Δ $", num: true, fmt: (v) => signedMoney(v) },
+            { key: "change", label: "Δ %", num: true, fmt: (v) => signed(v) },
+          ], c.rent_changed, { kind: "summary", empty: "None." })),
+          el("div", {}, el("h4", {}, `Leases extended (${c.extended.length})`), table([
+            { key: "tenant_name", label: "Tenant", cls: "mid" },
+            { key: "from", label: "Was ending", cls: "nowrap" },
+            { key: "to", label: "Now ends", cls: "nowrap" },
+            { key: "rent_spread", label: "Rent chg", num: true, fmt: (v) => signed(v) },
+          ], c.extended, { kind: "summary", empty: "None." }))));
+      }
+
+      let pairSeq = 0;  // guard against slower earlier period-pair responses overwriting newer picks
+      async function loadPair(aDate, bDate) {
+        const seq = ++pairSeq;
+        if (!aDate || !bDate || aDate === bDate) {
+          activeComparison = null;
+          renderDiff(null);
+          rerenderRolloverWall();
+          return;
+        }
+        clear(diffBody).appendChild(el("p", { class: "muted" }, `Comparing ${aDate} to ${bDate}…`));
+        try {
+          const res = await api(`${base}/rent-rolls?from_date=${encodeURIComponent(aDate)}&to_date=${encodeURIComponent(bDate)}`);
+          if (seq !== pairSeq) return;
+          activeComparison = res.comparison;
+          if (activeComparison) {
+            fromSel.value = activeComparison.from;
+            toSel.value = activeComparison.to;
+          }
+          renderDiff(activeComparison);
+          rerenderRolloverWall();
+        } catch (e) { if (seq === pairSeq) showError(diffBody, e); }
+      }
+
+      fromSel.addEventListener("change", () => loadPair(fromSel.value, toSel.value));
+      toSel.addEventListener("change", () => loadPair(fromSel.value, toSel.value));
+
+      const presets = el("div", { class: "pill-bar" },
+        el("button", { type: "button", class: "pill", onclick: () => {
+          const def = d.comparison;
+          if (def) loadPair(def.from, def.to);
+        } }, "YoY / default"),
+        el("button", { type: "button", class: "pill", onclick: () => loadPair(datesDesc[1], datesDesc[0]) }, "Prior roll"),
+        el("button", { type: "button", class: "pill", onclick: () => loadPair(datesDesc[datesDesc.length - 1], datesDesc[0]) }, "Earliest → Latest"),
+      );
+
+      diffSec.appendChild(el("div", { class: "section-bar" }, el("h3", {}, "Tenancy changes between rent rolls"), presets));
+      diffSec.appendChild(el("div", { class: "controls" },
+        el("label", {}, "From roll", fromSel),
+        el("label", {}, "To roll", toSel)));
+      diffSec.appendChild(diffBody);
+      renderDiff(activeComparison);
+    } else if (d.rolls.length < 2) {
+      box.appendChild(el("p", { class: "muted" }, "One rent roll on file: tenancy changes and rollover shifts appear once a second rent roll is uploaded."));
+    }
+
+    // --- Section 4: Interactive Current Rent Roll Explorer
+    if (latest.tenants && latest.tenants.length) {
+      const totalNra = sn.nra_sf || sn.total_sf || ((st.occupied_sf || 0) + (st.vacant_sf || 0)) || 0;
+      const totalRent = st.rent_total || sn.inplace_rent_annual || 0;
+      const asOfIso = sn.as_of_date || "";
+      const h24Iso = roll ? roll.horizon_24m : "";
+
+      const suiteRows = latest.tenants.map((t) => {
+        const ip = t.rent_psf_year || (t.rent_annual && t.area_sf ? t.rent_annual / t.area_sf : null);
+        const mk = t.market_rent_psf_year || null;
+        const mtm = ip !== null && mk && mk > 0 ? (ip - mk) / mk : null;
+        const rem = t.lease_exp ? Math.max(0, yearsBetween(asOfIso, t.lease_exp) ?? 0) : null;
+        const recov = [t.recovery_type, t.recovery_structure].filter(Boolean).join(" / ");
+        return {
+          ...t,
+          nra_share: totalNra > 0 && t.area_sf ? t.area_sf / totalNra : null,
+          rent_share: totalRent > 0 && t.rent_annual ? t.rent_annual / totalRent : null,
+          rent_psf_year: ip, mtm_spread: mtm, rem_years: rem, recovery: recov,
+        };
+      });
+      const tenantRows = poolTenantsClient(latest.tenants, asOfIso, totalNra, totalRent);
+
+      let viewMode = "tenant"; // "tenant" | "suite"
+      let quickFilter = "all";
+      let query = "";
+      let sortCol = "rent_annual";
+      let sortDesc = true;
+
+      let filterBtns = [];
+      const viewBtns = [["tenant", "By tenant (pooled)"], ["suite", "By suite"]].map(([vm, lbl]) => {
+        const b = el("button", { type: "button", class: "pill", "aria-pressed": String(vm === viewMode) }, lbl);
+        b.addEventListener("click", () => {
+          viewMode = vm;
+          if (vm === "tenant" && quickFilter === "vacant") {
+            quickFilter = "all";
+            filterBtns.forEach(([k, bb]) => bb.setAttribute("aria-pressed", String(k === quickFilter)));
+          }
+          viewBtns.forEach(([m, bb]) => bb.setAttribute("aria-pressed", String(m === viewMode)));
+          renderExplorer();
+        });
+        return [vm, b];
+      });
+
+      const filterDefs = [
+        ["all", "All"], ["occupied", "Occupied"], ["vacant", "Vacant"],
+        ["exp24", "Expiring ≤ 24m"], ["mtm", "MTM / Expired"], ["overmkt", "Above market (>10%)"],
+      ];
+      filterBtns = filterDefs.map(([fk, lbl]) => {
+        const b = el("button", { type: "button", class: "pill", "aria-pressed": String(fk === quickFilter) }, lbl);
+        b.addEventListener("click", () => {
+          quickFilter = fk;
+          if (fk === "vacant" && viewMode === "tenant") {
+            viewMode = "suite";
+            viewBtns.forEach(([m, bb]) => bb.setAttribute("aria-pressed", String(m === viewMode)));
+          }
+          filterBtns.forEach(([k, bb]) => bb.setAttribute("aria-pressed", String(k === quickFilter)));
+          renderExplorer();
+        });
+        return [fk, b];
+      });
+
+      const searchIn = el("input", { type: "search", placeholder: "Search tenant or suite…", "aria-label": "Search tenant or suite" });
+      searchIn.addEventListener("input", () => { query = searchIn.value.trim().toLowerCase(); renderExplorer(); });
+
+      const countNote = el("p", { class: "muted" });
+      const tableMount = el("div", {});
+
+      function matchesFilter(r) {
+        if (query) {
+          const hay = `${r.tenant_name || ""} ${r.suite_id || ""} ${r.space_type || ""}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        if (quickFilter === "occupied") return r.status === "occupied";
+        if (quickFilter === "vacant") return r.status !== "occupied";
+        if (quickFilter === "exp24") return r.status === "occupied" && r.lease_exp && h24Iso && r.lease_exp <= h24Iso;
+        if (quickFilter === "mtm") return r.status === "occupied" && (!r.lease_exp || (asOfIso && r.lease_exp.slice(0, 10) < asOfIso.slice(0, 10)));
+        if (quickFilter === "overmkt") return r.mtm_spread !== null && r.mtm_spread !== undefined && r.mtm_spread > 0.10;
+        return true;
+      }
+
+      function renderExplorer() {
+        const src = viewMode === "tenant" ? tenantRows : suiteRows;
+        const filtered = src.filter(matchesFilter).sort((a, b) => {
+          const va = a[sortCol], vb = b[sortCol];
+          const na = va === null || va === undefined || va === "";
+          const nb = vb === null || vb === undefined || vb === "";
+          if (na !== nb) return na ? 1 : -1;
+          let cmp = typeof va === "number" && typeof vb === "number"
+            ? va - vb : String(va).localeCompare(String(vb), undefined, { numeric: true, sensitivity: "base" });
+          return sortDesc ? -cmp : cmp;
+        });
+        const fSf = filtered.reduce((acc, r) => acc + (r.area_sf || 0), 0);
+        const fRent = filtered.reduce((acc, r) => acc + (r.rent_annual || 0), 0);
+        countNote.textContent = `Showing ${filtered.length} of ${src.length} ${viewMode === "tenant" ? "tenants" : "suites"} · ${sfFmt(fSf)} SF · ${money(fRent)}/yr (${sn.as_of_date})`;
+
+        const onSort = (key) => {
+          if (sortCol === key) sortDesc = !sortDesc;
+          else { sortCol = key; sortDesc = ["area_sf", "rent_annual", "rent_share", "rent_psf_year", "mtm_spread"].includes(key); }
+          renderExplorer();
+        };
+
+        const cols = viewMode === "tenant" ? [
+          { key: "tenant_name", label: "Tenant", cls: "label", sortable: true },
+          { key: "suite_id", label: "Suite(s)", sortable: true },
+          { key: "area_sf", label: "SF", num: true, sortable: true, fmt: sfFmt },
+          { key: "nra_share", label: "% NRA", num: true, sortable: true, fmt: (v) => pct(v) },
+          { key: "rent_annual", label: "Rent / yr", num: true, sortable: true, fmt: (v) => money(v) },
+          { key: "rent_share", label: "% Rent", num: true, sortable: true, fmt: (v) => pct(v) },
+          { key: "rent_psf_year", label: "$/SF", num: true, sortable: true, fmt: usd2 },
+          { key: "market_rent_psf_year", label: "Mkt $/SF", num: true, sortable: true, fmt: usd2 },
+          { key: "mtm_spread", label: "MTM %", num: true, sortable: true, fmt: mtmBadge },
+          { key: "lease_exp", label: "Earliest exp", cls: "nowrap", sortable: true },
+          { key: "rem_years", label: "Rem. yrs", num: true, sortable: true, fmt: (v) => (v === null || v === undefined ? "" : v.toFixed(1)) },
+          { key: "recovery", label: "Recoveries" },
+        ] : [
+          { key: "suite_id", label: "Suite", cls: "label", sortable: true },
+          { key: "tenant_name", label: "Tenant", cls: "mid", sortable: true, fmt: (v, t) => {
+            const tip = mlaSuiteTip(ov, t.suite_id) || mlaTooltip(mlaAll, t.space_type);
+            return tip ? el("span", { class: "has-tip", title: tip }, text(v)) : text(v);
+          } },
+          { key: "status", label: "Status", sortable: true },
+          { key: "space_type", label: "Space", sortable: true },
+          { key: "area_sf", label: "SF", num: true, sortable: true, fmt: sfFmt },
+          { key: "nra_share", label: "% NRA", num: true, sortable: true, fmt: (v) => pct(v) },
+          { key: "rent_annual", label: "Rent / yr", num: true, sortable: true, fmt: (v) => money(v) },
+          { key: "rent_share", label: "% Rent", num: true, sortable: true, fmt: (v) => pct(v) },
+          { key: "rent_psf_year", label: "$/SF", num: true, sortable: true, fmt: usd2 },
+          { key: "market_rent_psf_year", label: "Mkt $/SF", num: true, sortable: true, fmt: usd2 },
+          { key: "mtm_spread", label: "MTM %", num: true, sortable: true, fmt: mtmBadge },
+          { key: "lease_start", label: "Start", cls: "nowrap", sortable: true },
+          { key: "lease_exp", label: "Ends", cls: "nowrap", sortable: true },
+          { key: "rem_years", label: "Rem. yrs", num: true, sortable: true, fmt: (v) => (v === null || v === undefined ? "" : v.toFixed(1)) },
+          { key: "recovery", label: "Recoveries" },
+        ];
+
+        clear(tableMount).appendChild(table(cols, filtered, {
+          kind: "grid", label: "Current rent roll (scrolls sideways)",
+          empty: "No suites or tenants match this filter.",
+          sort: sortCol, desc: sortDesc, onSort,
+        }));
+      }
+
+      box.appendChild(el("div", { class: "section-bar" },
+        el("h3", {}, `Current rent roll (${sn.as_of_date})`),
+        el("div", { class: "pill-bar" }, viewBtns.map(([, b]) => b))));
+      box.appendChild(el("div", { class: "explorer-bar" },
+        searchIn,
+        el("div", { class: "pill-bar" }, filterBtns.map(([, b]) => b))));
+      box.appendChild(countNote);
+      box.appendChild(tableMount);
+      renderExplorer();
+    }
+
+    // --- Historical Rent Roll Summary & Earlier Rolls
+    box.appendChild(el("h3", {}, "Rent roll history"));
     box.appendChild(table([
       { key: "as_of", label: "As of", cls: "nowrap", fmt: (v, r) => r.snapshot.as_of_date },
       { key: "occ", label: "Occupancy", num: true, fmt: (v, r) => pct(r.snapshot.occupancy) },
       { key: "area", label: units ? "Units (occupied)" : "Occupied SF / NRA", num: true, fmt: (v, r) => units
         ? `${r.snapshot.occupied_units ?? ""} / ${r.snapshot.unit_count ?? ""}`
         : `${(r.snapshot.occupied_sf || 0).toLocaleString("en-US")} / ${(r.snapshot.nra_sf || r.snapshot.total_sf || 0).toLocaleString("en-US")}` },
-      { key: "rent", label: "In-place rent a year", num: true, fmt: (v, r) => money(r.snapshot.inplace_rent_annual) },
+      { key: "rent", label: "In-place rent / yr", num: true, fmt: (v, r) => money(r.snapshot.inplace_rent_annual) },
       { key: "psf", label: units ? "$/unit/mo" : "$/SF/yr", num: true, fmt: (v, r) => units ? money(r.snapshot.rent_unit_month) : usd2(r.snapshot.rent_psf_year) },
       { key: "tenants", label: "Tenants", num: true, fmt: (v, r) => r.stats ? String(r.stats.tenants) : "" },
-      { key: "walt", label: "Lease term left", num: true, fmt: (v, r) => r.stats && r.stats.walt_years !== null ? r.stats.walt_years.toFixed(1) + " yrs" : "" },
+      { key: "walt", label: "WALT", num: true, fmt: (v, r) => r.stats && r.stats.walt_years !== null ? r.stats.walt_years.toFixed(1) + " yrs" : "" },
+      { key: "mtm", label: "MTM %", num: true, fmt: (v, r) => (r.stats ? mtmBadge(r.stats.mtm_spread) : "") },
       { key: "top", label: "Top tenant", num: true, fmt: (v, r) => r.stats ? pct(r.stats.top_tenant_share) : "" },
       { key: "top5", label: "Top 5", num: true, fmt: (v, r) => r.stats ? pct(r.stats.top5_share) : "" },
       { key: "file", label: "File", cls: "path", fmt: (v, r) => r.snapshot.file_name },
-    ], d.rolls, { kind: "wide", label: "Rent rolls" }));
+    ], d.rolls, { kind: "wide", label: "Rent roll history" }));
 
-    for (const c of d.changes) {
-      box.appendChild(el("h3", {}, `Changes from ${c.from} to ${c.to}`));
-      const t = (rows, cols, empty) => table(cols, rows, { kind: "summary", empty });
-      const who = [{ key: "tenant_name", label: "Tenant", cls: "mid" }, { key: "suite_id", label: "Suite" },
-        { key: "area_sf", label: "SF", num: true, fmt: (v) => v ? Number(v).toLocaleString("en-US") : "" },
-        { key: "rent_annual", label: "Rent a year", num: true, fmt: (v) => money(v) }, { key: "lease_exp", label: "Lease ends", cls: "nowrap" }];
-      box.appendChild(el("div", { class: "chart-grid" },
-        el("div", {}, el("h3", {}, `New tenants (${c.new.length})`), t(c.new, who, "None.")),
-        el("div", {}, el("h3", {}, `Left (${c.departed.length})`), t(c.departed, who, "None."))));
-      box.appendChild(el("div", { class: "chart-grid" },
-        el("div", {}, el("h3", {}, `Rent changed (${c.rent_changed.length})`), t(c.rent_changed, [
-          { key: "tenant_name", label: "Tenant", cls: "mid" }, { key: "from", label: "Was", num: true, fmt: (v) => money(v) },
-          { key: "to", label: "Now", num: true, fmt: (v) => money(v) }, { key: "change", label: "Change", num: true, fmt: (v) => signed(v) }], "None.")),
-        el("div", {}, el("h3", {}, `Leases extended (${c.extended.length})`), t(c.extended, [
-          { key: "tenant_name", label: "Tenant", cls: "mid" }, { key: "from", label: "Was ending", cls: "nowrap" }, { key: "to", label: "Now ends", cls: "nowrap" }], "None."))));
+    if (d.rolls.length > 1) {
+      for (const r of d.rolls.slice(1)) {
+        if (!r.tenants.length) continue;
+        box.appendChild(el("details", { class: "block" },
+          el("summary", {}, `Prior roll · ${r.snapshot.as_of_date} · ${r.snapshot.file_name || ""} · ${r.tenants.length} suites`),
+          table([
+            { key: "suite_id", label: "Suite", cls: "label" },
+            { key: "tenant_name", label: "Tenant", cls: "mid" },
+            { key: "status", label: "Status" },
+            { key: "space_type", label: "Space" },
+            { key: "area_sf", label: "SF", num: true, fmt: sfFmt },
+            { key: "rent_annual", label: "Rent / yr", num: true, fmt: (v) => money(v) },
+            { key: "rent_psf_year", label: "$/SF/yr", num: true, fmt: usd2 },
+            { key: "lease_start", label: "Start", cls: "nowrap" },
+            { key: "lease_exp", label: "Ends", cls: "nowrap" },
+            { key: "recovery_type", label: "Recoveries" },
+            { key: "market_rent_psf_year", label: "Mkt $/SF", num: true, fmt: usd2 },
+          ], r.tenants, { kind: "grid", label: `Tenants as of ${r.snapshot.as_of_date} (scrolls sideways)` })));
+      }
     }
 
-    box.appendChild(el("h3", {}, "Tenants on each rent roll"));
-    for (const r of d.rolls) {
-      if (!r.tenants.length) continue;
-      box.appendChild(el("details", { class: "block" },
-        el("summary", {}, `${r.snapshot.as_of_date} · ${r.snapshot.file_name || ""} · ${r.tenants.length} suites`),
-        table([
-          { key: "suite_id", label: "Suite", cls: "label" },
-          { key: "tenant_name", label: "Tenant", cls: "mid", fmt: (v, t) => {
-            const tip = mlaSuiteTip(mlaD, t.suite_id) || mlaTooltip(mlaAll, t.space_type);
-            return tip ? el("span", { class: "has-tip", title: tip }, text(v)) : text(v);
-          } },
-          { key: "status", label: "Status" },
-          { key: "space_type", label: "Space" },
-          { key: "area_sf", label: "SF", num: true, fmt: (v) => v ? Number(v).toLocaleString("en-US") : "" },
-          { key: "rent_annual", label: "Rent a year", num: true, fmt: (v) => money(v) },
-          { key: "rent_psf_year", label: "$/SF/yr", num: true, fmt: usd2 },
-          { key: "lease_start", label: "Start", cls: "nowrap" },
-          { key: "lease_exp", label: "Ends", cls: "nowrap" },
-          { key: "recovery_type", label: "Recoveries" },
-          { key: "market_rent_psf_year", label: "Market $/SF", num: true, fmt: usd2 },
-        ], r.tenants, { kind: "grid", label: "Tenants (scrolls sideways)" })));
-    }
+    // --- Section 5: Supporting Lease Data (Printed Rent Schedule + Appraisal MLA)
+    box.appendChild(el("h3", {}, "Supporting lease terms & appraisal MLA"));
+    const schedRows = (ov && ov.rent_schedule) || [];
+    const schedDet = el("details", { class: "block", id: "sec-schedule" },
+      el("summary", {}, `Printed rent & recovery schedules (${schedRows.length} rows)`));
+    renderScheduleContent(schedDet, schedRows);
+    box.appendChild(schedDet);
+
+    const mlaCount = ov ? ((ov.appraisal_mla_profiles || []).length || (ov.appraisal_mla || []).length) : 0;
+    const mlaDet = el("details", { class: "block", id: "sec-mla" },
+      el("summary", {}, `Appraisal market leasing assumptions (${mlaCount ? mlaCount + (ov && (ov.appraisal_mla_profiles || []).length ? " profiles" : " entries") : "none"})`));
+    if (ov) renderMlaContent(mlaDet, ov, latest.tenants || []);
+    else mlaDet.appendChild(el("p", { class: "muted" }, "Appraisal MLA could not be loaded."));
+    box.appendChild(mlaDet);
+
+    if (pendingAnchor) { openSection(pendingAnchor); pendingAnchor = null; }
   }
 
   // ------------------------------------------------------------ what a valuation used (avm/monitor/basis.py)
@@ -644,7 +1181,6 @@
     return el("details", { class: "fold", open }, el("summary", {}, title), ...body);
   }
 
-  // ------------------------------------------------------------ input versions and comparing two valuations (2026-11-27)
   async function versionsPanel(box) {
     box.appendChild(el("h3", {}, "Input versions"));
     const holder = el("div", {});
@@ -677,7 +1213,7 @@
   function comparePanel(runs) {
     const box = el("div", { class: "compare" });
     box.appendChild(el("h3", {}, "Compare two valuations"));
-    if (runs.length < 2) { box.appendChild(el("p", { class: "muted" }, "Two valuations to compare.")); return box; }
+    if (runs.length < 2) { box.appendChild(el("p", { class: "muted" }, "Run at least two valuations to compare them side by side.")); return box; }
     const label = (r) => `${(r.run_at || "").slice(0, 16).replace("T", " ")} · ${r.label || r.source} · ${money(r.value_reconciled)}`;
     const pick = (name, idx) => {
       const s2 = el("select", { name }, ...runs.map((r, i) => el("option", { value: String(i) }, label(r))));
@@ -697,25 +1233,40 @@
 
   function compareTable(A, B) {
     const opt = (f, v) => (v === null || v === undefined ? "" : f(v));
+    const deltaMoney = (va, vb) => {
+      if (va === null || va === undefined || vb === null || vb === undefined) return "";
+      const d = va - vb;
+      const p = vb ? ` (${signed(d / Math.abs(vb))})` : "";
+      return `${signedMoney(d)}${p}`;
+    };
+    const deltaBps = (va, vb) => {
+      if (va === null || va === undefined || vb === null || vb === undefined) return "";
+      const bps = Math.round((va - vb) * 10000);
+      return `${bps >= 0 ? "+" : ""}${bps} bps`;
+    };
     const figs = [
-      ["Input version", (r) => (r.input_version_seq ? `v${r.input_version_seq}` : ""), (v) => v],
-      ["Label", (r) => r.label || "", (v) => v],
-      ["Reconciled value", (r) => r.value_reconciled, money],
-      ["DCF", (r) => r.value_dcf, money],
-      ["Direct cap", (r) => r.value_cap, money],
-      ["Indexed", (r) => r.value_indexed, money],
-      ["NOI used", (r) => r.noi_t12 ?? r.noi_in_place, money],
-      ["Cap rate", (r) => r.cap_rate, (v) => pct(v, 2)],
-      ["Discount rate", (r) => r.discount_rate, (v) => pct(v, 2)],
-      ["Exit cap", (r) => r.exit_cap_rate, (v) => pct(v, 2)],
-      ["MLA mode", (r) => (r.settings && r.settings.mla_mode) || "", (v) => v],
-      ["Market rent from appraisal", (r) => (r.settings ? String(r.settings.market_rent_from_appraisal ?? "") : ""), (v) => v],
+      ["Input version", (r) => (r.input_version_seq ? `v${r.input_version_seq}` : ""), (v) => v, null],
+      ["Label", (r) => r.label || "", (v) => v, null],
+      ["Reconciled value", (r) => r.value_reconciled, money, deltaMoney],
+      ["DCF", (r) => r.value_dcf, money, deltaMoney],
+      ["Direct cap", (r) => r.value_cap, money, deltaMoney],
+      ["Indexed", (r) => r.value_indexed, money, deltaMoney],
+      ["NOI used", (r) => r.noi_t12 ?? r.noi_in_place, money, deltaMoney],
+      ["Cap rate", (r) => r.cap_rate, (v) => pct(v, 2), deltaBps],
+      ["Discount rate", (r) => r.discount_rate, (v) => pct(v, 2), deltaBps],
+      ["Exit cap", (r) => r.exit_cap_rate, (v) => pct(v, 2), deltaBps],
+      ["MLA mode", (r) => (r.settings && r.settings.mla_mode) || "", (v) => v, null],
+      ["Market rent from appraisal", (r) => (r.settings ? String(r.settings.market_rent_from_appraisal ?? "") : ""), (v) => v, null],
     ];
-    const rows = figs.map(([name, get, f]) => ({ figure: name, a: opt(f, get(A)), b: opt(f, get(B)) }));
+    const rows = figs.map(([name, get, f, df]) => {
+      const va = get(A), vb = get(B);
+      return { figure: name, a: opt(f, va), b: opt(f, vb), diff: df ? df(va, vb) : "" };
+    });
     return table([
       { key: "figure", label: "Figure", cls: "mid" },
-      { key: "a", label: "A", num: true },
-      { key: "b", label: "B", num: true },
+      { key: "a", label: "A (selected)", num: true },
+      { key: "b", label: "B (baseline)", num: true },
+      { key: "diff", label: "Change (A vs B)", num: true },
     ], rows, { kind: "summary", label: "Two valuations side by side" });
   }
 
@@ -726,7 +1277,11 @@
     let d;
     try { d = await api(`${base}/valuations`); } catch (e) { showError(box, e); return; }
     clear(box);
-    if (!d.runs.length) { box.appendChild(el("p", { class: "muted" }, "No valuation run for this loan yet. Value it on the Value a loan page.")); return; }
+    if (!d.runs.length) {
+      box.appendChild(el("p", { class: "muted" }, "No valuation run for this loan yet. ",
+        el("a", { href: `/valuate?loan=${encodeURIComponent(loanId)}` }, "Value this loan"), "."));
+      return;
+    }
     const v = d.runs[0];
     box.appendChild(el("h2", {}, "Valuations"));
     box.appendChild(el("div", { class: "cards" },
@@ -751,7 +1306,7 @@
     box.appendChild(el("p", { class: "muted" }, "Each run as it was valued: the CBSA, every approach's value and key assumptions, the market rents, and every assumption with its source and library level. Newest first."));
     d.runs.forEach((r, i) => box.appendChild(runBasis(r, i === 0)));
     box.appendChild(comparePanel(d.runs));
-    versionsPanel(box);  // its own list loads after this page's; it appends its heading now
+    versionsPanel(box);
     box.appendChild(el("h3", {}, "Every valuation run"));
     box.appendChild(table([
       { key: "run_at", label: "Run (UTC)", cls: "nowrap", fmt: (v) => (v || "").slice(0, 16).replace("T", " ") },
@@ -775,41 +1330,74 @@
     ], d.runs, { kind: "grid", label: "Valuation runs (scrolls sideways)" }));
   }
 
-  // ------------------------------------------------------------ loan: terms and forecast schedule (plan 5.2)
+  // ------------------------------------------------------------ loan: terms, credit coverage & forecast schedule
   async function loan() {
     const box = document.getElementById("tab-loan");
     box.appendChild(el("p", { class: "muted" }, "Loading the loan terms…"));
+    const ovLoad = mlaFull().catch(() => null);
     let d;
     try { d = await api(`${base}/loan`); } catch (e) { clear(box); showError(box, e); return; }
+    const ov = await ovLoad;
     clear(box);
-    box.appendChild(el("h2", {}, "Loan terms and schedule"));
+    box.appendChild(el("h2", {}, "Loan terms & coverage"));
     if (!d.batches.length) {
-      box.appendChild(el("p", { class: "muted" }, "No loan schedule recorded. Enter the terms on the Value a loan page, then run the batch."));
+      box.appendChild(el("p", { class: "muted" }, "No loan schedule recorded. ",
+        el("a", { href: `/valuate?loan=${encodeURIComponent(loanId)}` }, "Enter loan terms on Value a loan"),
+        ", then value the loan or run the batch."));
       return;
     }
     const b = d.batches[0];
     const t = b.terms || {};
     const val = (k) => (t[k] && t[k].value !== undefined) ? t[k].value : "";
+    const ls = (ov && ov.loan_summary) || {};
+    const lv = (ov && ov.latest_valuation) || {};
+    const noi = ov && ov.latest ? ov.latest.noi_t12 : null;
+    const upb = ls.balance;
+    const annDs = ls.annual_debt_service;
+
+    // Credit coverage KPI cards
+    const kpis = [];
+    if (upb) kpis.push(card(money(upb), "loan balance (UPB)", b.maturity ? `matures ${b.maturity}` : null));
+    if (annDs) kpis.push(card(money(annDs), "annual debt service", b.payment ? `${usd2(b.payment)} / mo` : "interest only"));
+    if (upb && lv.value_reconciled) kpis.push(card(pct(upb / lv.value_reconciled, 1), "LTV", `vs ${money(lv.value_reconciled)} value`));
+    if (noi && annDs) {
+      const dscr = noi / annDs;
+      kpis.push(card(`${dscr.toFixed(2)}x`, "DSCR (T12 NOI / DS)", null, dscr < 1.15 ? "span-down" : dscr >= 1.35 ? "span-up" : null));
+    }
+    if (noi && upb) kpis.push(card(pct(noi / upb, 2), "debt yield (NOI / UPB)"));
+    if (kpis.length) box.appendChild(el("div", { class: "cards" }, kpis));
+
     box.appendChild(table([
       { key: "batch", label: "Batch" }, { key: "status", label: "Debt status" },
-      { key: "rate", label: "Note rate" }, { key: "payment", label: "Payment" },
-      { key: "balloon", label: "Balloon" }, { key: "maturity", label: "Maturity" },
+      { key: "rate", label: "Note rate", num: true }, { key: "payment", label: "Payment", num: true },
+      { key: "balloon", label: "Balloon", num: true }, { key: "maturity", label: "Maturity", cls: "nowrap" },
       { key: "reviewed", label: "Reviewed by" },
-    ], [{ batch: b.batch, status: b.debt_status, rate: val("note_rate") !== "" ? pct(val("note_rate"), 3) : "",  // 0% is a rate, not blank; 6.25% keeps its decimals
+    ], [{ batch: b.batch, status: b.debt_status, rate: val("note_rate") !== "" ? pct(val("note_rate"), 3) : "",
           payment: b.payment !== null && b.payment !== undefined ? usd2(b.payment)
-            : (b.schedule && b.schedule.length ? "interest only" : ""), balloon: usd2(b.balloon), maturity: b.maturity || "",
+            : (b.schedule && b.schedule.length ? "interest only" : ""), balloon: money(b.balloon), maturity: b.maturity || "",
           reviewed: b.reviewed_by || "" }], { kind: "summary" }));
     if (!b.schedule.length) {
       box.appendChild(el("p", { class: "muted" }, `No schedule rows: the loan is ${b.debt_status}.`));
       return;
     }
+    box.appendChild(el("h3", {}, `Amortization schedule (${b.schedule.length} periods)`));
     box.appendChild(table([
-      { key: "k", label: "Period" }, { key: "due", label: "Due" }, { key: "days", label: "Days" },
-      { key: "begin", label: "Begin balance" }, { key: "interest", label: "Interest" }, { key: "principal", label: "Principal" },
-      { key: "balloon", label: "Balloon" }, { key: "payment", label: "Payment" }, { key: "end", label: "End balance" },
-    ], b.schedule, { kind: "grid", label: "Schedule (scrolls sideways)" }));
+      { key: "k", label: "Period", num: true },
+      { key: "due_date", label: "Due", cls: "nowrap", fmt: (v, r) => v || r.due || "" },
+      { key: "days", label: "Days", num: true },
+      { key: "rate", label: "Rate", num: true, fmt: (v) => (v !== null && v !== undefined ? pct(v, 3) : "") },
+      { key: "begin_balance", label: "Begin balance", num: true, fmt: (v, r) => usd2(v ?? r.begin) },
+      { key: "interest", label: "Interest", num: true, fmt: usd2 },
+      { key: "principal", label: "Principal", num: true, fmt: usd2 },
+      { key: "balloon", label: "Balloon", num: true, fmt: usd2 },
+      { key: "payment", label: "Payment", num: true, fmt: usd2 },
+      { key: "end_balance", label: "End balance", num: true, fmt: (v, r) => usd2(v ?? r.end) },
+    ], b.schedule, { kind: "grid", label: "Loan schedule (scrolls sideways)" }));
   }
 
-  for (const t of TABS) document.getElementById(`t-${t}`).addEventListener("click", () => show(t));
+  for (const t of TABS) {
+    const btn = document.getElementById(`t-${t}`);
+    if (btn) btn.addEventListener("click", () => show(t));
+  }
   show((window.location.hash || "").slice(1));
 })();

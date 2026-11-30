@@ -10,17 +10,27 @@
 <header class="top"><div class="wrap">
   <span class="brand">MetLife Investment Management<small>Collateral valuation</small></span>
   <nav>
+    <a href="/monitor" aria-current="page">Portfolio</a>
+    <span class="nav-sep" aria-hidden="true"></span>
     <a href="/valuate">Value a loan</a>
-    <a href="/valuations">Valuations</a>
     <a href="/batches">Batches</a>
+    <a href="/valuations">Valuations</a>
     <a href="/flags">Flags</a>
-    <a href="/monitor" aria-current="page">Loan monitor</a>
-    <a href="/assumptions">Assumption library</a>
+    <span class="nav-sep" aria-hidden="true"></span>
+    <a href="/assumptions">Assumptions</a>
+    <a href="/rent-index">Rent growth</a>
   </nav>
 </div></header>
 <main><div class="wrap">
-  <h1>Loan monitor</h1>
-  <p class="lead">NOI, revenue, expenses, occupancy and rent over time from each loan's statements, rent rolls and appraisal, with material changes flagged. Risk rating 1 (stable) to 10 (most change for the worse). Highest risk first.</p>
+  <div class="page-head">
+    <div>
+      <h1>Portfolio monitor</h1>
+      <p class="lead">Surveillance across every loan's statements, rent rolls, lease rollover, and latest valuation. Risk rating 1 (stable) to 10 (most change for the worse); click any column header to sort.</p>
+    </div>
+    <div class="page-actions">
+      <a class="button" href="/valuate">Value a loan</a>
+    </div>
+  </div>
   <div class="controls">
     <label>Search loan or property <input id="q" type="search" placeholder="Loan ID or name"></label>
     <label>Rating at least <select id="f-min"></select></label>

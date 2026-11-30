@@ -10,18 +10,20 @@
 <header class="top"><div class="wrap">
   <span class="brand">MetLife Investment Management<small>Collateral valuation</small></span>
   <nav>
+    <a href="/monitor">Portfolio</a>
+    <span class="nav-sep" aria-hidden="true"></span>
     <a href="/valuate">Value a loan</a>
-    <a href="/valuations">Valuations</a>
     <a href="/batches">Batches</a>
+    <a href="/valuations">Valuations</a>
     <a href="/flags">Flags</a>
-    <a href="/monitor">Loan monitor</a>
-    <a href="/assumptions">Assumption library</a>
+    <span class="nav-sep" aria-hidden="true"></span>
+    <a href="/assumptions">Assumptions</a>
     <a href="/rent-index" aria-current="page">Rent growth</a>
   </nav>
 </div></header>
 <main><div class="wrap">
   <h1>Rent growth index</h1>
-  <p class="lead">Quarterly market rent growth by property type and CBSA, one growth rate per quarter. Used only when the market rent toggle is on (not yet wired to valuations). Saving a vintage writes it once; a different upload under the same vintage label is refused.</p>
+  <p class="lead">Quarterly market rent growth by property type and CBSA, one growth rate per quarter. Used to grow appraisal market rents forward when "Use the appraisal for: Market rent" is enabled on a valuation. Saving a vintage writes it once; a different upload under the same vintage label is refused.</p>
   <section class="panel" id="template">
     <h2>Template</h2>
     <p class="muted">Download the upload template, fill it in (one row per property type, CBSA and quarter; rent_growth is the growth for that quarter alone, shown as a percent), and upload it below. To start from a stored vintage, choose it first.</p>

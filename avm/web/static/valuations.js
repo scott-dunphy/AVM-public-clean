@@ -35,7 +35,13 @@
   cbsaSel.addEventListener("change", () => { setParams({ cbsa_code: cbsaSel.value }); load(); });
 
   async function load() {
-    if (!runId) { xlsx.classList.add("hidden"); clear(list).appendChild(el("p", {}, "No batches indexed yet. Run: python -m avm.store sync")); return; }
+    if (!runId) {
+      xlsx.classList.add("hidden");
+      clear(list).appendChild(el("p", { class: "muted" },
+        "No batch valuations yet. Value a loan on ", el("a", { href: "/valuate" }, "Value a loan"),
+        ", or run a folder batch on ", el("a", { href: "/batches" }, "Batches"), "."));
+      return;
+    }
     const qs = new URLSearchParams({ sort, desc: desc ? "true" : "false" });
     if (typeSel.value) qs.set("property_type", typeSel.value);
     if (cbsaSel.value) qs.set("cbsa_code", cbsaSel.value);

@@ -20,7 +20,7 @@
           el("a", { href: `/flags?batch=${encodeURIComponent(v)}&run=${r.latest_run_id}` }, "flags")) : "" },
     ];
     clear(list).appendChild(table(cols, batches.filter((b) => !isSingle(b)),
-      { kind: "batches", label: "Batches", empty: "No batches indexed yet. Run: python -m avm.store sync" }));
+      { kind: "batches", label: "Batches", empty: "No batch runs yet. Configure a folder batch above or value a single loan on Value a loan." }));
     const singles = batches.filter(isSingle);
     if (singles.length) {
       list.append(el("h2", {}, "Single loans"),

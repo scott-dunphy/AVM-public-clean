@@ -34,7 +34,7 @@ def test_pages(client, path):
 
 def test_home_redirects(client):
     r = client.get("/", follow_redirects=False)
-    assert r.status_code == 307 and r.headers["location"] == "/valuations"
+    assert r.status_code == 307 and r.headers["location"] == "/monitor"
 
 
 def test_no_external_resources_and_no_innerhtml():

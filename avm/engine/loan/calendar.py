@@ -35,10 +35,19 @@ def grid_due(first: date, p: int, m: int) -> date:
     return add_months(first, (m - 1) * p)
 
 
-def timeline(first: date, p: int, maturity: date, funding: date | None, interest_paid_at_closing: bool) -> tuple[Accrual, ...]:
+def timeline(
+    first: date,
+    p: int,
+    maturity: date,
+    funding: date | None,
+    interest_paid_at_closing: bool,
+    *,
+    max_periods: int | None = None,
+) -> tuple[Accrual, ...]:
     """Every payment period from the first to the one that pays at ``maturity``.
 
-    ``p`` is months per period (1, 3, 6 or 12).  Raises ``ValueError`` for ``p < 1``.
+    ``p`` is months per period (1, 3, 6 or 12).  Raises ``ValueError`` for ``p < 1`` or when ``max_periods`` is
+    exceeded.
     """
     if p < 1:
         raise ValueError("payment_months must be at least 1")
@@ -48,6 +57,8 @@ def timeline(first: date, p: int, maturity: date, funding: date | None, interest
     m = 1
     prev_grid = d0
     while True:
+        if max_periods is not None and len(out) >= max_periods:
+            raise ValueError(f"timeline exceeds {max_periods} periods")
         grid = grid_due(first, p, m)
         due = min(grid, maturity)
         start = start_1 if m == 1 else prev_grid

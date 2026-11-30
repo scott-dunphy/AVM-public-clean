@@ -19,7 +19,8 @@
         { key: "n_loans", label: "Loans", num: true },
       ], d.summary, { kind: "summary", label: "Flags by rule", empty: "No flags in this run." }));
       clear(document.getElementById("list")).appendChild(table([
-        { key: "loan_id", label: "Loan" },
+        { key: "loan_id", label: "Loan", cls: "nowrap",
+          fmt: (v) => el("a", { href: `/monitor/${encodeURIComponent(v)}`, title: "Open the loan dashboard" }, v) },
         { key: "severity", label: "Severity", fmt: (v) => badge(v, "sev") },
         { key: "rule_code", label: "Rule" },
         { key: "message", label: "Message", cls: "wide" },

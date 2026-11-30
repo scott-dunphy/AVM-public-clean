@@ -770,6 +770,10 @@ class Layout:
                             continue
                     if s is not None:
                         self._as_row(sh, label, u, s, f"ut.{u}.{name}")
+            if anchor_p is not None and "anchor" not in a.unit_types:
+                # junior_anchor inherits anchor_renewal_probability even when unit_types has no anchor row (LeasedModule)
+                self._as_row(sh, "renewal_probability (anchor_renewal_probability, extra)", "anchor", anchor_p,
+                             "ut.anchor.renewal_probability")
             if mf:  # a unit type in the unit mix with no unit_types entry (its market rent is in the mix only)
                 for u, m in mix.items():
                     if u not in a.unit_types or a.unit_types[u].market_rent is None:

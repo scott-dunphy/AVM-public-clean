@@ -346,8 +346,91 @@ def assess(loan_id: str, periods: list[dict[str, Any]], snapshots: list[dict[str
                    "occupancy": r_latest.get("occupancy") if r_latest else None,
                    "rent_roll_date": r_latest["as_of_date"] if r_latest else None,
                    "inplace_rent_annual": r_latest.get("inplace_rent_annual") if r_latest else None,
+                   "walt_years": rollover.get("walt_years") if rollover else None,
+                   "mtm_spread": rollover.get("mtm_spread") if rollover else None,
                    "data_through": last},
     }
+
+
+def _norm_as_of(as_of: str) -> str:
+    """Normalize an as-of date string (e.g. '2026-09-30' or '202611') into YYYY-MM-DD for expiry comparisons."""
+    s = (as_of or "").strip()
+    if len(s) >= 10 and s[4] == "-" and s[7] == "-":
+        return s[:10]
+    digits = "".join(ch for ch in s if ch.isdigit())
+    if len(digits) >= 8:
+        return f"{digits[:4]}-{digits[4:6]}-{digits[6:8]}"
+    if len(digits) >= 6:
+        return f"{digits[:4]}-{digits[4:6]}-01"
+    if len(digits) >= 4:
+        return f"{digits[:4]}-01-01"
+    return s
+
+
+def _pool_occupied_tenants(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Pool multi-suite occupied tenants by normalized tenant name so exposure and top tenants reflect tenant credit."""
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for idx, t in enumerate(rows):
+        if t.get("status") != "occupied":
+            continue
+        key = _tenant_key(t) or f"__unnamed_{t.get('suite_id') or idx}"
+        groups.setdefault(key, []).append(t)
+    pooled: list[dict[str, Any]] = []
+    for ts in groups.values():
+        name = next((t.get("tenant_name") for t in ts if t.get("tenant_name")), None)
+        suites = sorted({str(t["suite_id"]).strip() for t in ts if t.get("suite_id") not in (None, "")})
+        areas = [float(t["area_sf"]) for t in ts if (t.get("area_sf") or 0) > 0]
+        area_sf = sum(areas) if areas else None
+        rent = sum(float(t.get("rent_annual") or 0.0) for t in ts)
+        exps = sorted(t["lease_exp"] for t in ts if t.get("lease_exp"))
+        rent_psf = (rent / area_sf) if (area_sf and rent > 0) else (
+            ts[0].get("rent_psf_year") if len(ts) == 1 else None
+        )
+        mkt_w = [(float(t["market_rent_psf_year"]), float(t.get("area_sf") or 0.0))
+                 for t in ts if (t.get("market_rent_psf_year") or 0) > 0]
+        if mkt_w:
+            w_sum = sum(w for _, w in mkt_w)
+            mkt_psf = (sum(m * w for m, w in mkt_w) / w_sum) if w_sum > 0 else (sum(m for m, _ in mkt_w) / len(mkt_w))
+        else:
+            mkt_psf = None
+        mtm = ((rent_psf - mkt_psf) / mkt_psf) if (rent_psf is not None and mkt_psf and mkt_psf > 0) else None
+        pooled.append({
+            "tenant_name": name,
+            "suite_id": ", ".join(suites) if suites else None,
+            "suites": suites,
+            "suite_count": len(ts),
+            "area_sf": area_sf,
+            "rent_annual": rent,
+            "rent_psf_year": rent_psf,
+            "market_rent_psf_year": mkt_psf,
+            "mtm_spread": mtm,
+            "lease_exp": exps[0] if exps else None,
+            "lease_exp_max": exps[-1] if exps else None,
+        })
+    return pooled
+
+
+def _psf_summary(bucket_rows: list[dict[str, Any]]) -> tuple[float | None, float | None, float | None, float | None]:
+    """Return (in_place_psf, market_psf, mtm_spread, matched_in_place_psf) for a list of occupied rows."""
+    paying_area = [t for t in bucket_rows if (t.get("rent_annual") or 0) > 0 and (t.get("area_sf") or 0) > 0]
+    ip_psf = (sum(t["rent_annual"] for t in paying_area) / sum(t["area_sf"] for t in paying_area)) if paying_area else None
+    matched = [t for t in paying_area if (t.get("market_rent_psf_year") or 0) > 0]
+    if matched:
+        m_sf = sum(t["area_sf"] for t in matched)
+        mkt_psf = sum(t["market_rent_psf_year"] * t["area_sf"] for t in matched) / m_sf
+        ip_matched = sum(t["rent_annual"] for t in matched) / m_sf
+        spread = (ip_matched - mkt_psf) / mkt_psf if mkt_psf > 0 else None
+        return ip_psf, mkt_psf, spread, ip_matched
+    mkt_only = [t for t in bucket_rows if (t.get("market_rent_psf_year") or 0) > 0]
+    if mkt_only:
+        w = sum(t.get("area_sf") or 0 for t in mkt_only)
+        mkt_psf = (sum(t["market_rent_psf_year"] * (t.get("area_sf") or 0) for t in mkt_only) / w) if w > 0 else (
+            sum(t["market_rent_psf_year"] for t in mkt_only) / len(mkt_only)
+        )
+    else:
+        mkt_psf = None
+    spread = ((ip_psf - mkt_psf) / mkt_psf) if (ip_psf is not None and mkt_psf and mkt_psf > 0) else None
+    return ip_psf, mkt_psf, spread, None
 
 
 def lease_rollover(rows: list[dict[str, Any]], as_of: str) -> dict[str, Any]:
@@ -355,33 +438,134 @@ def lease_rollover(rows: list[dict[str, Any]], as_of: str) -> dict[str, Any]:
     total = sum(t["rent_annual"] for t in occ)
     y, m = int(as_of[:4]), as_of[4:]
     h12, h24 = f"{y + 1}{m}", f"{y + 2}{m}"
+    as_of_iso = _norm_as_of(as_of)
     r12 = sum(t["rent_annual"] for t in occ if t.get("lease_exp") and t["lease_exp"] <= h12)
     r24 = sum(t["rent_annual"] for t in occ if t.get("lease_exp") and t["lease_exp"] <= h24)
     # by square footage too (2026-11-22, user): every occupied lease with an area, rent or not (free rent included)
     occ_sf = [t for t in rows if t.get("status") == "occupied" and (t.get("area_sf") or 0) > 0]
     total_sf = sum(t["area_sf"] for t in occ_sf)
+    vacant_sf = sum(t["area_sf"] for t in rows if t.get("status") != "occupied" and (t.get("area_sf") or 0) > 0)
+    total_nra = total_sf + vacant_sf
     s12 = sum(t["area_sf"] for t in occ_sf if t.get("lease_exp") and t["lease_exp"] <= h12)
     s24 = sum(t["area_sf"] for t in occ_sf if t.get("lease_exp") and t["lease_exp"] <= h24)
+
+    # Pooled tenants for accurate credit concentration & Top-5 rollover attribution
+    pooled_paying = [p for p in _pool_occupied_tenants(rows) if p["rent_annual"] > 0]
+    pooled_paying.sort(key=lambda t: -t["rent_annual"])
+    top = pooled_paying[:10]
+    top5_keys = {
+        (_tenant_key({"tenant_name": p["tenant_name"]}) or p["suite_id"] or "")
+        for p in pooled_paying[:5]
+    }
+
     by_year: dict[str, float] = {}
     sf_year: dict[str, float] = {}
+    top5_year: dict[str, float] = {}
+    exp_rent_year: dict[str, float] = {}
+    exp_sf_year: dict[str, float] = {}
+    rows_by_year: dict[str, list[dict[str, Any]]] = {}
     for t in occ:
         k = t["lease_exp"][:4] if t.get("lease_exp") else "no date"
         by_year[k] = by_year.get(k, 0.0) + t["rent_annual"]
+        is_exp_row = bool(t.get("lease_exp") and t["lease_exp"][:10] < as_of_iso)
+        if is_exp_row:
+            exp_rent_year[k] = exp_rent_year.get(k, 0.0) + t["rent_annual"]
+        tkey = _tenant_key(t) or str(t.get("suite_id") or "")
+        if tkey in top5_keys and not is_exp_row:
+            top5_year[k] = top5_year.get(k, 0.0) + t["rent_annual"]
+        rows_by_year.setdefault(k, []).append(t)
     for t in occ_sf:
         k = t["lease_exp"][:4] if t.get("lease_exp") else "no date"
         sf_year[k] = sf_year.get(k, 0.0) + t["area_sf"]
-    top = sorted(occ, key=lambda t: -t["rent_annual"])[:10]
-    return {"total_rent": total, "rent_12m": r12, "rent_24m": r24, "horizon_12m": h12, "horizon_24m": h24,
-            "share_12m": r12 / total if total else None, "share_24m": r24 / total if total else None,
-            "total_sf": total_sf, "sf_12m": s12, "sf_24m": s24,
-            "sf_share_12m": s12 / total_sf if total_sf else None, "sf_share_24m": s24 / total_sf if total_sf else None,
-            "by_year": [{"year": k, "rent": by_year.get(k, 0.0), "share": by_year.get(k, 0.0) / total if total else None,
-                         "sf": sf_year.get(k, 0.0), "sf_share": sf_year.get(k, 0.0) / total_sf if total_sf else None}
-                        for k in sorted(set(by_year) | set(sf_year))],
-            "top_tenants": [{"tenant_name": t.get("tenant_name"), "suite_id": t.get("suite_id"),
-                             "area_sf": t.get("area_sf"), "rent_annual": t["rent_annual"],
-                             "share": t["rent_annual"] / total if total else None, "lease_exp": t.get("lease_exp")}
-                            for t in top]}
+        if t.get("lease_exp") and t["lease_exp"][:10] < as_of_iso:
+            exp_sf_year[k] = exp_sf_year.get(k, 0.0) + t["area_sf"]
+        if t not in rows_by_year.get(k, ()):
+            rows_by_year.setdefault(k, []).append(t)
+
+    # Explicit holdover (already expired) and MTM (undated) exposure
+    mtm_rent = sum(t["rent_annual"] for t in occ if not t.get("lease_exp"))
+    mtm_sf = sum(t["area_sf"] for t in occ_sf if not t.get("lease_exp"))
+    expired_rent = sum(exp_rent_year.values())
+    expired_sf = sum(exp_sf_year.values())
+
+    wtd_ip_psf, wtd_mkt_psf, overall_mtm, _ = _psf_summary(occ)
+
+    walt_years = None
+    try:
+        as_of_d = date.fromisoformat(as_of_iso)
+        walt_num, walt_den = 0.0, 0.0
+        for t in occ:
+            if not t.get("lease_exp"):
+                continue
+            try:
+                exp_d = date.fromisoformat(t["lease_exp"][:10])
+            except ValueError:
+                continue
+            yrs = max(0.0, (exp_d - as_of_d).days / 365.25)
+            walt_num += yrs * t["rent_annual"]
+            walt_den += t["rent_annual"]
+        if walt_den > 0:
+            walt_years = walt_num / walt_den
+    except ValueError:
+        walt_years = None
+
+    year_rows = []
+    for k in sorted(set(by_year) | set(sf_year)):
+        brows = rows_by_year.get(k, [])
+        ip_psf, mkt_psf, spread, _ = _psf_summary(brows)
+        b_pooled = _pool_occupied_tenants(brows)
+        b_pooled.sort(key=lambda t: -(t["rent_annual"] or 0.0))
+        is_expired = k != "no date" and bool(brows) and all(
+            t.get("lease_exp") and t["lease_exp"][:10] < as_of_iso for t in brows if t.get("lease_exp")
+        )
+        yr_exp_rent = exp_rent_year.get(k, 0.0)
+        yr_exp_sf = exp_sf_year.get(k, 0.0)
+        year_rows.append({
+            "year": k,
+            "rent": by_year.get(k, 0.0),
+            "share": by_year.get(k, 0.0) / total if total else None,
+            "sf": sf_year.get(k, 0.0),
+            "sf_share": sf_year.get(k, 0.0) / total_sf if total_sf else None,
+            "sf_nra_share": sf_year.get(k, 0.0) / total_nra if total_nra else None,
+            "expired_rent": yr_exp_rent,
+            "expired_share": yr_exp_rent / total if total else None,
+            "expired_sf": yr_exp_sf,
+            "expired_sf_share": yr_exp_sf / total_sf if total_sf else None,
+            "expired_sf_nra_share": yr_exp_sf / total_nra if total_nra else None,
+            "top5_rent": top5_year.get(k, 0.0),
+            "top5_share": top5_year.get(k, 0.0) / total if total else None,
+            "in_place_psf": ip_psf,
+            "market_psf": mkt_psf,
+            "mtm_spread": spread,
+            "bucket": "mtm" if k == "no date" else ("expired" if is_expired else "future"),
+            "has_expired": yr_exp_rent > 0 or yr_exp_sf > 0,
+            "tenant_count": len(b_pooled),
+            "tenants": [{"tenant_name": p["tenant_name"], "suite_id": p["suite_id"], "area_sf": p["area_sf"],
+                         "rent_annual": p["rent_annual"], "share": p["rent_annual"] / total if total else None,
+                         "lease_exp": p["lease_exp"], "rent_psf_year": p["rent_psf_year"],
+                         "market_rent_psf_year": p["market_rent_psf_year"], "mtm_spread": p["mtm_spread"]}
+                        for p in b_pooled[:12]],
+        })
+
+    return {
+        "total_rent": total, "rent_12m": r12, "rent_24m": r24, "horizon_12m": h12, "horizon_24m": h24,
+        "share_12m": r12 / total if total else None, "share_24m": r24 / total if total else None,
+        "total_sf": total_sf, "vacant_sf": vacant_sf, "total_nra": total_nra, "sf_12m": s12, "sf_24m": s24,
+        "sf_share_12m": s12 / total_sf if total_sf else None, "sf_share_24m": s24 / total_sf if total_sf else None,
+        "mtm_rent": mtm_rent, "mtm_share": mtm_rent / total if total else None,
+        "mtm_sf": mtm_sf, "mtm_sf_share": mtm_sf / total_sf if total_sf else None,
+        "expired_rent": expired_rent, "expired_share": expired_rent / total if total else None,
+        "expired_sf": expired_sf, "expired_sf_share": expired_sf / total_sf if total_sf else None,
+        "walt_years": walt_years,
+        "wtd_in_place_psf": wtd_ip_psf, "wtd_market_psf": wtd_mkt_psf, "mtm_spread": overall_mtm,
+        "by_year": year_rows,
+        "top_tenants": [{"tenant_name": t["tenant_name"], "suite_id": t["suite_id"], "suites": t["suites"],
+                         "suite_count": t["suite_count"], "area_sf": t["area_sf"], "rent_annual": t["rent_annual"],
+                         "share": t["rent_annual"] / total if total else None, "lease_exp": t["lease_exp"],
+                         "lease_exp_max": t["lease_exp_max"], "rent_psf_year": t["rent_psf_year"],
+                         "market_rent_psf_year": t["market_rent_psf_year"], "mtm_spread": t["mtm_spread"]}
+                        for t in top],
+    }
 
 
 def _tenant_key(t: dict[str, Any]) -> str:
@@ -392,13 +576,15 @@ def departures(prior: list[dict[str, Any]], latest: list[dict[str, Any]]) -> dic
     """Occupied tenants on the earlier rent roll whose name is not on the later one (names as MetIQ read them)."""
     now = {_tenant_key(t) for t in latest if t.get("status") == "occupied" and _tenant_key(t)}
     before = [t for t in prior if t.get("status") == "occupied" and _tenant_key(t) and (t.get("rent_annual") or 0) > 0]
-    gone = [t for t in before if _tenant_key(t) not in now]
+    gone_rows = [t for t in before if _tenant_key(t) not in now]
+    gone_pooled = _pool_occupied_tenants(gone_rows)
+    gone_pooled.sort(key=lambda t: -t["rent_annual"])
     total = sum(t["rent_annual"] for t in before)
-    rent = sum(t["rent_annual"] for t in gone)
+    rent = sum(t["rent_annual"] for t in gone_rows)
     return {"prior_rent": total, "rent": rent, "share": rent / total if total else None,
-            "tenants": [{"tenant_name": t.get("tenant_name"), "suite_id": t.get("suite_id"),
-                         "rent_annual": t["rent_annual"], "lease_exp": t.get("lease_exp")}
-                        for t in sorted(gone, key=lambda t: -t["rent_annual"])]}
+            "tenants": [{"tenant_name": t["tenant_name"], "suite_id": t["suite_id"], "area_sf": t["area_sf"],
+                         "rent_annual": t["rent_annual"], "lease_exp": t["lease_exp"]}
+                        for t in gone_pooled]}
 
 
 # ---------------------------------------------------------------- store reads

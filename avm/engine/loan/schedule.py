@@ -107,8 +107,8 @@ class _State:
     last_rate: float | None = None
     payment_amount: float | None = None
     drew: bool = False  # the previous row took a draw: a level or recast payment is re-sized on this row
-    # assumed-rate floater: (balance at the first amortizing row, its payment, periodic rate, its elapsed count)
-    fa: tuple[float, float, float, int] | None = None
+    # assumed-rate floater: (anchor balance, assumed payment, periodic rate, anchor elapsed count, annual assumed rate)
+    fa: tuple[float, float, float, int, float] | None = None
 
 
 def _missing_terms(t: LoanTerms, prime_spread: float | None, has_curve: bool) -> tuple[str, ...]:
@@ -298,7 +298,10 @@ def _first_payment(ctx: _Ctx, acc: Accrual, balance: float, rate: float) -> floa
     and no rate step has been reached (or the loan does not recast on a step), otherwise sized on the balance here over the periods left."""
     t = ctx.terms
     elapsed = ctx.elapsed.get(acc.m, 0)
-    drawn_before = any(m < acc.m for m in ctx.draws)
+    funded_before = any(
+        d.status is DrawStatus.FUNDED and d.date <= t.balance_date.value for d in t.future_funding
+    )
+    drawn_before = any(m < acc.m for m in ctx.draws) or funded_before
     if not _is_floating(t) and t.original_balance is not None and elapsed > 0 and not drawn_before:
         rate_stepped_before = any(s.kind == "rate" and s.effective <= acc.accrual_start for s in t.rate_steps)
         if not rate_stepped_before or not ctx.recast:  # no recast: the step changes interest, not the payment
@@ -309,15 +312,20 @@ def _first_payment(ctx: _Ctx, acc: Accrual, balance: float, rate: float) -> floa
 
 def _assumed_principal(ctx: _Ctx, acc: Accrual, balance: float, rate: float, st: _State) -> float:
     """Principal of an assumed-rate floater: the level-loan principal at the assumed rate, fixed at the first
-    amortizing row (plan 3.4).  ``P_a`` is sized on that row's balance over the periods left at the assumed rate."""
+    amortizing row and re-sized after a scheduled draw (plan 3.4).  ``P_a`` is sized on the balance over the periods
+    left at the assumed rate."""
     elapsed = ctx.elapsed.get(acc.m, 0)
-    if st.fa is None:
-        ra = ctx.terms.assumed_amort_rate.value if ctx.terms.assumed_amort_rate is not None else rate
+    if st.fa is None or st.drew:
+        if st.fa is None:
+            ra = ctx.terms.assumed_amort_rate.value if ctx.terms.assumed_amort_rate is not None else rate
+            factor = 365.0 / 360.0 if ctx.sizing is PaymentSizing.ACTUAL_365_360 else 1.0
+            ra_p = ra * factor * ctx.p / 12.0
+        else:
+            ra, ra_p = st.fa[4], st.fa[2]
         n_left = ctx.n_total - elapsed
         pa = size_payment(balance, ra, n_left, ctx.p, ctx.sizing, ctx.round_cents)
-        factor = 365.0 / 360.0 if ctx.sizing is PaymentSizing.ACTUAL_365_360 else 1.0
-        st.fa = (balance, pa, ra * factor * ctx.p / 12.0, elapsed)
-    b0, pa, ra_p, e0 = st.fa
+        st.fa = (balance, pa, ra_p, elapsed, ra)
+    b0, pa, ra_p, e0, _ra = st.fa
     i = elapsed - e0
     return max(0.0, (pa - ra_p * b0) * (1.0 + ra_p) ** i)
 
@@ -335,10 +343,10 @@ def _table_principal(ctx: _Ctx, acc: Accrual, balance: float, interest: float) -
     return 0.0
 
 
-def _accruals(t: LoanTerms, p: int, maturity: date) -> tuple[Accrual, ...]:
+def _accruals(t: LoanTerms, p: int, maturity: date, *, max_periods: int | None = None) -> tuple[Accrual, ...]:
     funding = t.funding_date.value if t.funding_date is not None else None
     ipc = bool(t.interest_paid_at_closing.value) if t.interest_paid_at_closing is not None else False
-    return timeline(t.first_payment_date.value, p, maturity, funding, ipc)
+    return timeline(t.first_payment_date.value, p, maturity, funding, ipc, max_periods=max_periods)
 
 
 def _pricer(inp: LoanInput, t: LoanTerms, p: int, accruals: tuple[Accrual, ...], bumps: tuple[tuple[date, float], ...]):
@@ -377,12 +385,16 @@ def _schedule(inp: LoanInput, ext: _Ext) -> LoanSchedule:
                             total_interest=0.0, total_principal=0.0, opening_balance=opening, opening_date=balance_date,
                             contractual_balance_at_opening=None)
 
-    first = max(t.first_payment_date.value, balance_date)  # the forecast rows: a seasoned loan's past is not counted
-    n_rows = ((maturity.year - first.year) * 12 + (maturity.month - first.month)) // p + 1
-    if n_rows > inp.settings.max_rows:  # a mistyped maturity would otherwise build thousands of rows
-        raise IncompleteTerms((f"maturity_date: {n_rows} periods exceed settings max_rows {inp.settings.max_rows}",))
-    accruals = _accruals(t, p, maturity)
-    if any(a.accrual_end < a.accrual_start for a in accruals if a.due > balance_date):
+    max_total = max(inp.settings.max_rows * 2, 1200)
+    try:
+        accruals = _accruals(t, p, maturity, max_periods=max_total)
+    except ValueError:
+        raise IncompleteTerms((f"maturity_date: payment calendar exceeds limit ({max_total} total periods)",)) from None
+    past = [a for a in accruals if a.due <= balance_date]
+    ahead = [a for a in accruals if a.due > balance_date]
+    if len(ahead) > inp.settings.max_rows:  # exact forecast row count, including any final stub
+        raise IncompleteTerms((f"maturity_date: {len(ahead)} periods exceed settings max_rows {inp.settings.max_rows}",))
+    if any(a.accrual_end < a.accrual_start for a in ahead):
         raise IncompleteTerms(("maturity_date: before the first accrual start",))
     ctx = _ctx(t, inp.settings.round_payment_cents, maturity, p)
     ctx.draws = _draws(t, balance_date, accruals)
@@ -400,8 +412,6 @@ def _schedule(inp: LoanInput, ext: _Ext) -> LoanSchedule:
         ctx.elapsed[acc.m] = elapsed
         if not ctx.io[acc.m]:
             elapsed += 1
-    past = [a for a in accruals if a.due <= balance_date]
-    ahead = [a for a in accruals if a.due > balance_date]
 
     contractual: float | None = None
     if t.original_balance is not None:  # the roll-forward from origination to the balance date (V-LN-06 check)

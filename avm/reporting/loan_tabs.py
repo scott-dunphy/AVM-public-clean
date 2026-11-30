@@ -17,7 +17,7 @@ from datetime import date
 from typing import TYPE_CHECKING, Any
 
 from avm.contracts import AmortType, DayCount, FloatingAmortBasis, RateIndex, RateType, add_months
-from avm.contracts.enums import DebtStatus
+from avm.contracts.enums import DebtStatus, DrawStatus
 from avm.contracts.loan import DebtResult, LoanTerms
 from avm.reporting.formula import (
     AND,
@@ -218,6 +218,10 @@ def build(L: Layout, debt: DebtResult) -> None:
     ln = LOAN
     L.title(ln, f"Loan {inp.loan_id}", "terms used by the schedule; payment, balloon and aligned debt service are live")
     L.header_row(ln, ("Input", "Value", "Source"))
+    funded_before = any(
+        d.status is DrawStatus.FUNDED and t.balance_date is not None and d.date <= t.balance_date.value
+        for d in t.future_funding
+    )
     inputs = [
         ("Opening balance", "ln.open_bal", s.opening_balance, "money2"),
         ("First accrual start", "ln.start1", date_serial(s.periods[0].accrual_start), "date"),
@@ -236,8 +240,8 @@ def build(L: Layout, debt: DebtResult) -> None:
         ("Round payment to cents", "ln.round", 1 if inp.settings.round_payment_cents else 0, "int"),
         ("Stated payment", "ln.stated", t.stated_payment.value if t.stated_payment is not None else 0.0, "money2"),
         ("Original balance", "ln.orig", t.original_balance.value if t.original_balance is not None else 0.0, "money2"),
-        ("Original balance given", "ln.orig_on", 1 if (t.original_balance is not None and not floating) else 0,
-         "int"),
+        ("Original balance given", "ln.orig_on",
+         1 if (t.original_balance is not None and not floating and not funded_before) else 0, "int"),
         ("Recast on rate step", "ln.recast", 1 if (t.recast_on_step is None or t.recast_on_step.value) else 0, "int"),
         ("Fixed principal per period", "ln.fixed", t.fixed_principal_amount.value if t.fixed_principal_amount is not None else 0.0, "money2"),
         ("First step", "ln.step1", date_serial(steps[0].effective) if steps else date_serial(FAR), "date"),
@@ -307,7 +311,7 @@ def build(L: Layout, debt: DebtResult) -> None:
     # ------------------------------------------------------------ Loan: payment and summary
     r = L.next_row(ln)
     L.label(ln, r, 0, "Payment for the first amortizing period")
-    L.f(ln, r, 1, _sum_first_payment(n_rows), "money2", key="ln.first_pmt")
+    L.f(ln, r, 1, lit(0.0) if mode == "assumed" else _sum_first_payment(n_rows), "money2", key="ln.first_pmt")
     r = L.next_row(ln)
     L.label(ln, r, 0, "Loan payment")
     if mode in ("io", "assumed") or s.payment_amount is None:
@@ -596,7 +600,16 @@ def _schedule_row(L: Layout, sch: str, r: int, k: int, pr, p: int, n_rows: int, 
     level = IF(c("io").eq(1), prev_s,
                IF(Ref("ln.sizing").eq("stated"), Ref("ln.stated"),
                   IF(prev_s.eq(0), first_pmt, IF(reset_cond, recast_pmt, prev_s))))
-    s_expr = level if mode in ("level", "recast") else lit(0.0)
+    if mode in ("level", "recast"):
+        s_expr: Any = level
+    elif mode == "assumed":
+        # un-capped scheduled principal at the assumed rate: sized at the first amortizing row and re-sized after a
+        # draw, growing by (1 + rpa) per period between draws (mirrors engine ``_assumed_principal``)
+        rpa = Ref("ln.ra") * IF(Ref("ln.sizing").eq("actual_365_360"), 365 / 360, 1) * Ref("ln.m") / 12
+        first_ap = MAX(0, _size(c("begin"), Ref("ln.ra"), n_left, None) - rpa * c("begin"))
+        s_expr = IF(c("io").eq(1), prev_s, IF(OR(prev_s.eq(0), drew_prev), first_ap, prev_s * (1 + rpa)))
+    else:
+        s_expr = lit(0.0)
     L.f(sch, r, 15, s_expr, "money2", key=f"ls.s.{k}")
     # the count of amortizing rows so far; the first amortizing row is where it reads 1 (engine: first_payment)
     seq_prev: Any = lit(0.0) if k == 1 else c("seq", -1)
@@ -614,9 +627,7 @@ def _schedule_row(L: Layout, sch: str, r: int, k: int, pr, p: int, n_rows: int, 
     if mode in ("level", "recast"):
         principal = MIN(c("begin"), MAX(0, c("s") - c("int")))
     elif mode == "assumed":
-        rpa = Ref("ln.ra") * IF(Ref("ln.sizing").eq("actual_365_360"), 365 / 360, 1) * Ref("ln.m") / 12
-        principal = MIN(c("begin"), MAX(0, (Ref("ln.pa") - rpa * Ref("ln.fa_bal")) * POWER(1 + rpa,
-                                                                                    c("elapsed") - Ref("ln.e0"))))
+        principal = MIN(c("begin"), c("s"))
     elif mode == "fixed_principal":
         principal = MIN(c("begin"), Ref("ln.fixed"))
     else:

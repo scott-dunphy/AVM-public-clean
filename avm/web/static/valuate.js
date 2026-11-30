@@ -3,7 +3,7 @@
 // collapsed. Vanilla JS; all data is written with textContent.
 "use strict";
 (() => {
-  const { api, el, clear, money, num, table, badge, showError } = AVM;
+  const { api, el, clear, money, num, table, badge, params, showError } = AVM;
   const LOAN_RE = /^[A-Za-z0-9_-]{1,64}$/;
   const NAME_RE = /^[A-Za-z0-9_-][A-Za-z0-9 ._-]{0,119}$/;
   const EXTS = [".pdf", ".xlsx", ".xls", ".csv", ".docx", ".txt", ".png", ".jpg"];
@@ -62,9 +62,15 @@
       const d = await api(`/api/loans/${encodeURIComponent(loan)}`);
       if (mine !== lookup) return;
       info = d;
-      loanNote.textContent = d.has_inputs
-        ? `Inputs on file for ${loan}. Upload new documents to read them again, or value with the inputs on file.`
-        : `New loan: upload its documents below.`;
+      clear(loanNote);
+      if (d.has_inputs) {
+        loanNote.append(
+          `Inputs on file for ${loan}. Upload new documents to read them again, or value with the inputs on file. `,
+          el("a", { href: `/monitor/${encodeURIComponent(loan)}` }, "Open loan dashboard")
+        );
+      } else {
+        loanNote.append(`New loan: upload its documents below.`);
+      }
       showDocs(d.files);
     } catch (e) { showError(uStatus, e); }
     refresh();
@@ -237,10 +243,12 @@
         card("Value", d.value_reconciled, true),
         card("DCF", d.value_dcf), card("Direct cap", d.value_cap), card("Indexed", d.value_indexed)),
     ];
-    const links = [];
+    const links = [
+      el("a", { href: `/monitor/${encodeURIComponent(d.loan_id)}` }, "Open loan dashboard"),
+    ];
     if (d.workbook_url) links.push(el("a", { href: d.workbook_url }, "Valuation workbook (xlsx)"));
     if (d.json_url) links.push(el("a", { href: d.json_url, target: "_blank", rel: "noopener" }, "JSON"));
-    if (links.length) out.push(el("p", {}, links.flatMap((a, i) => (i ? [" | ", a] : [a]))));
+    out.push(el("p", {}, links.flatMap((a, i) => (i ? [" | ", a] : [a]))));
     if (d.errors && d.errors.length) out.push(el("div", { class: "msg error" }, d.errors.join("; ")));
     const flags = d.flags || [];
     const fails = flags.filter((f) => f.severity === "fail");
@@ -296,6 +304,7 @@
       el("p", { class: "muted" }, `Inputs kept for this loan.`
         + (d.appraisal_approval ? ` Appraisal extract: ${d.appraisal_approval.note}.` : ""))));
     const links = [];
+    if (loanIn.value) links.push(el("a", { href: `/monitor/${encodeURIComponent(loanIn.value)}` }, "Open loan dashboard"), " | ");
     if (d.workbook_url) links.push(el("a", { href: d.workbook_url }, "Prepared inputs (xlsx)"), " | ");
     links.push(el("a", { href: d.report_url, target: "_blank", rel: "noopener" }, "Prepare report (JSON)"));
     out.push(el("p", {}, ...links));
@@ -568,7 +577,14 @@
     const saved = localStorage.getItem("avm.asof");
     if (saved) asof.value = saved;
   } catch (e) { /* not remembered */ }
-  loanNote.textContent = "Enter a loan ID.";
-  refresh();
+  const initialLoan = (params().get("loan") || "").trim();
+  if (initialLoan && LOAN_RE.test(initialLoan)) {
+    loanIn.value = initialLoan;
+    loadLoan();
+    loadTerms();
+  } else {
+    loanNote.textContent = "Enter a loan ID.";
+    refresh();
+  }
   loadLoans().catch((e) => showError(sStatus, e));
 })();

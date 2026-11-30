@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from avm.contracts import Approach, EngineResult, PropertyType, Severity
+from avm.contracts import Approach, EngineResult, PropertyType, Severity, TerminalNoiBasis
 from avm.contracts.inputs import SENIORS_MARGIN_BAND, STORAGE_STREET_PREMIUM_LIMIT
 from avm.validation.registry import Hit, RuleParams, rule
 
@@ -441,7 +441,8 @@ def v_en_24(res: EngineResult, p):
     if d is None or d.noi_terminal is None:
         return []
     st, k = res.inputs.settings, _ppy(res)
-    term, yt = d.noi_terminal, d.hold_periods // k + 1
+    fwd_basis = TerminalNoiBasis(st.terminal_noi_basis) is TerminalNoiBasis.FORWARD
+    term, yt = d.noi_terminal, d.hold_periods // k + (1 if fwd_basis else 0)
     if term <= 0:
         return [Hit(f"terminal NOI (year {yt}) {term:,.0f} is not positive: the reversion is {d.tv_net:,.0f} "
                     f"after selling cost", field="dcf.noi_terminal", observed=term, threshold=0.0, approach=Approach.DCF)]

@@ -870,6 +870,14 @@ _loan_case("loan-34-principal_table_payment_balance", lambda d: _loan_at(
         [PrincipalRow(due_date=add_months(_af(d), i), payment=6000.0) for i in range(1, 13)]
         + [PrincipalRow(due_date=add_months(_af(d), i), balance=980_000.0 - 1000.0 * (i - 13)) for i in range(13, 25)]
         + [PrincipalRow(due_date=add_months(_af(d), i), principal=2000.0) for i in range(25, 61)])))
+# assumed-rate floater with a scheduled draw during amortization: principal re-sizes on the row after the draw
+_floating_loan_case("loan-36-float_assumed_draw_in_amort", lambda d: dict(
+    rate_type=_enum("floating"), index=_enum("term_sofr_1m"), spread=_s(0.02, "rate"),
+    current_index_rate=_s(0.043, "rate"), assumed_amort_rate=_s(0.06, "rate"),
+    floating_amort_basis=_enum("fixed_at_assumed_rate"),
+    maturity_date=_s(add_months(_af(d), 60), "date"),
+    future_funding=(Draw(date=_af(d) + timedelta(days=150), amount=250_000.0, purpose=DrawPurpose.CAPEX,
+                         status=DrawStatus.SCHEDULED),)))
 
 
 @pytest.mark.recalc
