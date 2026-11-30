@@ -22,6 +22,7 @@ from avm.monitor.metrics import (
     _psf_summary,
     _rows,
     _year_earlier,
+    apply_hotel_ffe,
     latest_per_date,
     lease_rollover,
     trailing_12,
@@ -38,8 +39,13 @@ def _sf_kernel(property_type: Any) -> bool:
         return False
 
 
-def line_order(code: str, section: str | None) -> int:
-    """Statement order: revenue lines, EGI, expense lines, total expenses, NOI, then the rest."""
+def line_order(code: str, section: str | None, *, hotel: bool = False) -> int:
+    """Statement order: revenue lines, EGI, expense lines, total expenses, (EBITDA & FF&E reserve for hotels), NOI, then the rest."""
+    if hotel:
+        fixed = {"egi": 1, "total_opex": 3, "ebitda": 4, "reserves": 5, "noi": 6, "ncf": 8}
+        if code in fixed:
+            return fixed[code]
+        return {"revenue": 0, "opex": 2}.get(section or "", 7)
     return {"egi": 1, "total_opex": 3, "noi": 4, "ncf": 6}.get(code) or {"revenue": 0, "opex": 2}.get(section or "", 5)
 
 
@@ -61,12 +67,25 @@ def _growth(new: float | None, old: float | None) -> float | None:
 # ---------------------------------------------------------------- operating statements
 
 
-def statements(db: Database, loan_id: str, *, size_sf: float | None = None, units: int | None = None) -> dict[str, Any]:
-    """Every statement file with all its columns and lines, the trailing-12 history by line, and ratios."""
+def statements(db: Database, loan_id: str, *, size_sf: float | None = None, units: int | None = None,
+               property_type: str | None = None) -> dict[str, Any]:
+    """Every statement file with all its columns and lines, the trailing-12 history by line, and ratios.
+
+    For hotels (``property_type == "hotel"``), FF&E / replacement reserves (``line_code == "reserves"``) are backed
+    out of NOI so T-12 NOI, margins, ratios, and ``line_history`` reflect true Hotel NOI (USALI EBITDA less FF&E
+    reserve), while preserving ``ebitda`` and ``ffe_reserve`` for transparency.
+    """
     with db.read() as con:
         periods = _rows(con, "SELECT * FROM statement_periods WHERE loan_id = ? ORDER BY period_end, col", (loan_id,))
         lines = _rows(con, "SELECT * FROM statement_lines WHERE loan_id = ? ORDER BY file_sha256, line_no, col",
                       (loan_id,))
+        if property_type is None:
+            row_pt = con.execute("SELECT property_type FROM rent_roll_snapshots WHERE loan_id = ? "
+                                 "ORDER BY as_of_date DESC LIMIT 1", (loan_id,)).fetchone()
+            property_type = row_pt[0] if row_pt else None
+    is_hotel = (property_type or "").lower() == "hotel"
+    if is_hotel:
+        periods = apply_hotel_ffe(periods, lines)
     by_file: dict[str, dict[str, Any]] = {}
     for p in periods:
         f = by_file.setdefault(p["file_sha256"], {"file_sha256": p["file_sha256"], "file_name": p["file_name"],
@@ -101,6 +120,17 @@ def statements(db: Database, loan_id: str, *, size_sf: float | None = None, unit
             for code, amt in amounts.get(tuple(member), {}).items():
                 by_code.setdefault(code, {})
                 by_code[code][p["period_end"]] = by_code[code].get(p["period_end"], 0.0) + amt
+        if is_hotel:
+            # Show USALI waterfall explicitly: EBITDA (before FF&E) -> FF&E reserve -> Hotel NOI (after FF&E)
+            if p.get("ebitda") is not None:
+                by_code.setdefault("ebitda", {})[p["period_end"]] = p["ebitda"]
+                sections["ebitda"] = "summary"
+            if p.get("ffe_reserve") is not None:
+                by_code.setdefault("reserves", {})[p["period_end"]] = p["ffe_reserve"]
+                sections["reserves"] = "capital"
+            if p.get("noi") is not None:
+                by_code.setdefault("noi", {})[p["period_end"]] = p["noi"]
+                sections.setdefault("noi", "summary")
     ends = [p["period_end"] for p in t12]
     history = []
     for code, vals in by_code.items():
@@ -109,28 +139,33 @@ def statements(db: Database, loan_id: str, *, size_sf: float | None = None, unit
         history.append({"line_code": code, "section": sections.get(code), "values": vals,
                         "latest": vals.get(last) if last else None,
                         "yoy": _growth(vals.get(last), vals.get(prior)) if prior else None})
-    history.sort(key=lambda r: (line_order(r["line_code"], r["section"]), -(abs(r["latest"] or 0)), r["line_code"]))
+    history.sort(key=lambda r: (line_order(r["line_code"], r["section"], hotel=is_hotel), -(abs(r["latest"] or 0)), r["line_code"]))
 
     # the latest run of monthly actuals against the same months a year earlier, by line
-    monthly: dict[int, dict[str, Any]] = {}
+    monthly_map: dict[int, dict[str, Any]] = {}
     for p in sorted(periods, key=lambda p: p.get("recorded_at") or ""):
         if p["basis"] in ACTUAL_BASES and p["months"] == 1 and p["period_end"]:
-            monthly[_month_n(p["period_end"])] = p
+            monthly_map[_month_n(p["period_end"])] = p
     same = None
-    if monthly:
-        end, n = max(monthly), 0
-        while n < 12 and end - n in monthly and end - n - 12 in monthly:
+    if monthly_map:
+        end, n = max(monthly_map), 0
+        while n < 12 and end - n in monthly_map and end - n - 12 in monthly_map:
             n += 1
         if n >= 3:
             def total(last: int) -> dict[str, float]:
                 out: dict[str, float] = {}
                 for i in range(n):
-                    p = monthly[last - i]
+                    p = monthly_map[last - i]
                     for code, amt in amounts.get((p["file_sha256"], p["col"]), {}).items():
                         out[code] = out.get(code, 0.0) + amt
+                    if is_hotel:
+                        if p.get("ebitda") is not None:
+                            out["ebitda"] = out.get("ebitda", 0.0) + p["ebitda"]
+                        if p.get("noi") is not None:
+                            out["noi"] = out.get("noi", 0.0) + p["noi"]
                 return out
             now, then = total(end), total(end - 12)
-            same = {"months": n, "to": monthly[end]["period_end"], "year_earlier_to": monthly[end - 12]["period_end"]}
+            same = {"months": n, "to": monthly_map[end]["period_end"], "year_earlier_to": monthly_map[end - 12]["period_end"]}
             for r in history:
                 r["recent"], r["year_earlier"] = now.get(r["line_code"]), then.get(r["line_code"])
                 r["recent_yoy"] = _growth(r["recent"], r["year_earlier"])
@@ -138,13 +173,20 @@ def statements(db: Database, loan_id: str, *, size_sf: float | None = None, unit
     # ratios per trailing 12
     ratios = []
     for p in t12:
-        ratios.append({"period_end": p["period_end"], "source": p["source"], "noi": p["noi"], "egi": p["egi"],
-                       "opex": p["opex"],
-                       "noi_margin": _div(p["noi"], p["egi"]), "expense_ratio": _div(p["opex"], p["egi"]),
-                       "egi_psf": _div(p["egi"], size_sf), "opex_psf": _div(p["opex"], size_sf),
-                       "noi_psf": _div(p["noi"], size_sf),
-                       "egi_unit": _div(p["egi"], units), "opex_unit": _div(p["opex"], units),
-                       "noi_unit": _div(p["noi"], units)})
+        row_r: dict[str, Any] = {
+            "period_end": p["period_end"], "source": p["source"], "noi": p["noi"], "egi": p["egi"],
+            "opex": p["opex"],
+            "noi_margin": _div(p["noi"], p["egi"]), "expense_ratio": _div(p["opex"], p["egi"]),
+            "egi_psf": _div(p["egi"], size_sf), "opex_psf": _div(p["opex"], size_sf),
+            "noi_psf": _div(p["noi"], size_sf),
+            "egi_unit": _div(p["egi"], units), "opex_unit": _div(p["opex"], units),
+            "noi_unit": _div(p["noi"], units),
+        }
+        if is_hotel:
+            row_r["ebitda"] = p.get("ebitda")
+            row_r["ffe_reserve"] = p.get("ffe_reserve")
+            row_r["ffe_pct_egi"] = _div(p.get("ffe_reserve"), p.get("egi"))
+        ratios.append(row_r)
     for i, r in enumerate(ratios):
         prior = next((q for q in ratios[:i] if _months_between(q["period_end"], r["period_end"]) == 12), None)
         r["noi_yoy"] = _growth(r["noi"], prior["noi"]) if prior else None
@@ -162,8 +204,10 @@ def statements(db: Database, loan_id: str, *, size_sf: float | None = None, unit
                                      "variance": _growth(a["noi"], p["noi"]),
                                      "budget_egi": p["egi"], "actual_egi": a["egi"],
                                      "budget_opex": p["opex"], "actual_opex": a["opex"]})
+    hotel_ffe_missing = is_hotel and bool(t12) and any(p.get("ffe_reserve") is None for p in t12)
     return {"files": files, "trailing_12_ends": ends, "line_history": history, "same_months": same, "ratios": ratios,
-            "budget_vs_actual": budget_vs_actual, "size_sf": size_sf, "units": units}
+            "budget_vs_actual": budget_vs_actual, "size_sf": size_sf, "units": units,
+            "is_hotel": is_hotel, "hotel_ffe_missing": hotel_ffe_missing}
 
 
 # ---------------------------------------------------------------- rent rolls
@@ -722,6 +766,11 @@ def latest_valuations_map(db: Database, store: DocumentStore, *, loan_id: str | 
         rec, ip = j.get("reconciliation") or {}, j.get("in_place") or {}
         val = rec.get("value_rounded") or rec.get("value")
         noi = ip.get("noi_t12") or ip.get("noi_in_place")
+        inp_j = j.get("inputs") or {}
+        if (inp_j.get("settings") or {}).get("cap_noi_net_of_reserves") and noi is not None:
+            rr_val = ((inp_j.get("assumptions") or {}).get("reserve_rate") or {}).get("value")
+            if rr_val is not None and ip.get("quantity"):
+                noi = noi - rr_val * ip["quantity"]
         wb_key = f"{'/'.join(parts[:5])}/{lid}.xlsx"
         wb_url = (f"/files/{quote(parts[1], safe='')}/single/{quote(lid, safe='')}/{quote(parts[4], safe='')}/"
                   f"{quote(lid, safe='')}.xlsx") if wb_key in all_keys else None
@@ -770,6 +819,9 @@ def valuations(db: Database, store: DocumentStore, loan_id: str, geo: Any = None
     out += _single_runs(store, loan_id, geo)
     for r in out:
         val, noi = r.get("value_reconciled"), r.get("noi_t12") or r.get("noi_in_place")
+        res_ded = (((r.get("basis") or {}).get("approaches") or {}).get("cap") or {}).get("reserves_deducted")
+        if noi is not None and res_ded:
+            noi = noi - res_ded
         r["implied_cap"] = _div(noi, val)
         # a single run's "quantity" is SF for a leased type and units for a unit kernel: $/SF comes from it only for a
         # leased type (SF-kernel types), so $/unit never lands in the $/SF column.  Otherwise blank.

@@ -111,6 +111,48 @@ def _pct(new: float | None, old: float | None) -> float | None:
 # ---------------------------------------------------------------- series
 
 
+def apply_hotel_ffe(periods: list[dict[str, Any]], lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Back out FF&E / replacement reserves from hotel operating statement NOI to obtain true Hotel NOI
+    (USALI EBITDA less Replacement Reserve), without double-deducting if a statement already printed NOI after FF&E.
+
+    Returns copies of ``periods`` with ``ebitda`` (before FF&E), ``ffe_reserve`` (positive deduction or None if absent),
+    ``ffe_backed_out`` (bool), and ``noi`` restated to after FF&E reserve when a ``reserves`` line exists.
+    """
+    ffe_by_col: dict[tuple[str, Any], float] = {}
+    for ln in lines:
+        if ln.get("line_code") == "reserves" and ln.get("amount") is not None:
+            key = (ln["file_sha256"], ln["col"])
+            ffe_by_col[key] = ffe_by_col.get(key, 0.0) + abs(float(ln["amount"]))
+
+    out: list[dict[str, Any]] = []
+    for p in periods:
+        q = dict(p)
+        noi = q.get("noi")
+        ffe = ffe_by_col.get((q.get("file_sha256"), q.get("col")), 0.0)
+        if noi is None or ffe <= 0:
+            q["ebitda"] = noi
+            q["ffe_reserve"] = None
+            q["ffe_backed_out"] = False
+            out.append(q)
+            continue
+        egi, opex = q.get("egi"), q.get("opex")
+        already_net = False
+        if egi is not None and opex is not None:
+            before_ffe = egi - opex
+            tol = max(1.0, 0.002 * max(abs(before_ffe), 1.0))
+            already_net = abs(noi - (before_ffe - ffe)) <= tol and abs(noi - before_ffe) > tol
+        if already_net:
+            q["ebitda"] = round(noi + ffe, 2)
+            q["noi"] = round(noi, 2)
+        else:
+            q["ebitda"] = round(noi, 2)
+            q["noi"] = round(noi - ffe, 2)
+        q["ffe_reserve"] = round(ffe, 2)
+        q["ffe_backed_out"] = True
+        out.append(q)
+    return out
+
+
 def trailing_12(periods: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Trailing-12 NOI / EGI / opex points, one per period end, from full-year actual columns and runs of 12
     consecutive monthly actual columns."""
@@ -119,23 +161,32 @@ def trailing_12(periods: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if p.get("basis") not in ACTUAL_BASES or not p.get("period_end") or p.get("months") not in (1, 12):
             continue
         best[(p["period_end"][:7], p["months"])] = p  # the latest recorded file wins
+    has_hotel_ffe = any("ffe_backed_out" in p for p in best.values())
     out: dict[str, dict[str, Any]] = {}
-    monthly = {_month(k[0] + "-01"): p for k, p in best.items() if k[1] == 1}
-    for end in sorted(monthly):
-        run = [monthly.get(end - i) for i in range(12)]
+    monthly_map = {_month(k[0] + "-01"): p for k, p in best.items() if k[1] == 1}
+    for end in sorted(monthly_map):
+        run = [monthly_map.get(end - i) for i in range(12)]
         if all(r is not None for r in run) and all(r.get("noi") is not None for r in run):
-            out[_iso_month(end)] = {
-                "period_end": monthly[end]["period_end"], "source": "12 monthly columns",
-                "file_name": monthly[end].get("file_name"),
+            rec = {
+                "period_end": monthly_map[end]["period_end"], "source": "12 monthly columns",
+                "file_name": monthly_map[end].get("file_name"),
                 "members": [(r.get("file_sha256"), r.get("col")) for r in run],
                 "noi": sum(r["noi"] for r in run),
                 "egi": sum(r["egi"] for r in run) if all(r.get("egi") is not None for r in run) else None,
                 "opex": sum(r["opex"] for r in run) if all(r.get("opex") is not None for r in run) else None}
+            if has_hotel_ffe:
+                rec["ebitda"] = sum(r["ebitda"] for r in run) if all(r.get("ebitda") is not None for r in run) else None
+                rec["ffe_reserve"] = sum(r["ffe_reserve"] for r in run) if all(r.get("ffe_reserve") is not None for r in run) else None
+            out[_iso_month(end)] = rec
     for (ym, months), p in best.items():
         if months == 12 and p.get("noi") is not None:
-            out[ym] = {"period_end": p["period_end"], "source": f"full-year column {p.get('label') or ''}".strip(),
-                       "file_name": p.get("file_name"), "members": [(p.get("file_sha256"), p.get("col"))],
-                       "noi": p["noi"], "egi": p.get("egi"), "opex": p.get("opex")}
+            rec = {"period_end": p["period_end"], "source": f"full-year column {p.get('label') or ''}".strip(),
+                   "file_name": p.get("file_name"), "members": [(p.get("file_sha256"), p.get("col"))],
+                   "noi": p["noi"], "egi": p.get("egi"), "opex": p.get("opex")}
+            if has_hotel_ffe:
+                rec["ebitda"] = p.get("ebitda")
+                rec["ffe_reserve"] = p.get("ffe_reserve")
+            out[ym] = rec
     return [out[k] for k in sorted(out)]
 
 
@@ -144,8 +195,16 @@ def monthly(periods: list[dict[str, Any]]) -> list[dict[str, Any]]:
     for p in sorted(periods, key=lambda p: p.get("recorded_at") or ""):
         if p.get("basis") in ACTUAL_BASES and p.get("months") == 1 and p.get("period_end"):
             best[p["period_end"][:7]] = p
-    return [{"period_end": best[k]["period_end"], "noi": best[k].get("noi"), "egi": best[k].get("egi"),
-             "opex": best[k].get("opex")} for k in sorted(best)]
+    has_hotel_ffe = any("ffe_backed_out" in p for p in best.values())
+    rows = []
+    for k in sorted(best):
+        rec = {"period_end": best[k]["period_end"], "noi": best[k].get("noi"), "egi": best[k].get("egi"),
+               "opex": best[k].get("opex")}
+        if has_hotel_ffe:
+            rec["ebitda"] = best[k].get("ebitda")
+            rec["ffe_reserve"] = best[k].get("ffe_reserve")
+        rows.append(rec)
+    return rows
 
 
 MIN_SAME_MONTHS = 3
@@ -602,10 +661,13 @@ def history_loan_ids(db: Database) -> list[str]:
                        for r in con.execute(f"SELECT DISTINCT loan_id FROM {t}")})
 
 
-def loan_assessment(db: Database, loan_id: str, *, today: date | None = None) -> dict[str, Any]:
+def loan_assessment(db: Database, loan_id: str, *, today: date | None = None,
+                    property_type: str | None = None) -> dict[str, Any]:
     with db.read() as con:
         periods = _rows(con, "SELECT * FROM statement_periods WHERE loan_id = ?", (loan_id,))
         snaps = _rows(con, "SELECT * FROM rent_roll_snapshots WHERE loan_id = ?", (loan_id,))
+        res_lines = _rows(con, "SELECT file_sha256, col, line_code, amount FROM statement_lines "
+                               "WHERE loan_id = ? AND line_code = 'reserves'", (loan_id,))
         tenants: dict[str, list[dict[str, Any]]] = {}
         for t in _rows(con, "SELECT * FROM rent_roll_tenants WHERE loan_id = ? ORDER BY row_no", (loan_id,)):
             tenants.setdefault(t["file_sha256"], []).append(t)
@@ -648,6 +710,11 @@ def loan_assessment(db: Database, loan_id: str, *, today: date | None = None) ->
         sched = _rows(con, "SELECT file_name, suite_id, kind, code, start, amount, basis, status, page, quote, note "
                            "FROM rent_schedule WHERE loan_id = ? AND file_sha256 = ? ORDER BY suite_id, kind, start, "
                            "row_no", (loan_id, latest["file_sha256"])) if latest else []
+    latest_rolls = latest_per_date(snaps)
+    ptype = property_type or (latest_rolls[-1].get("property_type") if latest_rolls else None)
+    is_hotel = (ptype or "").lower() == "hotel"
+    if is_hotel:
+        periods = apply_hotel_ffe(periods, res_lines)
     out = assess(loan_id, periods, snaps, tenants, apps[0] if apps else None, today=today)
     out["rent_schedule"] = sched
     # the latest appraisal's market leasing assumptions, as stated (shown, never part of the rating)
@@ -657,10 +724,12 @@ def loan_assessment(db: Database, loan_id: str, *, today: date | None = None) ->
     out["appraisal_mla_terms"] = mla_terms
     out["appraisal_mla_assignments"] = mla_assign
     out["mla_matches"] = mla_matches
-    latest = latest_per_date(snaps)
-    out["property_type"] = latest[-1].get("property_type") if latest else None  # the latest rent roll's
+    out["property_type"] = ptype
+    if is_hotel:
+        out["hotel_ffe_backed_out"] = any(p.get("ffe_backed_out") for p in periods)
+        out["hotel_ffe_missing"] = bool(out["trailing_12"]) and any(p.get("ffe_reserve") is None for p in out["trailing_12"])
     return out
 
 
-__all__ = ["LABELS", "THRESHOLDS", "WEIGHTS", "assess", "band", "departures", "history_loan_ids", "lease_rollover",
-           "loan_assessment", "monthly", "trailing_12"]
+__all__ = ["LABELS", "THRESHOLDS", "WEIGHTS", "apply_hotel_ffe", "assess", "band", "departures", "history_loan_ids",
+           "lease_rollover", "loan_assessment", "monthly", "trailing_12"]

@@ -97,6 +97,12 @@ def basis_from_bridge(j: dict[str, Any], geo: Any = None) -> dict[str, Any]:
 
     cut = idx.get("cut") if isinstance(idx.get("cut"), dict) else {}
     rows = assumption_rows(a, inp)
+    cap_net = bool(st.get("cap_noi_net_of_reserves"))
+    res_rate = ((a.get("reserve_rate") or {}).get("value")) if isinstance(a.get("reserve_rate"), dict) else None
+    qty = ip.get("quantity")
+    res_annual = (res_rate * qty) if (cap_net and res_rate is not None and qty) else None
+    cap_noi_base = ip.get("noi_capitalized") if ip.get("noi_capitalized") is not None else ip.get("noi_in_place")
+    cap_noi_used = (cap_noi_base - res_annual) if (cap_noi_base is not None and res_annual is not None) else cap_noi_base
     return {
         "meta": {"as_of": meta.get("as_of"), "run_at": meta.get("run_at"), "status": meta.get("status"),
                  "review_status": meta.get("review_status")},
@@ -107,14 +113,15 @@ def basis_from_bridge(j: dict[str, Any], geo: Any = None) -> dict[str, Any]:
                      "year_built": prop.get("year_built")},
         "cbsa": {"code": prop.get("cbsa_code"), "name": _cbsa_name(geo, prop.get("cbsa_code"))},
         "settings": {"hold_years": st.get("hold_years"), "discount_timing": st.get("discount_timing"),
-                     "terminal_noi_basis": st.get("terminal_noi_basis"), "frequency": st.get("frequency")},
+                     "terminal_noi_basis": st.get("terminal_noi_basis"), "frequency": st.get("frequency"),
+                     "cap_noi_net_of_reserves": cap_net},
         "approaches": {
             "dcf": {**weighted("dcf"), "discount_rate": dcf.get("discount_rate"), "exit_cap_rate": dcf.get("exit_cap"),
                     "terminal_noi": dcf.get("noi_terminal"), "terminal_share": dcf.get("terminal_share"),
                     "implied_going_in_cap": dcf.get("implied_going_in_cap"), "timing": dcf.get("timing")},
             "cap": {**weighted("cap"), "cap_rate": ip.get("cap_rate"), "cap_source": ip.get("cap_source"),
-                    "noi_in_place": ip.get("noi_in_place"), "cap_deduct": ip.get("cap_deduct"),
-                    "noi_t12": ip.get("noi_t12"), "occupancy": ip.get("occupancy")},
+                    "noi_in_place": cap_noi_used, "cap_deduct": ip.get("cap_deduct"),
+                    "noi_t12": ip.get("noi_t12"), "reserves_deducted": res_annual, "occupancy": ip.get("occupancy")},
             "index": {**weighted("index"), "appraisal_value": idx.get("v0"), "date_of_value": idx.get("d0"),
                       "value_market": idx.get("value_market"), "cut": cut.get("description"),
                       "basis": idx.get("basis"), "lag_quarters": idx.get("lag_quarters"),

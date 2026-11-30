@@ -305,13 +305,17 @@ def test_the_ffe_reserve_is_the_hotels_own_and_is_deducted_once(tmp_path):
     assert not any(k.startswith("opex.reserve") for k in lines)
     assert sum(lines[k][0] for k in lines if k.startswith("opex.")) + lines["management_fee"][0] == \
         pytest.approx(lines["total_opex"][0])
-    # the direct cap: the statement NOI is before the reserve; capitalised as is (default) or less one reserve
+    # industry standard (USALI): hotels default to cap_noi_net_of_reserves=True so both Direct Cap and DCF exit
+    # capitalize true Hotel NOI (EBITDA less FF&E reserve), deducting the reserve exactly once
+    assert inp.settings.cap_noi_net_of_reserves is True
     assert inp.base_period.noi == pytest.approx(hx.NOI)
     cap = inp.assumptions.going_in_cap_rate.value
-    assert res.in_place.value == pytest.approx(hx.NOI / cap, rel=1e-6)
-    inp2 = inp.model_copy(update={"settings": inp.settings.model_copy(update={"cap_noi_net_of_reserves": True})})
-    res2 = value_loan(inp2, sensitivities=False)
-    assert res2.in_place.value == pytest.approx((hx.NOI - hx.FFE) / cap, rel=1e-6)
+    assert res.in_place.value == pytest.approx((hx.NOI - hx.FFE) / cap, rel=1e-6)
+    assert res.dcf.noi_terminal == pytest.approx(lines["noi"][-1] - lines["reserves"][-1], rel=1e-6)
+    # explicit override to cap_noi_net_of_reserves=False still capitalizes before reserves when requested
+    inp_gross = inp.model_copy(update={"settings": inp.settings.model_copy(update={"cap_noi_net_of_reserves": False})})
+    res_gross = value_loan(inp_gross, sensitivities=False)
+    assert res_gross.in_place.value == pytest.approx(hx.NOI / cap, rel=1e-6)
 
 
 def test_no_reserve_in_the_section_uses_the_library_rate_and_needs_review(tmp_path):

@@ -574,15 +574,16 @@ def create_app(
                         for t in ("statement_periods", "rent_roll_snapshots", "appraisal_facts"))
         return (date.today().isoformat(), row)
 
-    def cached_assessment(loan_id: str, stamp: tuple) -> dict[str, Any]:
+    def cached_assessment(loan_id: str, stamp: tuple, *, property_type: str | None = None) -> dict[str, Any]:
         """One loan's assessment, reused until the document history changes (the list is fetched per keystroke)."""
         from avm.monitor.metrics import loan_assessment
 
         if assessments["stamp"] != stamp:
             assessments.update(stamp=stamp, by_loan={})
-        if loan_id not in assessments["by_loan"]:
-            assessments["by_loan"][loan_id] = loan_assessment(db, loan_id)
-        return assessments["by_loan"][loan_id]
+        key = (loan_id, property_type or "")
+        if key not in assessments["by_loan"]:
+            assessments["by_loan"][key] = loan_assessment(db, loan_id, property_type=property_type)
+        return assessments["by_loan"][key]
 
     @app.get("/api/monitor/loans")
     def api_monitor_loans(q: str = "", min_rating: int = Query(0, ge=0, le=10), band: str = "",
@@ -599,7 +600,7 @@ def create_app(
             info = names.get(lid, {})
             if ql and ql not in lid.lower() and ql not in (info.get("property_name") or "").lower():
                 continue  # the search narrows the list before any loan is assessed
-            a = cached_assessment(lid, stamp)
+            a = cached_assessment(lid, stamp, property_type=info.get("property_type"))
             ptype = info.get("property_type") or a.get("property_type") or ""
             lv = val_map.get(lid) or {}
             rows.append({"loan_id": lid, "property_name": info.get("property_name") or "", "property_type": ptype,
@@ -635,8 +636,8 @@ def create_app(
         from avm.monitor.metrics import loan_assessment
 
         _check_loan(loan_id)
-        a = loan_assessment(db, loan_id)
         info = next((d for d in api_loans()["loans"] if d["loan_id"] == loan_id), {})
+        a = loan_assessment(db, loan_id, property_type=info.get("property_type"))
         a["property_name"] = info.get("property_name") or ""
         a["property_type"] = info.get("property_type") or a.get("property_type") or ""
         a["latest_valuation"] = latest_valuation(db, documents, loan_id)
@@ -649,10 +650,12 @@ def create_app(
         from avm.monitor.detail import statements
 
         _check_loan(loan_id)
+        info = next((d for d in api_loans()["loans"] if d["loan_id"] == loan_id), {})
         with db.read() as con:
-            s = con.execute("SELECT nra_sf, unit_count FROM rent_roll_snapshots WHERE loan_id = ? "
+            s = con.execute("SELECT nra_sf, unit_count, property_type FROM rent_roll_snapshots WHERE loan_id = ? "
                             "ORDER BY as_of_date DESC LIMIT 1", (loan_id,)).fetchone()
-        return statements(db, loan_id, size_sf=s[0] if s else None, units=s[1] if s else None)
+        ptype = info.get("property_type") or (s[2] if s else None)
+        return statements(db, loan_id, size_sf=s[0] if s else None, units=s[1] if s else None, property_type=ptype)
 
     @app.get("/api/monitor/loans/{loan_id}/rent-rolls")
     def api_monitor_rent_rolls(loan_id: str, from_date: str = "", to_date: str = ""):

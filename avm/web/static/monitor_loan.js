@@ -69,12 +69,13 @@
         metaParts.length ? el("p", { class: "asset-meta" }, metaParts.join(" · ")) : null),
       el("div", { class: "page-actions" }, actions)));
 
+    const isHotel = (a.property_type || "").toLowerCase() === "hotel";
     const kpis = [
       lv && lv.value_reconciled
         ? card(money(lv.value_reconciled), `latest value${lv.as_of ? " (" + lv.as_of + ")" : ""}`,
             lv.implied_cap ? `implied cap ${pct(lv.implied_cap, 2)}` : null)
         : card("–", "latest value", "not valued yet"),
-      card(money(L.noi_t12), `NOI (T12${L.noi_t12_end ? " to " + L.noi_t12_end : ""})`,
+      card(money(L.noi_t12), `${isHotel ? "Hotel NOI (after FF&E)" : "NOI"} (T12${L.noi_t12_end ? " to " + L.noi_t12_end : ""})`,
         noiYoy && noiYoy.value_text ? `YoY ${noiYoy.value_text}` : null),
       card(pct(L.occupancy), `occupancy${L.rent_roll_date ? " (" + L.rent_roll_date + ")" : ""}`,
         occChg && occChg.value_text ? `chg ${occChg.value_text}` : null),

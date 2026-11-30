@@ -264,6 +264,11 @@ def build_engine_input(
                                                "discount_timing": manifest.discount_timing,
                                                "recoveries_t12_ratio": manifest.recoveries_t12_ratio,
                                                "cap_noi_source": manifest.cap_noi_source or settings.cap_noi_source})
+    if hotel_mode:
+        # Industry standard (USALI / hospitality appraisal & CREFC): hotel going-in and exit cap rates apply to
+        # Hotel NOI after deducting the FF&E / replacement reserve (EBITDA less FF&E reserve). Setting this on
+        # EngineInput.settings keeps Python Direct Cap, DCF reversion, validation rules, and Excel in.cap_net_res in parity.
+        settings = settings.model_copy(update={"cap_noi_net_of_reserves": True})
     a_start = analysis_start_for(as_of)
     grid = Grid.build(settings.frequency, settings.hold_years, a_start)
     unit_kernel = facts.kernel is Kernel.UNIT

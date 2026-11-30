@@ -23,8 +23,15 @@
     sub ? el("div", { class: "sub" }, sub) : null);
   const moveCls = (v, worseIfUp) => v === null || v === undefined || Math.abs(v) < 0.05 ? "num" :
     ((v > 0) !== Boolean(worseIfUp) ? "num up" : "num down") + (Math.abs(v) >= 0.15 ? " mover" : "");
-  const isCost = (code, section) => section === "opex" || code === "total_opex" || ["vacancy_loss", "credit_loss", "concessions"].includes(code);
-  const pretty = (code) => (code || "").split("_").join(" ");
+  const isCost = (code, section) => section === "opex" || code === "total_opex" || code === "reserves" || ["vacancy_loss", "credit_loss", "concessions"].includes(code);
+  const pretty = (code, hotel) => {
+    if (hotel) {
+      if (code === "ebitda") return "EBITDA (before FF&E)";
+      if (code === "reserves") return "FF&E reserve";
+      if (code === "noi") return "Hotel NOI (after FF&E)";
+    }
+    return (code || "").split("_").join(" ");
+  };
 
   function yearsBetween(a, b) {
     if (!a || !b) return null;
@@ -81,36 +88,47 @@
     try { s = await api(`${base}/statements`); } catch (e) { showError(box, e); return; }
     clear(box);
     if (!s.files.length) { box.appendChild(el("p", { class: "muted" }, "Not available: this loan's batch gave no operating statement data.")); return; }
+    const isHotel = Boolean(s.is_hotel);
     const perSf = s.size_sf && !s.units, perUnit = Boolean(s.units);
+    const unitNoun = isHotel ? "key" : "unit";
+    const noiLabel = isHotel ? "Hotel NOI (after FF&E)" : "NOI";
     const last = s.ratios[s.ratios.length - 1];
     const noiLine = s.line_history.find((h) => h.line_code === "noi");
     box.appendChild(el("h2", {}, "Operating statements"));
+    if (s.hotel_ffe_missing) {
+      box.appendChild(el("div", { class: "msg warn" },
+        "No FF&E reserve line was found on one or more hotel statements — NOI shown may be before FF&E reserves (EBITDA)."));
+    }
     box.appendChild(el("div", { class: "cards" },
-      card(last ? money(last.noi) : "", last ? `NOI, 12 months to ${last.period_end}` : "NOI, trailing 12"),
-      card(last ? pct(last.noi_margin) : "", "NOI margin (NOI / EGI)"),
+      card(last ? money(last.noi) : "", last ? `${noiLabel}, 12 mo to ${last.period_end}` : `${noiLabel}, T12`,
+        isHotel && last && last.ebitda !== null && last.ebitda !== undefined ? `EBITDA ${money(last.ebitda)}` : null),
+      isHotel && last && last.ffe_reserve !== null && last.ffe_reserve !== undefined
+        ? card(money(last.ffe_reserve), "FF&E reserve (T12)",
+            last.ffe_pct_egi !== null && last.ffe_pct_egi !== undefined ? `${pct(last.ffe_pct_egi, 1)} of revenue` : null) : null,
+      card(last ? pct(last.noi_margin) : "", isHotel ? "Hotel NOI margin" : "NOI margin (NOI / EGI)"),
       card(last ? pct(last.expense_ratio) : "", "expense ratio (opex / EGI)"),
-      card(last ? (perUnit ? money(last.noi_unit) : usd2(last.noi_psf)) : "", perUnit ? "NOI per unit a year" : "NOI per SF a year"),
+      card(last ? (perUnit ? money(last.noi_unit) : usd2(last.noi_psf)) : "", perUnit ? `NOI per ${unitNoun} / yr` : "NOI per SF / yr"),
       card(s.same_months && noiLine ? signed(noiLine.recent_yoy) : (last ? signed(last.noi_yoy) : ""),
-        s.same_months ? `NOI, ${s.same_months.months} months to ${s.same_months.to} vs a year earlier` : "NOI, year over year"),
+        s.same_months ? `NOI, ${s.same_months.months} mo to ${s.same_months.to} YoY` : "NOI, year over year"),
       card(String(s.files.length), "statement files")));
 
     const grid = el("div", { class: "chart-grid" });
-    grid.appendChild(lineChart("NOI margin and expense ratio (trailing 12)", [
-      { name: "NOI margin", cls: "s1", points: s.ratios.map((r) => ({ x: r.period_end, y: r.noi_margin })) },
+    grid.appendChild(lineChart(isHotel ? "Hotel NOI margin and expense ratio (trailing 12)" : "NOI margin and expense ratio (trailing 12)", [
+      { name: isHotel ? "Hotel NOI margin" : "NOI margin", cls: "s1", points: s.ratios.map((r) => ({ x: r.period_end, y: r.noi_margin })) },
       { name: "Expense ratio", cls: "s3", points: s.ratios.map((r) => ({ x: r.period_end, y: r.expense_ratio })) },
     ], pctShort, { empty: "No trailing 12 yet." }));
     if (perSf || perUnit) {
       const k = perUnit ? "_unit" : "_psf";
-      grid.appendChild(lineChart(perUnit ? "Per unit a year (trailing 12)" : "Per SF a year (trailing 12)", [
+      grid.appendChild(lineChart(perUnit ? `Per ${unitNoun} a year (trailing 12)` : "Per SF a year (trailing 12)", [
         { name: "EGI", cls: "s2", points: s.ratios.map((r) => ({ x: r.period_end, y: r["egi" + k] })) },
         { name: "Expenses", cls: "s3", points: s.ratios.map((r) => ({ x: r.period_end, y: r["opex" + k] })) },
-        { name: "NOI", cls: "s1", points: s.ratios.map((r) => ({ x: r.period_end, y: r["noi" + k] })) },
+        { name: noiLabel, cls: "s1", points: s.ratios.map((r) => ({ x: r.period_end, y: r["noi" + k] })) },
       ], perUnit ? usdShort : (v) => "$" + v.toFixed(0), { empty: "No trailing 12 yet." }));
     }
     box.appendChild(grid);
 
     const ends = s.trailing_12_ends.slice(-6);
-    const cols = [{ key: "line_code", label: "Line", cls: "label", fmt: (v) => el("span", { class: ["egi", "noi", "total_opex"].includes(v) ? "mover" : null }, pretty(v)) },
+    const cols = [{ key: "line_code", label: "Line", cls: "label", fmt: (v) => el("span", { class: ["egi", "noi", "ebitda", "total_opex"].includes(v) ? "mover" : null }, pretty(v, isHotel)) },
       ...ends.map((e) => ({ key: e, label: `T12 to ${e}`, num: true, fmt: (v, r) => money(r.values[e]) }))];
     if (s.same_months) {
       cols.push({ key: "recent", label: `${s.same_months.months} mo to ${s.same_months.to}`, num: true, fmt: (v) => money(v) });
@@ -120,7 +138,9 @@
       cols.push({ key: "yoy", label: "YoY", num: true, fmt: (v) => signed(v) });
     }
     box.appendChild(el("h3", {}, "Line items over time"));
-    box.appendChild(el("p", { class: "muted" }, "Each line as coded, summed over each trailing 12. Changes of 15% or more are in bold; green is better, red worse."));
+    box.appendChild(el("p", { class: "muted" },
+      (isHotel ? "Hotel NOI is shown after backing out FF&E reserves (USALI EBITDA less Replacement Reserve). " : "")
+      + "Each line as coded, summed over each trailing 12. Changes of 15% or more are in bold; green is better, red worse."));
     const t = table(cols, s.line_history, { kind: "wide", label: "Line items over time" });
     t.querySelectorAll("tbody tr").forEach((tr, i) => {
       const r = s.line_history[i]; if (!r) return;
@@ -131,13 +151,17 @@
 
     box.appendChild(el("h3", {}, "Trailing-12 ratios"));
     const unitCols = perUnit
-      ? [{ key: "egi_unit", label: "EGI / unit", num: true, fmt: (v) => money(v) }, { key: "opex_unit", label: "Opex / unit", num: true, fmt: (v) => money(v) }, { key: "noi_unit", label: "NOI / unit", num: true, fmt: (v) => money(v) }]
+      ? [{ key: "egi_unit", label: `EGI / ${unitNoun}`, num: true, fmt: (v) => money(v) }, { key: "opex_unit", label: `Opex / ${unitNoun}`, num: true, fmt: (v) => money(v) }, { key: "noi_unit", label: `NOI / ${unitNoun}`, num: true, fmt: (v) => money(v) }]
       : perSf ? [{ key: "egi_psf", label: "EGI / SF", num: true, fmt: usd2 }, { key: "opex_psf", label: "Opex / SF", num: true, fmt: usd2 }, { key: "noi_psf", label: "NOI / SF", num: true, fmt: usd2 }] : [];
     box.appendChild(table([
       { key: "period_end", label: "12 months to", cls: "nowrap" },
       { key: "egi", label: "EGI", num: true, fmt: (v) => money(v) },
       { key: "opex", label: "Expenses", num: true, fmt: (v) => money(v) },
-      { key: "noi", label: "NOI", num: true, fmt: (v) => money(v) },
+      ...(isHotel ? [
+        { key: "ebitda", label: "EBITDA", num: true, fmt: (v) => money(v) },
+        { key: "ffe_reserve", label: "FF&E reserve", num: true, fmt: (v) => money(v) },
+      ] : []),
+      { key: "noi", label: noiLabel, num: true, fmt: (v) => money(v) },
       { key: "noi_margin", label: "NOI margin", num: true, fmt: (v) => pct(v) },
       { key: "expense_ratio", label: "Expense ratio", num: true, fmt: (v) => pct(v) },
       ...unitCols,
@@ -1144,7 +1168,9 @@
     ], [
       { approach: "Direct cap", ...cap, key: approachSummary(cap, [
         ["cap rate", cap.cap_rate !== undefined ? pct(cap.cap_rate, 2) : null], ["from", cap.cap_source],
-        ["NOI capitalized", money(cap.noi_in_place)], ["less", cap.cap_deduct ? money(cap.cap_deduct) : null],
+        ["NOI capitalized", money(cap.noi_in_place)],
+        ["FF&E / reserves deducted", cap.reserves_deducted ? money(cap.reserves_deducted) : null],
+        ["less", cap.cap_deduct ? money(cap.cap_deduct) : null],
         ["occupancy", cap.occupancy !== undefined ? pct(cap.occupancy, 1) : null]]) },
       { approach: "DCF", ...dcf, key: approachSummary(dcf, [
         ["discount rate", dcf.discount_rate !== undefined ? pct(dcf.discount_rate, 2) : null],
